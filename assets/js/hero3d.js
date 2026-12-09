@@ -31,6 +31,10 @@
 
   /* ======================= Réglages (ajustables) ======================= */
   var CFG = {
+    // Lot 2 « luxe discret » : halo et poussière d'or coupés, ruban ralenti (1 = vitesse d'origine)
+    halo: false,
+    dust: false,
+    ribbon: 0.5,
     dprMax: 1.5,
     fov: 28,
     fill: 0.6,            // part de la hauteur du cadre occupée par le flacon
@@ -421,6 +425,7 @@
       new THREE.MeshBasicMaterial({ map: glowTex('rgba(255,226,160,0.55)', 'rgba(201,162,75,0.18)'),
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     halo.position.set(0, 0.15, -1.6);
+    halo.visible = CFG.halo;
     rig.add(halo);
 
     // Anneau d'or : auréole fine, presque face à la caméra, derrière le flacon ; tourne très lentement
@@ -433,8 +438,8 @@
     ringRig.add(ring); scene.add(ringRig);
 
     // Poussière d'or : 300 grains (80 sur mobile) qui montent lentement
-    var dust = makeDust(small ? 80 : 300, GOLD_HI);
-    scene.add(dust.points);
+    var dust = CFG.dust ? makeDust(small ? 80 : 300, GOLD_HI) : null;
+    if (dust) scene.add(dust.points);
 
     // Ruban d'or : il tourne autour du flacon (passe derrière, se voit au travers du verre)
     var ribbon = makeRibbon(GOLD, small);
@@ -532,7 +537,7 @@
       if (fps >= 40 || qLevel >= 2) return;
       qLevel++;
       if (qLevel === 1) { CFG.dprMax = 1; size(); }
-      else { CFG.dprMax = 0.75; size(); dust.points.geometry.setDrawRange(0, Math.floor(dust.points.geometry.attributes.position.count / 2)); }
+      else { CFG.dprMax = 0.75; size(); if (dust) dust.points.geometry.setDrawRange(0, Math.floor(dust.points.geometry.attributes.position.count / 2)); }
     }
 
     slot.appendChild(canvas);
@@ -575,12 +580,12 @@
       rig.rotation.y = scrollP * Math.PI * 0.6;           // … et tourne
       rig.position.y = Math.sin(t * CFG.floatSpeed) * CFG.floatAmp;
       rig.rotation.z = Math.sin(t * 0.5) * 0.025;
-      ribbonRig.rotation.y = -t * 0.12;
+      ribbonRig.rotation.y = -t * 0.12 * CFG.ribbon;
       ringRig.rotation.y = -0.35 + Math.sin(t * 0.15) * 0.25;   // bascule lente : l'ellipse respire
       ring.rotation.z = t * 0.06;
-      halo.material.opacity = 0.85 + Math.sin(t * 0.6) * 0.15;
-      dust.update(dt, t);
-      ribbon.update(t);
+      if (CFG.halo) halo.material.opacity = 0.85 + Math.sin(t * 0.6) * 0.15;
+      if (dust) dust.update(dt, t);
+      ribbon.update(t * CFG.ribbon);
       sprayStep(dt);
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
@@ -676,7 +681,7 @@
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
         }, 'image/webp', 0.78);
         scrollP = keep[0]; tx = keep[1]; ty = keep[2]; px = keep[3]; py = keep[4]; t0 = keep[5];
-        halo.visible = true;
+        halo.visible = CFG.halo;
         renderer.setPixelRatio(dpr); size();
       },
       bench: function (n) {

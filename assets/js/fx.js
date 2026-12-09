@@ -123,7 +123,8 @@
   /* --------- Émetteurs de fumée --------- */
   var emitters = [];
   // Accueil : la fumée monte derrière le flacon (centre-droit) et sous la légende
-  if (hero) {
+  // Lot 2 « luxe discret » : plus de fumée dans le hero (le flacon se suffit)
+  if (hero && false) {
     emitters.push({ rate: mobile ? 1.6 : 3.2, acc: 0, live: function () { return heroVisible; },
       at: function () { return { x: W * (mobile ? 0.5 : 0.74) + (Math.random() - 0.5) * W * 0.18, y: H * 0.92 }; } });  // sous le flacon 3D
     emitters.push({ rate: mobile ? 0.5 : 1.1, acc: 0, live: function () { return heroVisible; },
@@ -402,7 +403,8 @@
   scan();
 
   // Accueil : à l'arrivée sur le hero, la poussière se rassemble autour du flacon
-  if (home) {
+  // Lot 2 : désactivé avec la poussière du hero
+  if (home && false) {
     var heroGather = function () { if (T.fx.on) T.fx.attract(point(mobile ? 0.5 : 0.74, mobile ? 0.3 : 0.52, 0.22), { ring: 0.6, strength: 1, duration: 3.2, seed: mobile ? 10 : 30 }); };
     document.addEventListener('intro:done', heroGather, { once: true });
     if (!html.classList.contains('intro-on')) document.addEventListener('loader:done', heroGather, { once: true });
