@@ -135,6 +135,8 @@ html.lenis, html.lenis body { height: auto; }
 /* ============================== BASE ============================== */
 @layer base {
   html { scroll-behavior: smooth; }
+  /* Ancres (contact.html#consultation, boutique.html#recherche…) : la cible ne passe plus sous l'en-tête fixe */
+  [id] { scroll-margin-top: calc(var(--header-h) + 24px); }
   html.is-locked, html.is-locked body { overflow: hidden; }
   /* Le contenu des pages est rendu en JS : sans hauteur réservée, le pied de
      page s'affiche d'abord en haut puis saute plus bas (décalage de mise en page). */
@@ -630,6 +632,10 @@ html.lenis, html.lenis body { height: auto; }
   .btn--wa .bi { font-size: 1.15em; }
   .btn--xl { min-height: 60px; padding-inline: 36px; font-size: 14px; }
   .pd__info .btn--wa { width: 100%; }
+  /* Lot 7 : livraison et retrait sous les boutons (données de config.js) */
+  .pd__trust { display: grid; gap: 8px; padding: 14px 0 2px; border-top: 1px solid rgba(var(--gold-rgb), 0.22); font-size: 13px; line-height: 1.45; color: var(--gray-60); }
+  .pd__trust li { display: flex; align-items: flex-start; gap: 10px; }
+  .pd__trust .bi { flex: none; margin-top: 2px; font-size: 15px; color: var(--gold-hi); }
 
 }
 

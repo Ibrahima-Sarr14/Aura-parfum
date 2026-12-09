@@ -312,10 +312,11 @@
   /* ---------- 4.9 Réassurance ---------- */
   .reassure { border-top: 1px solid var(--gray-08); }
   .reassure__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
-  .reassure__list li { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: var(--stroke) solid var(--ink); }
-  .reassure__list .bi { font-size: 28px; }
+  .reassure__list li { display: flex; flex-direction: column; gap: 10px; padding-top: 22px; border-top: 1px solid rgba(var(--gold-rgb), 0.45); }
+  .reassure__list .bi { font-size: 26px; color: var(--gold-hi); }
   .reassure__list h3 { font-family: var(--font-display); font-size: 22px; line-height: 1.15; }
   .reassure__list p { font-size: 14px; line-height: 1.55; color: var(--gray-50); }
+  .reassure__list p .link-u { display: table; margin-top: 10px; }
   .reassure__cta { margin-top: clamp(40px, 6vw, 72px); text-align: center; }
   @media (max-width: 1080px) { .reassure__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 480px) { .reassure__list { grid-template-columns: 1fr; } .reassure__cta .btn { width: 100%; } }

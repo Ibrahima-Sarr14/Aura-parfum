@@ -374,6 +374,9 @@
   /* ---------- 4.9 Bouton WhatsApp (numéro de config.js) ---------- */
   var waHome = document.getElementById('waHome');
   if (waHome) waHome.href = T.waLink('Bonjour Aura Parfum, je souhaite passer commande.');
+  // Bandeau de confiance : délais et frais réels, tirés de config.js (comme le checkout)
+  var ds = document.getElementById('deliverySummary');
+  if (ds && T.deliveryLines) { var dl = T.deliveryLines(); if (dl.length) ds.innerHTML = dl.join('.<br>') + '.'; }
 
   function railControls(rail) {
     var prev = document.querySelector('[data-rail-prev]');
