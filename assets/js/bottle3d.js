@@ -1,17 +1,19 @@
 /* =========================================================================
-   bottle3d.js — Le flacon AURA en 3D pour l'intro de l'accueil (Three.js).
+   bottle3d.js — Le flacon 3D de l'intro de l'accueil (Three.js).
 
-   Flacon original, même géométrie à angles droits que le logo et que le SVG
-   de l'intro (viewBox 200 × 360) : bloc de verre épais, jus ambré doré,
-   bande, col et vaporisateur en or poli, étiquette AURA PARFUM.
+   Modèle : flacon « Liquid Brun » (photo fournie le 2026-12-09) —
+   corps octogonal effilé en laque brune brillante, plaque d'épaule et
+   socle en or, col doré à deux bagues, bouchon octogonal en résine
+   ambrée, pierre carrée sertie d'or et inscription dorée sur la face.
+   Il occupe la même boîte que le SVG de l'intro (viewBox 200 × 360).
 
    - Chargé à la demande par home.js, seulement si l'intro joue et que
      l'appareil s'y prête (WebGL, pas d'économie de données, mémoire ≥ 4 Go).
    - Rendu à la demande : une image quand le défilement ou la souris change
      quelque chose, jamais de boucle continue.
-   - Le SVG reste dans la page (invisible) : il sert de secours et de repère
-     pour le point de départ de la brume (embout du vaporisateur).
-   - Couleurs lues dans les jetons CSS (--gold, --gold-hi) : aucune en dur.
+   - Le SVG reste dans la page (invisible) : flacon de secours.
+   - Couleurs lues dans les jetons CSS (--gold, --gold-hi, --gold-deep,
+     --lacquer, --lacquer-cap) : aucune en dur.
    Dépend de assets/vendor/three-aura.min.js (window.AURA_THREE).
    ========================================================================= */
 (function () {
@@ -23,9 +25,10 @@
      pour que la rotation et l'inclinaison ne soient jamais rognées. */
   var M = 0.45;
   var FOV = 22;
+  var LABEL = ['LIQUID', 'BRUN'];     // inscription de la face avant
+  var SZ = 0.62;                      // profondeur / largeur des pièces octogonales
 
-  function px(sx) { return (sx - 100) / 100; }      // SVG → monde (1 unité = 100 px du SVG)
-  function py(sy) { return (180 - sy) / 100; }
+  function py(sy) { return (180 - sy) / 100; }      // SVG → monde (1 unité = 100 px du SVG)
 
   function webglOK() {
     try {
@@ -34,51 +37,27 @@
     } catch (e) { return false; }
   }
 
-  /* Boîte aux arêtes légèrement adoucies : les reflets accrochent les angles */
-  function slab(w, h, d, bevel) {
-    var s = new THREE.Shape(), x = w / 2 - bevel, y = h / 2 - bevel;
-    s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y); s.lineTo(-x, y); s.lineTo(-x, -y);
-    var g = new THREE.ExtrudeGeometry(s, {
-      depth: Math.max(0.001, d - bevel * 2), bevelEnabled: true,
-      bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 1
-    });
-    g.center();
+  /* Prisme octogonal, face plate vers l'avant, aplati en profondeur.
+     rTop / rBot : demi-largeur en haut / en bas (le corps s'élargit vers le bas). */
+  function octa(rTop, rBot, h) {
+    var k = 1 / Math.cos(Math.PI / 8);               // demi-largeur → rayon du sommet
+    var g = new THREE.CylinderGeometry(rTop * k, rBot * k, h, 8, 1, false, Math.PI / 8);
+    g.scale(1, 1, SZ);
+    g.computeVertexNormals();
     return g;
   }
 
-  /* Dégradé vertical du jus (v = 0 en bas, 1 en haut) */
-  function juiceTexture(deep, gold, hi) {
-    var c = document.createElement('canvas'); c.width = 4; c.height = 256;
-    var g = c.getContext('2d'), grd = g.createLinearGradient(0, 0, 0, 256);
-    grd.addColorStop(0, hi);          // surface : ligne claire (ménisque)
-    grd.addColorStop(0.025, gold);
-    grd.addColorStop(0.12, deep);
-    grd.addColorStop(0.6, deep);
-    grd.addColorStop(0.95, gold);     // fond : la lumière traverse et s'y concentre
-    grd.addColorStop(1, gold);
-    g.fillStyle = grd; g.fillRect(0, 0, 4, 256);
-    // l'ambre reste sombre : on assombrit tout sauf les deux bords
-    g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(70,40,4,0.72)'; g.fillRect(0, 8, 4, 236);
-    var t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }
-
-  /* Étiquette dessinée sur un canvas : cadre et lettres à l'or */
-  function labelTexture(gold, small) {
-    var W = small ? 384 : 512, H = Math.round(W * 92 / 88);
+  /* Inscription dorée dessinée sur un canvas (transparent autour des lettres) */
+  function labelTexture(lines, color, small) {
+    var W = small ? 384 : 512, H = Math.round(W * 0.5);
     var c = document.createElement('canvas'); c.width = W; c.height = H;
-    var g = c.getContext('2d'), k = W / 88;
-    g.strokeStyle = gold; g.fillStyle = gold;
-    g.lineWidth = 2.2 * k; g.strokeRect(1.5 * k, 1.5 * k, W - 3 * k, H - 3 * k);
-    g.lineWidth = 0.8 * k; g.strokeRect(5 * k, 5 * k, W - 10 * k, H - 10 * k);
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.font = '500 ' + Math.round(20 * k) + 'px "Bodoni Moda", Didot, Georgia, serif';
-    if ('letterSpacing' in g) g.letterSpacing = Math.round(3 * k) + 'px';
-    g.fillText('AURA', W / 2, 52 * k);
-    g.font = '500 ' + Math.round(7.4 * k) + 'px "Hanken Grotesk", Arial, sans-serif';
-    if ('letterSpacing' in g) g.letterSpacing = Math.round(3.6 * k) + 'px';
-    g.fillText('PARFUM', W / 2, 70 * k);
+    var g = c.getContext('2d');
+    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    var fs = Math.round(H * 0.34);
+    g.font = '600 ' + fs + 'px "Hanken Grotesk", Arial, sans-serif';
+    if ('letterSpacing' in g) g.letterSpacing = Math.round(fs * 0.08) + 'px';
+    g.fillText(lines[0], W / 2, H * 0.3);
+    if (lines[1]) g.fillText(lines[1], W / 2, H * 0.7);
     var tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
@@ -87,16 +66,18 @@
 
   /**
    * Monte le flacon dans `host` (.intro__bottle). Renvoie une promesse du contrôleur :
-   *   update({ turn, press })  — rotation (radians) et pression du vaporisateur (0 → 1)
-   *   destroy()                 — libère le contexte WebGL
+   *   update({ turn, press })  — rotation (radians) et pression du bouchon (0 → 1)
+   *   nozzle()                 — point de sortie de la brume, en coordonnées d'écran
+   *   destroy()                — libère le contexte WebGL
    */
   function mount(host, opts) {
     opts = opts || {};
     if (!THREE || !webglOK()) return Promise.reject(new Error('WebGL indisponible'));
     var small = !!opts.small;
     var css = getComputedStyle(document.documentElement);
-    var GOLD = css.getPropertyValue('--gold').trim() || 'goldenrod';
-    var GOLD_HI = css.getPropertyValue('--gold-hi').trim() || GOLD;
+    function tok(n, f) { return css.getPropertyValue(n).trim() || f; }
+    var GOLD = tok('--gold', 'goldenrod'), GOLD_HI = tok('--gold-hi', GOLD), GOLD_DEEP = tok('--gold-deep', GOLD);
+    var LACQUER = tok('--lacquer', 'saddlebrown'), LACQUER_CAP = tok('--lacquer-cap', LACQUER);
 
     var canvas = document.createElement('canvas');
     canvas.className = 'intro__bottle3d';
@@ -109,76 +90,89 @@
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.15;
 
     var scene = new THREE.Scene();
     var pmrem = new THREE.PMREMGenerator(renderer);
-    var envRT = pmrem.fromScene(new THREE.RoomEnvironment(), 0.035);
+    var envRT = pmrem.fromScene(new THREE.RoomEnvironment(), 0.03);
     scene.environment = envRT.texture;
     pmrem.dispose();
 
-    // Lumière de côté (modelé des volumes) + contre-jour doré qui détache les arêtes du noir
-    var key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-5, 3, 2.5); scene.add(key);
-    var rim = new THREE.DirectionalLight(GOLD_HI, 3.2); rim.position.set(5, 2, -4); scene.add(rim);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.05));
+    // Lumière chaude de côté (le modelé des facettes) + contre-jour doré sur les arêtes
+    var key = new THREE.DirectionalLight(GOLD_HI, 1.6); key.position.set(4, 3, 4); scene.add(key);
+    var rim = new THREE.DirectionalLight(GOLD, 2.6); rim.position.set(-5, 2, -3); scene.add(rim);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.06));
 
     /* --- Matériaux --- */
-    var gold = new THREE.MeshStandardMaterial({ color: new THREE.Color(GOLD), metalness: 1, roughness: 0.12, envMapIntensity: 1.6 });
-    var GOLD_DEEP = css.getPropertyValue('--gold-deep').trim() || GOLD;
-    // Verre : presque incolore, très lisse ; sur fond noir, seuls les reflets le dessinent
-    var glass = small
-      ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.02, transparent: true, opacity: 0.12,
-          clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.2, depthWrite: false })
-      : new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.0, transmission: 1, thickness: 0.35, ior: 1.52,
-          clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 0.7, envMapIntensity: 0.75,
-          transparent: true, depthWrite: false });
-    // Jus : ambre profond en haut, lueur dorée au fond, ligne de surface claire
-    // (dégradé peint sur un petit canvas, utilisé en couleur et en lumière propre)
-    var jt = juiceTexture(GOLD_DEEP, GOLD, GOLD_HI);
-    var juice = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: jt, emissive: 0xffffff, emissiveMap: jt, emissiveIntensity: 0.3,
-      metalness: 0, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.35 });
+    var gold = new THREE.MeshStandardMaterial({ color: new THREE.Color(GOLD), metalness: 1, roughness: 0.14, envMapIntensity: 1.6 });
+    var goldDark = new THREE.MeshStandardMaterial({ color: new THREE.Color(GOLD_DEEP), metalness: 1, roughness: 0.28, envMapIntensity: 1.3 });
+    var gem = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(GOLD_HI), metalness: 0.6, roughness: 0.02,
+      clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 2.4, flatShading: true });
+    // Laque : brun profond, vernis épais (clearcoat) qui prend les reflets en longues bandes
+    var lacquer = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(LACQUER), metalness: 0, roughness: 0.4,
+      clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.45, flatShading: true });
+    var resin = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(LACQUER_CAP), metalness: 0, roughness: 0.3,
+      clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.7, flatShading: true });
 
-    /* --- Géométrie (cotes du SVG de l'intro) --- */
-    var D = 0.9;                                   // profondeur du flacon
+    /* --- Géométrie (proportions de la photo, dans la boîte du SVG) --- */
     var bottle = new THREE.Group();
-    var BW = (178.5 - 21.5) / 100, BH = (340.5 - 94.5) / 100;
-    var body = new THREE.Mesh(slab(BW, BH, D, 0.06), glass);
-    body.position.set(0, py((94.5 + 340.5) / 2), 0);
-    body.renderOrder = 2;
+
+    // Corps : de y 105 à 339 (SVG), 1,12 de large en haut, 1,36 en bas
+    var bTop = 105, bBot = 339, rT = 0.56, rB = 0.68, bodyH = (bBot - bTop) / 100;
+    var body = new THREE.Mesh(octa(rT, rB, bodyH), lacquer);
+    body.position.y = py((bTop + bBot) / 2);
     bottle.add(body);
 
-    var jw = (175 - 25) / 100 - 0.05, jh = (337 - 150) / 100 - 0.03;
-    var liquid = new THREE.Mesh(new THREE.BoxGeometry(jw, jh, D - 0.14), juice);
-    liquid.position.set(0, py((150 + 337) / 2) - 0.01, 0);
-    bottle.add(liquid);
+    // Socle doré (légère surépaisseur) et plaque d'épaule en or sombre
+    var base = new THREE.Mesh(octa(rB + 0.015, rB + 0.025, 0.19), gold);
+    base.position.y = py(348.5);
+    bottle.add(base);
+    var plate = new THREE.Mesh(octa(rT + 0.01, rT + 0.02, 0.12), goldDark);
+    plate.position.y = py(99);
+    bottle.add(plate);
 
-    var band = new THREE.Mesh(slab(BW + 0.03, (136 - 118) / 100, D + 0.03, 0.008), gold);
-    band.position.set(0, py(127), 0);
-    bottle.add(band);
+    // Col : deux bagues d'or poli
+    var ring1 = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.35, 0.16, 40), gold);
+    ring1.position.y = py(85);
+    var ring2 = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.09, 40), gold);
+    ring2.position.y = py(73);
+    bottle.add(ring1, ring2);
 
-    var neck = new THREE.Mesh(slab((116 - 84) / 100, (94 - 76) / 100, 0.32, 0.01), glass);
-    neck.position.set(0, py(85.5), 0);
-    bottle.add(neck);
-
-    var collar = new THREE.Mesh(slab((131.5 - 68.5) / 100, (77.5 - 51.5) / 100, 0.5, 0.02), gold);
-    collar.position.set(0, py(64.5), 0);
-    bottle.add(collar);
-
-    // Vaporisateur : tête + embout, qui s'enfoncent ensemble quand on presse
+    // Bouchon : octogone en résine, arêtes du haut chanfreinées ; il s'enfonce quand on vaporise
     var act = new THREE.Group();
-    var head = new THREE.Mesh(slab((122 - 78) / 100, (44 - 14) / 100, 0.42, 0.018), gold);
-    head.position.set(0, py(29), 0);
-    var nozzle = new THREE.Mesh(slab((78 - 54) / 100, (31 - 22) / 100, 0.09, 0.008), gold);
-    nozzle.position.set(px(66), py(26.5), 0);
-    act.add(head, nozzle);
+    var capH = 0.56, capR = 0.5;
+    var cap = new THREE.Mesh(octa(capR, capR - 0.02, capH), resin);
+    cap.position.y = py(38);
+    var chamfer = new THREE.Mesh(octa(capR - 0.1, capR, 0.1), resin);
+    chamfer.position.y = py(38) + capH / 2 + 0.05;
+    act.add(cap, chamfer);
     bottle.add(act);
 
+    // Face avant : distance à l'axe et inclinaison (le corps s'effile vers le haut)
+    function frontZ(sy) {
+      var t = (sy - bTop) / (bBot - bTop);
+      return (rT + (rB - rT) * t) * SZ;
+    }
+    var lean = Math.atan(((rB - rT) * SZ) / bodyH);
+
+    // Pierre carrée sertie : cadre d'or + pierre taillée en pointe de diamant
+    var jewel = new THREE.Group();
+    var bezel = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.05), gold);
+    var stone = new THREE.Mesh(new THREE.CylinderGeometry(0, 0.19, 0.08, 4, 1, false, Math.PI / 4), gem);
+    stone.rotation.x = Math.PI / 2; stone.position.z = 0.055;
+    jewel.add(bezel, stone);
+    jewel.position.set(0.3, py(160), frontZ(160) + 0.02);
+    jewel.rotation.x = -lean;
+    bottle.add(jewel);
+
+    // Inscription dorée (métal)
     var label = new THREE.Mesh(
-      new THREE.PlaneGeometry((144 - 56) / 100, (282 - 190) / 100),
-      new THREE.MeshStandardMaterial({ map: null, transparent: true, metalness: 1, roughness: 0.2, color: 0xffffff, envMapIntensity: 1.8 })
+      new THREE.PlaneGeometry(0.74, 0.37),
+      new THREE.MeshStandardMaterial({ map: null, transparent: true, metalness: 0.7, roughness: 0.25, color: 0xffffff,
+        emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0.55, envMapIntensity: 1.6 })
     );
-    label.position.set(0, py(236), D / 2 + 0.004);
-    label.renderOrder = 3;
+    label.position.set(0.27, py(312), frontZ(314) + 0.004);
+    label.rotation.x = -lean;
     bottle.add(label);
 
     scene.add(bottle);
@@ -205,11 +199,14 @@
       dirty = true;
     }
 
+    function pose() {
+      bottle.rotation.y = state.turn + tilt.x;
+      bottle.rotation.x = 0.1 + tilt.y;           // vu un peu d'en haut : le dessus du bouchon accroche la lumière
+      act.position.y = -0.06 * state.press;
+    }
     function render() {
       if (dead) return;
-      bottle.rotation.y = state.turn + tilt.x;
-      bottle.rotation.x = 0.1 + tilt.y;           // vu un peu d'en haut : le dessus du col accroche la lumière
-      act.position.y = -0.07 * state.press;
+      pose();
       renderer.render(scene, camera);
       dirty = false;
     }
@@ -233,6 +230,17 @@
     }
     function onResize() { size(); schedule(); }
 
+    // Sortie de la brume : bord gauche du col, sous le bouchon (coordonnées d'écran)
+    var spout = new THREE.Vector3();
+    function nozzle() {
+      pose();
+      bottle.updateMatrixWorld(true);
+      spout.set(-0.36, py(80), 0.1);
+      bottle.localToWorld(spout).project(camera);
+      var r = canvas.getBoundingClientRect();
+      return { x: r.left + (spout.x + 1) / 2 * r.width, y: r.top + (1 - spout.y) / 2 * r.height };
+    }
+
     var ro = window.ResizeObserver ? new ResizeObserver(onResize) : null;
 
     function destroy() {
@@ -253,17 +261,14 @@
 
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (opts.onLost) opts.onLost(); destroy(); });
 
-    // Les polices de l'étiquette d'abord (sinon le canvas prend une police de secours)
+    // La police de l'inscription d'abord (sinon le canvas prend une police de secours)
     var fontsReady = document.fonts && document.fonts.load
-      ? Promise.all([
-          document.fonts.load('500 40px "Bodoni Moda"'),
-          document.fonts.load('500 20px "Hanken Grotesk"')
-        ]).catch(function () {})
+      ? document.fonts.load('600 40px "Hanken Grotesk"').catch(function () {})
       : Promise.resolve();
 
     return fontsReady.then(function () {
       if (dead) throw new Error('détruit');
-      label.material.map = labelTexture(GOLD_HI, small);
+      label.material.map = label.material.emissiveMap = labelTexture(LABEL, GOLD, small);
       label.material.needsUpdate = true;
       size();
       if (ro) ro.observe(canvas); else addEventListener('resize', onResize, { passive: true });
@@ -277,6 +282,7 @@
             state.turn = s.turn; state.press = s.press; dirty = true; schedule();
           }
         },
+        nozzle: nozzle,
         destroy: destroy
       };
     });

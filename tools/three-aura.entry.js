@@ -4,7 +4,7 @@
    Reconstruire : voir tools/build-three.mjs. */
 export {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh,
-  BoxGeometry, ExtrudeGeometry, Shape, PlaneGeometry,
+  BoxGeometry, CylinderGeometry, PlaneGeometry, Vector3,
   MeshPhysicalMaterial, MeshStandardMaterial, MeshBasicMaterial,
   CanvasTexture, Color, PMREMGenerator, DirectionalLight, AmbientLight,
   SRGBColorSpace, ACESFilmicToneMapping, DoubleSide, MathUtils

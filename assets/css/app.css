@@ -57,6 +57,8 @@ html.lenis, html.lenis body { height: auto; }
     --gold-rgb: 201, 162, 75;    /* pour rgba() et pour le canvas de fx.js */
     --gold-hi-rgb: 230, 201, 127;
     --black-rgb: 11, 10, 8;
+    --lacquer: #452010;          /* laque brune du flacon 3D de l'intro (bottle3d.js) */
+    --lacquer-cap: #532610;      /* résine ambrée de son bouchon */
 
     /* Rôles (valeurs inversées : fond noir) */
     --ink: var(--ivory);         /* encre = texte */

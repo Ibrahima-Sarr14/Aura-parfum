@@ -87,6 +87,7 @@
     }
     var mist = { p: 0 }, drawn = -1;
     function nozzlePoint() {
+      if (b3ctl && b3ctl.nozzle) return b3ctl.nozzle();         // flacon 3D : sortie sous le bouchon
       var r = (nozzle || bottle).getBoundingClientRect();
       return nozzle ? { x: r.left, y: r.top + r.height / 2 } : { x: r.left + r.width * 0.3, y: r.top + r.height * 0.08 };
     }
