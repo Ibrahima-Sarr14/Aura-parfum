@@ -376,6 +376,8 @@
     root.innerHTML = '<section class="co-done" tabindex="-1" aria-labelledby="coDoneTitle">' +
       '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path class="check" d="M20 33 l8 8 l16 -18"/></svg>' +
       '<p class="eyebrow">Commande ' + T.esc(o.id) + '</p>' +
+      // À FAIRE VALIDER par un locuteur wolof avant publication : « Jërëjëf » (merci)
+      '<p class="co-done__wolof" lang="wo">Jërëjëf</p>' +
       '<h2 class="co-done__title" id="coDoneTitle">Merci ' + T.esc(o.delivery.nom.split(' ')[0]) + ', votre commande est prête.</h2>' +
       '<p class="co-done__text">' + (opened
         ? 'WhatsApp s\'est ouvert avec le détail de votre commande : envoyez le message pour la transmettre à la boutique. Nous vous rappelons au ' + T.esc(o.delivery.telephone) + ' pour la confirmer.'

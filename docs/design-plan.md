@@ -1,5 +1,33 @@
 # Design Plan — Maison monochrome, Dakar
 
+> ## Mise à jour du 2026-12-09 (bis) — identité de mouvement « Encens & Or »
+>
+> **Palette validée : noir profond + or** (remplace la palette monochrome ci-dessous, qui est conservée pour l'historique).
+>
+> | Jeton | Valeur | Rôle |
+> |---|---|---|
+> | `--black` | `#0B0A08` | fond (= `--paper`, rôle « papier ») |
+> | `--ivory` | `#F4EFE6` | texte (= `--ink`, rôle « encre ») — 17,3:1 |
+> | `--gold` | `#C9A24B` | or du logo : boutons, filets, motifs — 8,3:1 sur noir |
+> | `--gold-hi` | `#E6C97F` | reflets, surtitres, survols — 12,3:1 |
+> | `--gold-rgb` / `--gold-hi-rgb` | `201,162,75` / `230,201,127` | dégradés et canvas |
+> | `--gray-70 / 50 / 30` | `#D3CBBD / #A59D8E / #8A8376` | texte secondaire / atténué / indications (≥ 4,85:1) |
+> | `--gray-08 / 03` | `#2B2721 / #171511` | filets / surfaces |
+>
+> Les jetons `--ink`, `--paper`, `--gray-*` gardent leur **rôle** (encre = texte, papier = fond) ; seules leurs valeurs ont été inversées. Les zones qui doivent rester noires ou claires quoi qu'il arrive (photos, pied de page, chargement, menu) utilisent `--black` / `--ivory`. Aucune couleur en dur dans fx.js, fx.css ni dans l'intro : tout vient des jetons.
+>
+> **Principe** : le mouvement révèle, guide ou fait désirer un produit — jamais gratuit. Luxe sobre, pas folklorique.
+>
+> 1. **Fumée d'encens dorée** (`assets/js/fx.js`, canvas 2D unique, `gsap.ticker`) — sprites en dégradé radial or pré-rendus, volutes en S, fondu d'entrée et de sortie, mélange additif. Accueil : la fumée monte derrière le flacon du hero et sous la légende ; elle suit le défilement (couplage 0,4) et ondule plus quand on défile vite (vitesse Lenis). Le canvas passe *dans* le hero épinglé (entre photo et légende) puis en fond de page (z-index −1, sous tout le contenu). Pages intérieures : version légère sous les titres. **Aucun canvas** sur panier, commande, contact, compte, rituel ; la fumée s'efface au-dessus des formulaires et des filtres.
+> 2. **Relais de l'intro** : gouttelettes et voile de l'intro sont désormais or sur noir ; à la fin, le voile devient la fumée de fx.js (même centre, même échelle), qui révèle l'accueil.
+> 3. **Poussière d'or** : grains scintillants qui flottent ; ils se regroupent en anneau tournant autour du flacon du hero (une fois), du flacon de la fiche (une fois, à son arrivée), de la carte survolée ou focalisée.
+> 4. **Halo « aura »** des cartes : dégradé radial or + zoom 1,03 + filet d'or, au survol, au focus clavier, et sur écran tactile quand la carte est centrée. La carte reste un lien.
+> 5. **Pyramide olfactive** : tête, cœur, fond se lèvent l'une après l'autre (flou → net, 0,5 s d'écart), filet d'or par note.
+> 6. **Motifs tissés originaux** (losanges enchaînés, chevrons, zigzag double, triangles emboîtés), inspirés de la géométrie générale des tissus d'Afrique de l'Ouest, sans motif existant ni symbole. Filets sous les grands titres tracés au défilement (`pathLength=1`, dashoffset, ScrollTrigger scrub) ; coutures de section : voile à motif sous le contenu qui se déplie puis s'efface (≤ 0,75 s, une fois par section, pas sur mobile) ; boutons : couture pointillée d'or qui se trace depuis les coins au survol et au focus. 1 px à l'écran.
+> 7. **Détails de marque** : « Dalal ak jàmm » dans l'intro, « Jërëjëf » sur la confirmation de commande (**à faire valider par un locuteur**) ; le marqueur du navigateur-labyrinthe devient un losange d'or qui luit.
+>
+> **Budget** : 60 i/s visées. Ordinateur (accueil) 46 volutes / 110 grains, pages intérieures 10 / 45, mobile 18 / 38, DPR plafonné à 2 (1,5 sur mobile). Coût mesuré d'une image : 0,16–0,43 ms. Qualité adaptative : sous 40 i/s les effets diminuent ; sous 26 i/s au minimum, ils s'arrêtent (dégradé statique). Pause quand l'onglet est caché. `prefers-reduced-motion` : aucun canvas, dégradé or statique, filets affichés tracés.
+
 > **Mise à jour du 2026-12-09 — AURA PARFUM.** La marque devient **AURA PARFUM** (Parcelles Assainies, Dakar). La palette monochrome, le trait de 2 px, Bodoni Moda + Hanken Grotesk et le navigateur-labyrinthe sont **conservés tels quels**. Ce qui change :
 >
 > - **Logo** : même géométrie à angles droits ; le flacon devient vaporisateur (embout à gauche de la tête) et enferme un « A » tracé au trait de 7.

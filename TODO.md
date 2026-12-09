@@ -128,3 +128,15 @@ Aucune image existante n'a été supprimée.
 
 - Déploiement Vercel : le dossier `aura-vercel/` (renommé depuis l'ancien nom de la marque) contient une copie de `assets/js/api.js` et `vercel.json` ; gardez-le synchronisé ou supprimez-le s'il ne sert plus.
 - Les anciens paniers / comptes de test enregistrés sous les clés de l'ancien nom ne sont pas repris (nouvelles clés `aura-*`).
+
+---
+
+## 6. À valider — identité « Encens & Or » (2026-12-09)
+
+| Élément | Où | À faire |
+|---|---|---|
+| « **Dalal ak jàmm** » (bienvenue) | `index.html`, intro (`.intro__welcome`, commentaire `// À FAIRE VALIDER`) | faire relire l'orthographe et l'usage par un locuteur wolof |
+| « **Jërëjëf** » (merci) | `assets/js/pages/checkout.js`, confirmation de commande (commentaire `// À FAIRE VALIDER`) | idem |
+| Intensité de la fumée et de la poussière | `assets/js/fx.js`, objet `FX` | juger sur un vrai téléphone (le test a été fait en émulation) |
+| Lighthouse mobile | — | lancer un audit sur l'URL de préproduction (non fait en local : outil non installé) |
+| Dépôt Git | `git remote -v` | `origin` = `fvpzdy92dy-eng/aura-parfum` (vérifier avant chaque push) |

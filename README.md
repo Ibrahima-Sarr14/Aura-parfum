@@ -3,13 +3,20 @@
 > **Révélez votre identité à travers des parfums qui marquent les esprits.**
 > *L'élégance d'une signature olfactive.*
 
-Parfumerie **multi-marques** basée aux Parcelles Assainies, à Dakar (Sénégal). Site **vanilla, no-build** (HTML/CSS/JS), **monochrome strict** (noir/blanc, couleur images uniquement), animé au GSAP + Lenis. Français principal, prix en **FCFA**. 
+Parfumerie **multi-marques** basée aux Parcelles Assainies, à Dakar (Sénégal). Site **vanilla, no-build** (HTML/CSS/JS), **noir profond + or** (« Encens & Or », couleur des images intacte), animé au GSAP + Lenis. Français principal, prix en **FCFA**. 
 
 **v2 Complète** (2026-09-23) : 10 pages achevées, 44 images couleur, panier/checkout persistant, architecture modulaire JavaScript avec données embedées.
 
 **v3 AURA PARFUM** (2026-12-09) : refonte de l'identité (l'ancien nom est remplacé partout), nouvelles coordonnées, intro animée « flacon qui vaporise », présentation des parfums par univers, formats découverte 10/20/30 ml, huiles parfumées (exemples provisoires). Ce qu'il reste à fournir (prix, huiles réelles, images) : **`TODO.md`**.
 
 Direction design : `docs/design-plan.md` et `docs/critique.md`.
+
+## Identité de mouvement « Encens & Or » (v3.1, 2026-12-09)
+
+- **Palette noir + or** (validée) : fond `--black #0B0A08`, texte `--ivory`, or `--gold #C9A24B` (échantillonné sur le logo). Tous les textes ≥ 4,85:1 (WCAG AA). Détail : `docs/design-plan.md`.
+- **`assets/js/fx.js`** (chargé en `defer` après `motion.js`, ~26 Ko) + **`assets/css/fx.css`** (~5 Ko) : fumée d'encens dorée et poussière d'or sur un canvas unique (`gsap.ticker`), relais avec l'intro, halo « aura » des cartes, pyramide olfactive qui se lève, motifs tissés originaux (filets tracés, coutures de section, cadres de boutons), marqueur doré du labyrinthe.
+- **Réglages** : objet `FX` en tête de `fx.js` (nombre de particules par niveau, tailles, opacité, vitesse, couplage au défilement, seuils d'images/s, pages sans effet). En console : `AURA.fx.stats` (cadence, qualité), `AURA.fx.bench(300)` (coût d'une image en ms), `AURA.fx.setQuality(0.5)`.
+- **Sécurité / accessibilité** : décoratif (`aria-hidden`, `pointer-events: none`, sous le texte), aucune ressource externe (CSP inchangée), aucun effet sur panier / commande / contact / compte / rituel, `prefers-reduced-motion` = dégradé statique, site complet sans JavaScript.
 
 ## Identité AURA PARFUM (v3)
 

@@ -77,3 +77,14 @@ html.fx-cut body {
   background-image: radial-gradient(60vmax 42vmax at 82% -6%, rgba(var(--gold-rgb), 0.12), transparent 70%);
   background-attachment: fixed;
 }
+
+/* ---------- Détails de marque ---------- */
+@layer components {
+  /* Mots en wolof (à faire valider) : discrets, en italique Bodoni, or */
+  .intro__welcome { display: block; margin-top: 10px; font-family: var(--font-display); font-style: italic; font-size: 15px; letter-spacing: 0.08em; text-transform: none; color: var(--gold); opacity: 0.8; }
+  .co-done__wolof { font-family: var(--font-display); font-style: italic; font-size: clamp(28px, 4vw, 40px); color: var(--gold); margin-bottom: 4px; }
+  .co-done svg circle, .co-done svg path { stroke: var(--gold); }
+
+  /* Labyrinthe : le marqueur devient un losange d'or qui luit */
+  .labyrinth rect { transform-box: fill-box; transform-origin: center; transform: rotate(45deg); filter: drop-shadow(0 0 4px rgba(var(--gold-rgb), 0.9)); }
+}
