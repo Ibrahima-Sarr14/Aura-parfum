@@ -10,6 +10,25 @@
   /* Dans le hero épinglé : entre la photo et la légende (z-index 2) */
   .fx-canvas.in-hero { position: absolute; z-index: 1; width: 100%; height: 100%; }
 
+  /* ---------- Halo « aura » des cartes produit ----------
+     Survol, focus clavier, ou carte centrée sur écran tactile (.is-aura). */
+  .p-card__media::after {
+    content: ''; position: absolute; inset: -12%; z-index: 1; pointer-events: none;
+    background: radial-gradient(closest-side at 50% 56%, rgba(var(--gold-hi-rgb), 0.34), rgba(var(--gold-rgb), 0.14) 52%, rgba(var(--gold-rgb), 0) 78%);
+    mix-blend-mode: screen; opacity: 0; transition: opacity 700ms var(--ease-out);
+  }
+  .p-card:hover .p-card__media::after,
+  .p-card:focus-within .p-card__media::after,
+  .p-card.is-aura .p-card__media::after { opacity: 1; }
+  .p-card:focus-within .p-card__media img,
+  .p-card.is-aura .p-card__media img { transform: scale(1.03); }
+  .p-card { box-shadow: 0 0 0 1px transparent; }
+  .p-card:hover, .p-card:focus-within, .p-card.is-aura { box-shadow: 0 0 0 1px rgba(var(--gold-rgb), 0.5), var(--shadow-lift); }
+
+  /* ---------- Pyramide olfactive : chaque note a son filet d'or ---------- */
+  .pyr__row { border-left-color: rgba(var(--gold-rgb), 0.85); }
+  .pyr__row dt { color: var(--gold-hi); }
+
 }
 
 /* Mouvement réduit (ou effets coupés faute de fluidité) : un dégradé doré

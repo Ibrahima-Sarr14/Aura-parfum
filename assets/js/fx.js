@@ -322,4 +322,90 @@
   start();
   }
 
+  /* Un point de l'écran utilisable comme attracteur (même interface qu'un élément) */
+  function point(fx, fy, w) {
+    return { isConnected: true, getBoundingClientRect: function () {
+      var x = innerWidth * fx, y = innerHeight * fy, s = Math.min(innerWidth, innerHeight) * w;
+      return { left: x - s / 2, top: y - s / 2, width: s, height: s, right: x + s / 2, bottom: y + s / 2 };
+    } };
+  }
+
+  /* =================================================================
+     2. Halo « aura » des cartes produit + poussière qui s'y regroupe
+     Le halo lui-même est en CSS (survol, focus clavier, .is-aura) : il
+     fonctionne même sans canvas. La carte reste un simple lien.
+     ================================================================= */
+  function mediaOf(card) { return card.querySelector('.p-card__media'); }
+  function auraOn(card) {
+    if (card._fxAura) return; card._fxAura = true;
+    var m = mediaOf(card); if (m && T.fx.on) T.fx.attract(m, { ring: 0.5, strength: 0.9, seed: mobile ? 4 : 10 });
+  }
+  function auraOff(card) {
+    if (!card._fxAura) return; card._fxAura = false;
+    var m = mediaOf(card); if (m) T.fx.release(m);
+  }
+  function cardFrom(e) { return e.target && e.target.closest ? e.target.closest('.p-card') : null; }
+  document.addEventListener('pointerover', function (e) { var c = cardFrom(e); if (c && e.pointerType !== 'touch') auraOn(c); });
+  document.addEventListener('pointerout', function (e) {
+    var c = cardFrom(e); if (!c || (e.relatedTarget && c.contains(e.relatedTarget))) return;
+    if (!c.contains(document.activeElement)) auraOff(c);
+  });
+  document.addEventListener('focusin', function (e) { var c = cardFrom(e); if (c) auraOn(c); });
+  document.addEventListener('focusout', function (e) { var c = cardFrom(e); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) auraOff(c); });
+
+  // Écrans tactiles (pas de survol) : le halo s'allume sur la carte centrée
+  var centerIO = !window.matchMedia('(hover: hover)').matches && 'IntersectionObserver' in window
+    ? new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          e.target.classList.toggle('is-aura', e.isIntersecting);
+          if (e.isIntersecting) auraOn(e.target); else auraOff(e.target);
+        });
+      }, { rootMargin: '-44% 0px -44% 0px' })
+    : null;
+
+  /* =================================================================
+     3. Fiche parfum : les notes se lèvent comme des couches de fumée
+     ================================================================= */
+  function pyramid(dl) {
+    if (dl._fx) return; dl._fx = true;
+    if (reduce || !window.gsap || !window.ScrollTrigger) return;
+    var rows = dl.querySelectorAll('.pyr__row');
+    gsap.set(rows, { autoAlpha: 0, y: 24, filter: 'blur(8px)' });
+    window.ScrollTrigger.create({ trigger: dl, start: 'top 88%', once: true, onEnter: function () {
+      dl.classList.add('is-risen');
+      gsap.to(rows, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.2, ease: 'power2.out', stagger: 0.5, clearProps: 'filter' });
+      if (T.fx.on) T.fx.attract(dl, { ring: 0.55, strength: 0.6, duration: 3, seed: 8 });
+    } });
+  }
+  // Le flacon de la fiche : la poussière s'y regroupe une fois, à son arrivée
+  function gatherOnce(el, o) {
+    if (el._fxGather || !('IntersectionObserver' in window)) return; el._fxGather = true;
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      if (T.fx.on) T.fx.attract(el, o);
+    }, { threshold: 0.35 });
+    io.observe(el);
+  }
+
+  /* Le contenu des pages est rendu en JS : on décore ce qui apparaît */
+  function scan() {
+    if (centerIO) document.querySelectorAll('.p-card:not([data-fx])').forEach(function (c) { c.setAttribute('data-fx', ''); centerIO.observe(c); });
+    document.querySelectorAll('.pyr').forEach(pyramid);
+    var main = document.querySelector('.pd__main');
+    if (main) gatherOnce(main, { ring: 0.48, strength: 1, duration: 3.5, seed: mobile ? 10 : 26 });
+    var star = document.querySelector('#bento .p-card__media, .bento .p-card__media');
+    if (star) gatherOnce(star, { ring: 0.5, strength: 0.9, duration: 3, seed: mobile ? 8 : 18 });
+  }
+  var mt;
+  new MutationObserver(function () { clearTimeout(mt); mt = setTimeout(scan, 120); }).observe(document.getElementById('main') || document.body, { childList: true, subtree: true });
+  scan();
+
+  // Accueil : à l'arrivée sur le hero, la poussière se rassemble autour du flacon
+  if (home) {
+    var heroGather = function () { if (T.fx.on) T.fx.attract(point(mobile ? 0.62 : 0.6, 0.55, 0.22), { ring: 0.6, strength: 1, duration: 3.2, seed: mobile ? 10 : 30 }); };
+    document.addEventListener('intro:done', heroGather, { once: true });
+    if (!html.classList.contains('intro-on')) document.addEventListener('loader:done', heroGather, { once: true });
+  }
+
 })();
