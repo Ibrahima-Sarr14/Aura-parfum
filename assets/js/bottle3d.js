@@ -4,7 +4,7 @@
    Modèle : flacon « Liquid Brun » (photo fournie le 2026-12-09) —
    corps octogonal effilé en laque brune brillante, plaque d'épaule et
    socle en or, col doré à deux bagues, bouchon octogonal en résine
-   ambrée, pierre carrée sertie d'or et inscription dorée sur la face.
+   ambrée, pierre carrée sertie d'or et inscription dorée AURA PARFUM.
    Il occupe la même boîte que le SVG de l'intro (viewBox 200 × 360).
 
    - Chargé à la demande par home.js, seulement si l'intro joue et que
@@ -25,7 +25,7 @@
      pour que la rotation et l'inclinaison ne soient jamais rognées. */
   var M = 0.45;
   var FOV = 22;
-  var LABEL = ['LIQUID', 'BRUN'];     // inscription de la face avant
+  var LABEL = ['AURA', 'PARFUM'];     // inscription de la face avant (la marque de la boutique)
   var SZ = 0.62;                      // profondeur / largeur des pièces octogonales
 
   function py(sy) { return (180 - sy) / 100; }      // SVG → monde (1 unité = 100 px du SVG)
