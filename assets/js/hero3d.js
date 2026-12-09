@@ -657,20 +657,26 @@
          AURA.hero3d.ctl.poster() télécharge une image fixe de la scène, fond
          transparent, à ranger dans assets/img/. */
       poster: function (w, h) {
-        w = w || 960; h = h || 1140;
+        w = w || 800; h = h || 950;
         var dpr = renderer.getPixelRatio();
         renderer.setPixelRatio(1); renderer.setSize(w, h, false);
         camera.aspect = w / h; camera.updateProjectionMatrix(); frameCamera(camera.aspect);
-        var keep = [scrollP, tx, ty, px, py]; scrollP = tx = ty = px = py = 0;
-        camera.position.copy(camHome); camera.lookAt(camLook);
+        // Scène remise au repos, quelle que soit la position de la page : pas de
+        // défilement, pas de parallaxe, ouverture terminée. Le halo 3D est masqué
+        // (le halo CSS .hs__halo le remplace derrière l'image).
+        var keep = [scrollP, tx, ty, px, py, t0]; scrollP = tx = ty = px = py = 0;
+        t0 = last - (CFG.macro + 2) * 1000;
+        halo.visible = false;
+        tick(last);
         renderer.render(scene, camera);
         canvas.toBlob(function (b) {
           var a = document.createElement('a');
           a.href = URL.createObjectURL(b); a.download = 'hero-3d-poster.webp';
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        }, 'image/webp', 0.85);
-        scrollP = keep[0]; tx = keep[1]; ty = keep[2]; px = keep[3]; py = keep[4];
+        }, 'image/webp', 0.78);
+        scrollP = keep[0]; tx = keep[1]; ty = keep[2]; px = keep[3]; py = keep[4]; t0 = keep[5];
+        halo.visible = true;
         renderer.setPixelRatio(dpr); size();
       },
       bench: function (n) {
