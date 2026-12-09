@@ -339,7 +339,8 @@
   function mediaOf(card) { return card.querySelector('.p-card__media'); }
   function auraOn(card) {
     if (card._fxAura) return; card._fxAura = true;
-    var m = mediaOf(card); if (m && T.fx.on) T.fx.attract(m, { ring: 0.5, strength: 0.9, seed: mobile ? 4 : 10 });
+    // Lot 4 : plus de poussière qui se regroupe sur la carte survolée
+    void mediaOf;
   }
   function auraOff(card) {
     if (!card._fxAura) return; card._fxAura = false;
@@ -355,7 +356,8 @@
   document.addEventListener('focusout', function (e) { var c = cardFrom(e); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) auraOff(c); });
 
   // Écrans tactiles (pas de survol) : le halo s'allume sur la carte centrée
-  var centerIO = !window.matchMedia('(hover: hover)').matches && 'IntersectionObserver' in window
+  // Lot 4 : halo de la carte centrée sur mobile désactivé (effet répétitif)
+  var centerIO = false && !window.matchMedia('(hover: hover)').matches && 'IntersectionObserver' in window
     ? new IntersectionObserver(function (es) {
         es.forEach(function (e) {
           e.target.classList.toggle('is-aura', e.isIntersecting);
