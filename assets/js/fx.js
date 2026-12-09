@@ -373,11 +373,11 @@
     if (dl._fx) return; dl._fx = true;
     if (reduce || !window.gsap || !window.ScrollTrigger) return;
     var rows = dl.querySelectorAll('.pyr__row');
-    gsap.set(rows, { autoAlpha: 0, y: 24, filter: 'blur(8px)' });
-    window.ScrollTrigger.create({ trigger: dl, start: 'top 88%', once: true, onEnter: function () {
+    // Lot 5 : simple fondu montant, sans flou ni poussière (plus sobre, plus léger)
+    gsap.set(rows, { autoAlpha: 0, y: 12 });
+    window.ScrollTrigger.create({ trigger: dl, start: 'top 96%', once: true, onEnter: function () {
       dl.classList.add('is-risen');
-      gsap.to(rows, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.2, ease: 'power2.out', stagger: 0.5, clearProps: 'filter' });
-      if (T.fx.on) T.fx.attract(dl, { ring: 0.55, strength: 0.6, duration: 3, seed: 8 });
+      gsap.to(rows, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.15 });
     } });
   }
   // Le flacon de la fiche : la poussière s'y regroupe une fois, à son arrivée
@@ -396,7 +396,8 @@
     if (centerIO) document.querySelectorAll('.p-card:not([data-fx])').forEach(function (c) { c.setAttribute('data-fx', ''); centerIO.observe(c); });
     document.querySelectorAll('.pyr').forEach(pyramid);
     var main = document.querySelector('.pd__main');
-    if (main) gatherOnce(main, { ring: 0.48, strength: 1, duration: 3.5, seed: mobile ? 10 : 26 });
+    // Lot 5 : plus de poussière qui se regroupe sur le flacon de la fiche
+    void main;
     var star = document.querySelector('#bento .p-card__media, .bento .p-card__media');
     if (star) gatherOnce(star, { ring: 0.5, strength: 0.9, duration: 3, seed: mobile ? 8 : 18 });
   }

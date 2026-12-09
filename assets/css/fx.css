@@ -49,7 +49,6 @@
   .btn[disabled]::after { display: none; }
 
   /* ---------- Pyramide olfactive : chaque note a son filet d'or ---------- */
-  .pyr__row { border-left-color: rgba(var(--gold-rgb), 0.85); }
   .pyr__row dt { color: var(--gold-hi); }
 
 }

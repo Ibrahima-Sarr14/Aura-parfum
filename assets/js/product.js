@@ -124,7 +124,8 @@
             (logo ? '<img src="' + T.esc(logo) + '" alt="" width="40" height="40" decoding="async" onerror="this.remove()">' : '') + T.esc(p.maison) + '</a>') +
         '<' + H + ' class="pd__name" id="pd-title-' + p.id + '">' + T.esc(p.name) + '</' + H + '>' +
         (p.provisoire ? '<p class="pd__example"><span class="badge badge--ex">Exemple</span> Fiche provisoire : cette huile sera remplacée par une référence réelle. Elle n\'est pas en vente.</p>' : '') +
-        '<p class="pd__conc">' + T.esc(p.concentration) + ' · ' + T.genderLabel(p.gender) + '</p>' +
+        '<p class="pd__conc">' + T.esc(p.concentration) + ' · ' + T.genderLabel(p.gender) + ' · ' + T.esc(p.family) + '</p>' +
+        '<p class="pd__desc">' + T.esc(p.description) + '</p>' +
         (huile ? '<p class="pd__hold">Tenue sur la peau : ' + (p.skin_hold ? T.meter(p.skin_hold) : '—') + '</p>' : '') +
         '<p class="pd__price" data-price>' + sizePriceHTML(p, cur) + '</p>' +
         sizes +
@@ -139,13 +140,12 @@
         (p.provisoire ? '' : '<a class="btn btn--ghost btn--wa" data-wa-order href="#" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> Commander sur WhatsApp</a>') +
         '<button class="link-u" type="button" data-wish="' + p.id + '" aria-pressed="' + on + '">' + wishIcon(on) +
           '<span data-wish-label>' + (on ? 'Dans ma liste de désirs' : 'Ajouter à ma liste de désirs') + '</span></button>' +
-        '<p class="pd__desc">' + T.esc(p.description) + '</p>' +
-        '<section><h3 class="pd__h">Pyramide olfactive</h3><dl class="pyr">' +
-          '<div class="pyr__row"><dt>Notes de tête</dt><dd>' + T.esc(p.notes.top.join(' · ')) + '</dd></div>' +
-          '<div class="pyr__row"><dt>Notes de cœur</dt><dd>' + T.esc(p.notes.heart.join(' · ')) + '</dd></div>' +
-          '<div class="pyr__row"><dt>Notes de fond</dt><dd>' + T.esc(p.notes.base.join(' · ')) + '</dd></div>' +
+        '<section class="pd__sec"><h3 class="pd__h">Pyramide olfactive</h3><dl class="pyr">' +
+          '<div class="pyr__row"><dt>Tête</dt><dd>' + T.esc(p.notes.top.join(' · ')) + '</dd></div>' +
+          '<div class="pyr__row"><dt>Cœur</dt><dd>' + T.esc(p.notes.heart.join(' · ')) + '</dd></div>' +
+          '<div class="pyr__row"><dt>Fond</dt><dd>' + T.esc(p.notes.base.join(' · ')) + '</dd></div>' +
         '</dl></section>' +
-        '<section><h3 class="pd__h">Caractéristiques</h3><table class="specs"><tbody>' +
+        '<section class="pd__sec"><h3 class="pd__h">Caractéristiques</h3><table class="specs"><tbody>' +
           '<tr><th scope="row">Type</th><td>' + T.typeLabel(p) + '</td></tr>' +
           '<tr><th scope="row">Famille</th><td>' + T.esc(p.family) + '</td></tr>' +
           featuredMeter +
