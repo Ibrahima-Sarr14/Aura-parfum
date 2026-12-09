@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+<!-- Ombres de feuillage du hero (dessin procédural, sans texte). Le flou est
+     dans le fichier : il est calculé une fois, l'animation CSS ne bouge que l'image. -->
+<defs><filter id="f" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<g filter="url(#f)" fill="#000"><path d="M820 -20 L773 31 L719 73 L658 109 L595 140 L532 168 L470 199 L412 237 L360 283 L317 343" fill="none" stroke="#000" stroke-width="3.9"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(773 31) rotate(93) scale(1.01)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(773 31) rotate(170) scale(0.97)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(719 73) rotate(88) scale(1.07)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(719 73) rotate(157) scale(1.14)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(658 109) rotate(99) scale(1.06)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(658 109) rotate(158) scale(0.90)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(595 140) rotate(91) scale(1.19)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(595 140) rotate(159) scale(0.92)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(532 168) rotate(86) scale(1.18)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(532 168) rotate(169) scale(0.95)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(470 199) rotate(79) scale(0.77)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(470 199) rotate(175) scale(0.86)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(412 237) rotate(97) scale(0.75)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(412 237) rotate(163) scale(1.02)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(360 283) rotate(96) scale(0.88)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(360 283) rotate(170) scale(0.81)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(317 343) rotate(88) scale(0.65)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(317 343) rotate(157) scale(0.70)"/>
+<path d="M820 180 L757 196 L692 201 L626 198 L560 190 L495 182 L430 180 L365 189 L301 214" fill="none" stroke="#000" stroke-width="3.3"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(757 196) rotate(117) scale(0.97)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(757 196) rotate(195) scale(1.04)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(692 201) rotate(122) scale(0.87)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(692 201) rotate(205) scale(1.03)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(626 198) rotate(127) scale(0.94)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(626 198) rotate(200) scale(1.05)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(560 190) rotate(116) scale(0.79)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(560 190) rotate(210) scale(0.72)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(495 182) rotate(123) scale(0.90)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(495 182) rotate(191) scale(0.81)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(430 180) rotate(131) scale(0.83)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(430 180) rotate(205) scale(0.79)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(365 189) rotate(113) scale(0.67)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(365 189) rotate(203) scale(0.75)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(301 214) rotate(119) scale(0.67)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(301 214) rotate(206) scale(0.81)"/>
+<path d="M620 -30 L601 31 L570 86 L531 138 L494 190 L465 246 L452 311" fill="none" stroke="#000" stroke-width="3.0"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(601 31) rotate(62) scale(0.96)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(601 31) rotate(129) scale(0.97)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(570 86) rotate(58) scale(1.01)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(570 86) rotate(146) scale(0.76)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(531 138) rotate(64) scale(0.84)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(531 138) rotate(128) scale(0.77)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(494 190) rotate(68) scale(0.61)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(494 190) rotate(129) scale(0.81)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(465 246) rotate(69) scale(0.60)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(465 246) rotate(137) scale(0.78)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(452 311) rotate(70) scale(0.60)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(452 311) rotate(140) scale(0.72)"/>
+<path d="M820 520 L765 496 L717 459 L672 418 L623 383 L563 365" fill="none" stroke="#000" stroke-width="2.7"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(765 496) rotate(149) scale(0.92)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(765 496) rotate(229) scale(0.77)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(717 459) rotate(159) scale(0.85)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(717 459) rotate(244) scale(0.63)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(672 418) rotate(163) scale(0.60)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(672 418) rotate(228) scale(0.67)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(623 383) rotate(154) scale(0.55)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(623 383) rotate(223) scale(0.59)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(563 365) rotate(159) scale(0.57)"/>
+<path d="M0 0C18-13 52-15 78 0C52 15 18 13 0 0Z" transform="translate(563 365) rotate(244) scale(0.60)"/></g>
+</svg>

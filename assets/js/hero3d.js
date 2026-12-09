@@ -6,8 +6,9 @@
      - liquide ambré à l'intérieur, légèrement lumineux ;
      - col doré ; bouchon en cristal taillé à facettes ;
      - aucun texte ni logo.
-   Autour : six ingrédients flottants (trois sur mobile) et un ruban d'or
-   liquide qui s'enroule autour du flacon.
+   Autour : six ingrédients flottants (trois sur mobile), un ruban d'or
+   liquide qui s'enroule autour du flacon, un halo, un anneau d'or lent et
+   une poussière d'or (300 grains, 80 sur mobile).
    Lumière : environnement peint sur un canvas (PMREMGenerator), contre-jour
    or, lumière froide douce de face, tone mapping ACES.
 
@@ -279,6 +280,45 @@
     return { mesh: mesh, update: update };
   }
 
+  /* ================ Halo, anneau, poussière d'or (d) ================ */
+  // Point lumineux doux (dégradé radial), partagé par le halo et la poussière
+  function glowTex(inner, outer) {
+    return canvasTex(128, function (x, s) {
+      var h = s / 2, g = x.createRadialGradient(h, h, 0, h, h, h);
+      g.addColorStop(0, inner); g.addColorStop(0.35, outer); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.fillRect(0, 0, s, s);
+    });
+  }
+
+  function makeDust(n, GOLD_HI) {
+    var pos = new Float32Array(n * 3), seed = new Float32Array(n * 2);
+    for (var i = 0; i < n; i++) {
+      // volume en coquille autour du flacon (jamais collé au verre)
+      var a = Math.random() * Math.PI * 2, r = 1.0 + Math.random() * 1.6;
+      pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = (Math.random() - 0.5) * 4.4; pos[i * 3 + 2] = Math.sin(a) * r * 0.8;
+      seed[i * 2] = 0.05 + Math.random() * 0.12;            // vitesse de montée
+      seed[i * 2 + 1] = Math.random() * Math.PI * 2;        // phase de dérive
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    var mat = new THREE.PointsMaterial({ map: glowTex('rgba(255,248,225,1)', GOLD_HI), size: 0.07, sizeAttenuation: true,
+      transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending });
+    var pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    var arr = geo.attributes.position.array;
+    function update(dt, t) {
+      for (var i = 0; i < n; i++) {
+        var k = i * 3;
+        arr[k + 1] += seed[i * 2] * dt;
+        arr[k] += Math.sin(t * 0.3 + seed[i * 2 + 1]) * 0.02 * dt;
+        if (arr[k + 1] > 2.2) arr[k + 1] = -2.2;            // retombe en bas, flux continu
+      }
+      geo.attributes.position.needsUpdate = true;
+      mat.opacity = 0.7 + Math.sin(t * 1.3) * 0.15;         // scintillement d'ensemble
+    }
+    return { points: pts, update: update };
+  }
+
   function mount(slot, opts) {
     opts = opts || {};
     if (!THREE || !webglOK() || !slot) return null;
@@ -370,6 +410,26 @@
     rig.add(bottle);
     scene.add(rig);
 
+    // Halo : un disque de lumière additive derrière le flacon, qui respire
+    var halo = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6),
+      new THREE.MeshBasicMaterial({ map: glowTex('rgba(255,226,160,0.55)', 'rgba(201,162,75,0.18)'),
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    halo.position.set(0, 0.15, -1.6);
+    rig.add(halo);
+
+    // Anneau d'or : auréole fine, presque face à la caméra, derrière le flacon ; tourne très lentement
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.008, 6, small ? 96 : 192),
+      new THREE.MeshStandardMaterial({ color: new THREE.Color(GOLD), metalness: 1, roughness: 0.3,
+        emissive: new THREE.Color(GOLD), emissiveIntensity: 0.35, envMapIntensity: 1.5, transparent: true, opacity: 0.75 }));
+    var ringRig = new THREE.Group();
+    ringRig.rotation.set(0.22, -0.35, 0);
+    ringRig.position.set(0, 0.1, -1.4);
+    ringRig.add(ring); scene.add(ringRig);
+
+    // Poussière d'or : 300 grains (80 sur mobile) qui montent lentement
+    var dust = makeDust(small ? 80 : 300, GOLD_HI);
+    scene.add(dust.points);
+
     // Ruban d'or : il tourne autour du flacon (passe derrière, se voit au travers du verre)
     var ribbon = makeRibbon(GOLD, small);
     var ribbonRig = new THREE.Group(); ribbonRig.add(ribbon.mesh); rig.add(ribbonRig);
@@ -424,6 +484,10 @@
       rig.position.y = Math.sin(t * CFG.floatSpeed) * CFG.floatAmp;
       rig.rotation.z = Math.sin(t * 0.5) * 0.025;
       ribbonRig.rotation.y = -t * 0.12;
+      ringRig.rotation.y = -0.35 + Math.sin(t * 0.15) * 0.25;   // bascule lente : l'ellipse respire
+      ring.rotation.z = t * 0.06;
+      halo.material.opacity = 0.85 + Math.sin(t * 0.6) * 0.15;
+      dust.update(dt, t);
       ribbon.update(t);
       for (var i = 0; i < items.length; i++) {
         var it = items[i];

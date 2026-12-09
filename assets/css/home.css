@@ -30,6 +30,22 @@
   .hs__slot.is-ready canvas { opacity: 1; }
   /* Le clic sur le flacon (bruine) : seul le canvas capte le pointeur, jamais le texte */
   .hs__slot.is-interactive { pointer-events: auto; }
+  /* Ombres de feuillage : branches floues qui passent sur la scène, comme sous
+     un arbre au soleil (soft-light : elles assombrissent sans salir l'or).
+     Seul transform est animé (compositeur) ; aucun mouvement si réduit. */
+  .hs__leaves {
+    position: absolute; z-index: 1; pointer-events: none; top: -8%; right: -6%;
+    width: min(62vw, 110vh); aspect-ratio: 1;
+    background: url("../img/hero-foliage.svg") no-repeat right top / contain;
+    mix-blend-mode: soft-light; opacity: 0.85; transform-origin: 100% 0;
+    animation: hs-leaves 14s ease-in-out infinite alternate;
+  }
+  @keyframes hs-leaves {
+    from { transform: rotate(-1.6deg) translate3d(0, 0, 0); }
+    to   { transform: rotate(1.8deg) translate3d(-1.5%, 1%, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .hs__leaves { animation: none; } }
+
   /* Voile gauche : sous le texte, noir à 92 % → contraste AA garanti quelle que soit la scène */
   .hs__shade {
     position: absolute; inset: 0; z-index: 2; pointer-events: none;
