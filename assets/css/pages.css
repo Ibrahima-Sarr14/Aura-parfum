@@ -29,6 +29,7 @@
   .count b { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 14px; background: var(--ink); color: var(--paper); font-size: 12px; font-variant-numeric: tabular-nums; }
   .range { display: flex; align-items: center; gap: 12px; font-size: 13px; }
   .range input[type="range"] { width: clamp(140px, 20vw, 240px); accent-color: var(--ink); height: 32px; }
+  @media (pointer: coarse), (max-width: 640px) { .range input[type="range"] { height: 44px; } }
   .range output { min-width: 110px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .sort { font-size: 13px; }
   .sort select { min-height: 44px; border: 1px solid var(--gray-15); border-radius: 999px; padding: 0 36px 0 16px; background: transparent; appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; }
