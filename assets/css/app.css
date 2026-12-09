@@ -512,7 +512,8 @@ html.lenis, html.lenis body { height: auto; }
   .meter i.half { background: linear-gradient(90deg, var(--ink) 50%, var(--gray-08) 50%); }
   .pd__sticky { display: none; }
   @media (max-width: 860px) {
-    .pd { grid-template-columns: 1fr; }
+    /* minmax(0, 1fr) : la colonne ne s'élargit plus au contenu (débordait de 27 px à 360 px) */
+    .pd { grid-template-columns: minmax(0, 1fr); }
     .pd__gallery { position: relative; top: 0; padding: 0; }
     .page-top .pd__gallery { top: 0; padding: 0; }
     .pd__main { aspect-ratio: 1 / 1; }
@@ -566,6 +567,23 @@ html.lenis, html.lenis body { height: auto; }
   }
   .brand__name { white-space: nowrap; }
   @media (max-width: 400px) { .brand__name { letter-spacing: 0.18em; font-size: 14px; } }
+  /* Petits téléphones (≤ 400 px) : l'en-tête demandait 394 px pour 360 disponibles,
+     le bouton menu sortait de l'écran. Écarts resserrés, logo 40 px, boutons 44 px
+     (toujours la taille tactile minimale recommandée). */
+  @media (max-width: 400px) {
+    .site-header .wrap { gap: 10px; }
+    .brand { gap: 10px; }
+    .brand .logo-mark { width: 40px; height: 40px; }
+    .brand__name { letter-spacing: 0.14em; }
+    .header-actions { gap: 0; }
+    .icon-btn { width: 44px; height: 44px; }
+    /* Fiche produit : « Ajouter au panier » peut rétrécir au lieu de sortir de l'écran */
+    .pd__buy .btn, .pd__sticky .btn { min-width: 0; padding-inline: 14px; letter-spacing: 0.08em; white-space: nowrap; }
+  }
+  /* Zones tactiles : 44 px minimum au doigt (liens du pied de page : 40 px) */
+  @media (pointer: coarse), (max-width: 640px) {
+    .foot-col a { min-height: 44px; }
+  }
 
   /* ---------- AURA : badges (Exemple, Promotion, Nouveau, Huile, Format découverte) ---------- */
   .p-card__badges { position: absolute; top: 12px; left: 12px; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 72px); pointer-events: none; }

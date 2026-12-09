@@ -121,7 +121,7 @@
         (huile
           ? '<a class="pd__maison" href="boutique.html?type=huile">' + T.esc(p.maison) + ' · Huiles parfumées</a>'
           : '<a class="pd__maison" href="boutique.html?maison=' + encodeURIComponent(p.maison) + '">' +
-            (logo ? '<img src="' + T.esc(logo) + '" alt="" width="40" height="40" loading="lazy">' : '') + T.esc(p.maison) + '</a>') +
+            (logo ? '<img src="' + T.esc(logo) + '" alt="" width="40" height="40" decoding="async" onerror="this.remove()">' : '') + T.esc(p.maison) + '</a>') +
         '<' + H + ' class="pd__name" id="pd-title-' + p.id + '">' + T.esc(p.name) + '</' + H + '>' +
         (p.provisoire ? '<p class="pd__example"><span class="badge badge--ex">Exemple</span> Fiche provisoire : cette huile sera remplacée par une référence réelle. Elle n\'est pas en vente.</p>' : '') +
         '<p class="pd__conc">' + T.esc(p.concentration) + ' · ' + T.genderLabel(p.gender) + '</p>' +
