@@ -6,6 +6,8 @@
      - liquide ambré à l'intérieur, légèrement lumineux ;
      - col doré ; bouchon en cristal taillé à facettes ;
      - aucun texte ni logo.
+   Autour : six ingrédients flottants (trois sur mobile) et un ruban d'or
+   liquide qui s'enroule autour du flacon.
    Lumière : environnement peint sur un canvas (PMREMGenerator), contre-jour
    or, lumière froide douce de face, tone mapping ACES.
 
@@ -111,6 +113,172 @@
     return [new P(0, -1.07), new P(0.62, -1.07), new P(0.67, -1.02), new P(0.67, top), new P(0, top)];
   }
 
+  /* ===================== Ingrédients flottants (c) =====================
+     Formes simples, sans image : rose, tranche d'oud, éclat d'ambre,
+     gousse de vanille, demi-orange, pistils de safran. */
+  function canvasTex(size, paint) {
+    var c = document.createElement('canvas'); c.width = c.height = size;
+    paint(c.getContext('2d'), size);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  function std(o) { return new THREE.MeshStandardMaterial(o); }
+
+  function makeRose(ROSE) {
+    var g = new THREE.Group();
+    var mat = std({ color: new THREE.Color(ROSE), roughness: 0.55, side: THREE.DoubleSide,
+      emissive: new THREE.Color(ROSE), emissiveIntensity: 0.18 });
+    var deep = std({ color: new THREE.Color(ROSE).multiplyScalar(0.75), roughness: 0.6, side: THREE.DoubleSide });
+    // pétales : bandes de sphère creusées (en coupe), dressées autour du cœur ;
+    // les couronnes extérieures s'écartent davantage
+    var petal = new THREE.SphereGeometry(0.15, 10, 8, -Math.PI / 3, Math.PI * 2 / 3, Math.PI * 0.3, Math.PI * 0.42);
+    var rings = [[3, 0.0, 0.05, deep, 0.55], [5, 0.04, 0.28, mat, 0.8], [7, 0.08, 0.6, mat, 1]];
+    rings.forEach(function (r, ri) {
+      for (var i = 0; i < r[0]; i++) {
+        var a = (i / r[0]) * Math.PI * 2 + ri * 0.7;
+        var hold = new THREE.Group();
+        hold.rotation.y = a;
+        var p = new THREE.Mesh(petal, r[3]);
+        p.scale.set(r[4], r[4] * 1.1, r[4] * 0.75);
+        p.position.z = r[1];
+        p.rotation.x = r[2];                    // ouverture vers l'extérieur
+        hold.add(p); g.add(hold);
+      }
+    });
+    g.rotation.x = 0.55;                        // le cœur se présente à la caméra
+    var w = new THREE.Group(); w.add(g); return w;
+  }
+
+  function makeOud(BRONZE) {
+    var rings = canvasTex(128, function (x, s) {
+      x.fillStyle = '#3a2213'; x.fillRect(0, 0, s, s);
+      for (var r = 4; r < s / 2; r += 4 + (r % 3)) {
+        x.strokeStyle = r % 2 ? 'rgba(20,10,4,.75)' : 'rgba(120,78,40,.55)';
+        x.lineWidth = 1.5; x.beginPath(); x.arc(s / 2 + 2, s / 2 - 1, r, 0, Math.PI * 2); x.stroke();
+      }
+      x.fillStyle = '#1a0d06'; x.beginPath(); x.arc(s / 2 + 2, s / 2 - 1, 5, 0, Math.PI * 2); x.fill();
+    });
+    var face = std({ map: rings, roughness: 0.8 });
+    var bark = std({ color: new THREE.Color(BRONZE).multiplyScalar(0.45), roughness: 0.95 });
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.27, 0.07, 28), [bark, face, face]);
+    m.rotation.x = Math.PI / 2.4;
+    var g = new THREE.Group(); g.add(m); return g;
+  }
+
+  function makeAmber(AMBER) {
+    var geo = new THREE.IcosahedronGeometry(0.17, 0);
+    var m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(AMBER), roughness: 0.08,
+      metalness: 0.1, clearcoat: 1, emissive: new THREE.Color(AMBER), emissiveIntensity: 0.35,
+      transparent: true, opacity: 0.92, flatShading: true, envMapIntensity: 2 }));
+    m.scale.set(0.8, 1.5, 0.65);
+    var g = new THREE.Group(); g.add(m); return g;
+  }
+
+  function makeVanilla() {
+    var V = THREE.Vector3;
+    var curve = new THREE.CatmullRomCurve3([new V(-0.38, -0.02, 0), new V(-0.12, 0.04, 0.02), new V(0.14, 0.02, -0.01), new V(0.38, -0.06, 0)]);
+    var geo = new THREE.TubeGeometry(curve, 40, 0.04, 8, false);
+    // effilée aux deux bouts
+    var pos = geo.attributes.position, c = new V(), p = new V();
+    for (var i = 0; i < pos.count; i++) {
+      var u = Math.floor(i / 9) / 40;
+      curve.getPoint(u, c); p.fromBufferAttribute(pos, i).sub(c);
+      p.multiplyScalar(0.35 + 0.65 * Math.sin(Math.PI * u)); p.add(c);
+      pos.setXYZ(i, p.x, p.y, p.z);
+    }
+    geo.computeVertexNormals();
+    var m = new THREE.Mesh(geo, std({ color: 0x3d2414, roughness: 0.4, metalness: 0.1, emissive: 0x1a0c04, emissiveIntensity: 0.5 }));
+    var g = new THREE.Group(); g.add(m); return g;
+  }
+
+  function makeOrange() {
+    var peel = std({ color: 0xd9711c, roughness: 0.5, emissive: 0x4a1d00, emissiveIntensity: 0.25 });
+    var flesh = canvasTex(128, function (x, s) {
+      var h = s / 2;
+      x.fillStyle = '#f6e3c4'; x.fillRect(0, 0, s, s);
+      x.fillStyle = '#f39a32'; x.beginPath(); x.arc(h, h, h - 6, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#fbe7c8'; x.lineWidth = 3;
+      for (var k = 0; k < 10; k++) {
+        var a = k / 10 * Math.PI * 2;
+        x.beginPath(); x.moveTo(h, h); x.lineTo(h + Math.cos(a) * (h - 6), h + Math.sin(a) * (h - 6)); x.stroke();
+      }
+      x.fillStyle = '#fbe7c8'; x.beginPath(); x.arc(h, h, 6, 0, Math.PI * 2); x.fill();
+    });
+    var g = new THREE.Group();
+    var dome = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), peel);
+    dome.rotation.x = Math.PI;                                       // coupe vers le haut
+    var face = new THREE.Mesh(new THREE.CircleGeometry(0.22, 32),
+      std({ map: flesh, roughness: 0.35, emissive: 0x6a2a00, emissiveIntensity: 0.2 }));
+    face.rotation.x = -Math.PI / 2; face.position.y = 0.001;
+    g.add(dome, face);
+    g.rotation.x = 0.9;                                              // tranche tournée vers la caméra
+    var w = new THREE.Group(); w.add(g); return w;
+  }
+
+  function makeSaffron() {
+    var V = THREE.Vector3, g = new THREE.Group();
+    var mat = std({ color: 0xa3220f, roughness: 0.5, emissive: 0x3a0500, emissiveIntensity: 0.4 });
+    for (var i = 0; i < 5; i++) {
+      var a = i * 1.3, l = 0.22 + (i % 3) * 0.05;
+      var curve = new THREE.CatmullRomCurve3([new V(0, 0, 0),
+        new V(Math.cos(a) * l * 0.4, l * 0.5, Math.sin(a) * l * 0.4),
+        new V(Math.cos(a + 0.4) * l * 0.6, l, Math.sin(a + 0.4) * l * 0.6)]);
+      var th = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.009, 4, false), mat);
+      th.rotation.set(i * 0.5, i * 1.1, i * 0.3);
+      g.add(th);
+    }
+    return g;
+  }
+
+  /* ===================== Ruban d'or liquide (c) =====================
+     Une spirale qui entoure le flacon. Le tube est recalculé chaque image
+     dans des tampons alloués une seule fois (aucune allocation par image) :
+     section elliptique plate, effilée aux extrémités. */
+  function makeRibbon(GOLD, small) {
+    var SEG = small ? 90 : 160, RAD = small ? 6 : 8, NP = 9;
+    var pts = [], i;
+    for (i = 0; i < NP; i++) pts.push(new THREE.Vector3());
+    var curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    var pos = new Float32Array((SEG + 1) * RAD * 3), idx = [];
+    for (i = 0; i < SEG; i++) for (var j = 0; j < RAD; j++) {
+      var a = i * RAD + j, b = i * RAD + (j + 1) % RAD, c = a + RAD, d = b + RAD;
+      idx.push(a, c, b, b, c, d);
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    var mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(GOLD), metalness: 1, roughness: 0.16,
+      emissive: new THREE.Color(GOLD), emissiveIntensity: 0.12, envMapIntensity: 1.8, side: THREE.DoubleSide });
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    var P = new THREE.Vector3(), Tg = new THREE.Vector3(), N = new THREE.Vector3(), B = new THREE.Vector3(),
+        UP = new THREE.Vector3(0, 1, 0), arr = geo.attributes.position.array;
+
+    function update(t) {
+      for (var k = 0; k < NP; k++) {              // spirale : 1,3 tour, du bas-arrière au haut-avant
+        var u = k / (NP - 1), th = -1.2 + u * Math.PI * 2.6;
+        var r = 1.08 + 0.1 * Math.sin(th * 1.7 + t * 0.9);
+        pts[k].set(Math.cos(th) * r, -1.05 + u * 2.0 + 0.09 * Math.sin(th * 2 - t * 1.3), Math.sin(th) * r);
+      }
+      var o = 0;
+      for (var s = 0; s <= SEG; s++) {
+        var u2 = s / SEG;
+        curve.getPoint(u2, P); curve.getTangent(u2, Tg);
+        N.crossVectors(Tg, UP).normalize(); B.crossVectors(N, Tg).normalize();
+        var taper = Math.pow(Math.sin(Math.PI * u2), 0.6), w = 0.075 * taper, h = 0.014 * taper + 0.002;
+        for (var j2 = 0; j2 < RAD; j2++) {
+          var q = j2 / RAD * Math.PI * 2, cw = Math.cos(q) * h, sw = Math.sin(q) * w;
+          arr[o++] = P.x + N.x * cw + B.x * sw;
+          arr[o++] = P.y + N.y * cw + B.y * sw;
+          arr[o++] = P.z + N.z * cw + B.z * sw;
+        }
+      }
+      geo.attributes.position.needsUpdate = true;
+      geo.computeVertexNormals();
+    }
+    return { mesh: mesh, update: update };
+  }
+
   function mount(slot, opts) {
     opts = opts || {};
     if (!THREE || !webglOK() || !slot) return null;
@@ -119,7 +287,7 @@
     var css = getComputedStyle(document.documentElement);
     function tok(n, f) { return css.getPropertyValue(n).trim() || f; }
     var GOLD = tok('--gold', '#c9a24b'), GOLD_HI = tok('--gold-hi', GOLD);
-    var BRONZE = tok('--bronze', '#6e4a26'), AMBER = tok('--amber', '#c77a1e');
+    var BRONZE = tok('--bronze', '#6e4a26'), AMBER = tok('--amber', '#c77a1e'), ROSE = tok('--rose-powder', '#d8a39c');
 
     var canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
@@ -165,7 +333,7 @@
       ? new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.02, envMap: gemRT.texture,
           envMapIntensity: 1.3, flatShading: true })
       : new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.02, envMap: gemRT.texture,
-          clearcoat: 1, clearcoatRoughness: 0, iridescence: 0.7, iridescenceIOR: 1.9, iridescenceThicknessRange: [200, 700],
+          clearcoat: 1, clearcoatRoughness: 0, iridescence: 0.7, iridescenceIOR: 1.9, iridescenceThicknessMinimum: 200, iridescenceThicknessMaximum: 700,
           envMapIntensity: 1.4, flatShading: true });
 
     /* --- Flacon --- */
@@ -202,11 +370,36 @@
     rig.add(bottle);
     scene.add(rig);
 
+    // Ruban d'or : il tourne autour du flacon (passe derrière, se voit au travers du verre)
+    var ribbon = makeRibbon(GOLD, small);
+    var ribbonRig = new THREE.Group(); ribbonRig.add(ribbon.mesh); rig.add(ribbonRig);
+    ribbon.update(0);
+
+    // Ingrédients : position de repos, phase de flottaison, vitesse de rotation propre
+    var V3 = THREE.Vector3;
+    var defs = [
+      { make: function () { return makeRose(ROSE); },     at: new V3(-1.3, 0.95, 0.35),  s: 1.7,  keep: true, face: true },
+      { make: function () { return makeAmber(AMBER); },   at: new V3(1.3, 1.05, -0.2),   s: 1.25, keep: true },
+      { make: function () { return makeOrange(); },       at: new V3(-1.35, -0.85, 0.25), s: 1.1, keep: true, face: true },
+      { make: function () { return makeOud(BRONZE); },    at: new V3(1.4, -0.7, 0.3),    s: 1 },
+      { make: function () { return makeVanilla(); },      at: new V3(-1.2, 0.0, -0.5),   s: 1.15 },
+      { make: function () { return makeSaffron(); },      at: new V3(1.2, 0.15, 0.7),    s: 1.6 }
+    ];
+    var items = [];
+    defs.forEach(function (d, i) {
+      if (small && !d.keep) return;                   // mobile : 3 ingrédients
+      var o = d.make(); o.position.copy(d.at); o.scale.setScalar(d.s);
+      o.rotation.set(0, i * 1.3, i * 0.4);
+      scene.add(o);
+      if (d.face) o.rotation.set(0, 0, 0);
+      items.push({ o: o, at: d.at, ph: i * 1.7, sp: 0.18 + (i % 3) * 0.07, rz: d.face ? 0 : i * 0.4, face: d.face });
+    });
+
     var camera = new THREE.PerspectiveCamera(CFG.fov, 1, 0.1, 100);
     function frameCamera(aspect) {
       // la hauteur visible à z = 0 vaut HGT / fill ; en cadre étroit, c'est la largeur qui limite
       var vh = HGT / CFG.fill;
-      var need = Math.max(vh, (1.9 / CFG.fill) / aspect);
+      var need = Math.max(vh, 3.7 / aspect);            // 3,7 unités de large : flacon + ingrédients
       camera.position.set(0, 0.05, (need / 2) / Math.tan(THREE.MathUtils.degToRad(CFG.fov / 2)));
       camera.lookAt(0, 0, 0);
     }
@@ -230,6 +423,22 @@
       bottle.rotation.y += CFG.spin * dt;
       rig.position.y = Math.sin(t * CFG.floatSpeed) * CFG.floatAmp;
       rig.rotation.z = Math.sin(t * 0.5) * 0.025;
+      ribbonRig.rotation.y = -t * 0.12;
+      ribbon.update(t);
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        it.o.position.y = it.at.y + Math.sin(t * 0.7 + it.ph) * 0.09;
+        it.o.position.x = it.at.x + Math.cos(t * 0.45 + it.ph) * 0.04;
+        if (it.face) {                         // rose, orange : tournent sur leur axe, face à la caméra
+          it.o.children[0].rotation.y += it.sp * dt;
+          it.o.rotation.x = Math.sin(t * 0.5 + it.ph) * 0.15;
+          it.o.rotation.z = Math.cos(t * 0.4 + it.ph) * 0.15;
+          continue;
+        }
+        it.o.rotation.y += it.sp * dt;                                   // tourne sur lui-même
+        it.o.rotation.x = Math.sin(t * 0.5 + it.ph) * 0.3;              // bascule douce, sans culbute
+        it.o.rotation.z = it.rz + Math.cos(t * 0.4 + it.ph) * 0.2;
+      }
       renderer.render(scene, camera);
     }
     function setRun() {
@@ -257,7 +466,7 @@
       document.removeEventListener('visibilitychange', onVis);
       scene.traverse(function (o) {
         if (o.geometry) o.geometry.dispose();
-        if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+        [].concat(o.material || []).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); });
       });
       envRT.dispose(); gemRT.dispose();
       renderer.dispose();
@@ -277,7 +486,7 @@
     requestAnimationFrame(function () { slot.classList.add('is-ready'); });
 
     T.hero3d.ctl = {
-      renderer: renderer, scene: scene, camera: camera, bottle: bottle, rig: rig, small: small,
+      renderer: renderer, scene: scene, camera: camera, bottle: bottle, rig: rig, items: items, small: small,
       // coût moyen d'une image (ms), pour les réglages en console : AURA.hero3d.ctl.bench(60)
       bench: function (n) {
         n = n || 60; var a = performance.now();
