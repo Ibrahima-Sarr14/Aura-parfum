@@ -72,8 +72,10 @@
     var sprite = document.createElement('canvas');
     sprite.width = sprite.height = 64;
     (function () {
+      // Gouttelettes d'or : couleurs lues dans les jetons CSS (--gold-rgb, --gold-hi-rgb)
+      var css = getComputedStyle(html), gold = css.getPropertyValue('--gold-rgb').trim(), hi = css.getPropertyValue('--gold-hi-rgb').trim();
       var g = sprite.getContext('2d'), grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      grd.addColorStop(0, 'rgba(70,70,70,0.9)'); grd.addColorStop(0.45, 'rgba(110,110,110,0.45)'); grd.addColorStop(1, 'rgba(160,160,160,0)');
+      grd.addColorStop(0, 'rgba(' + hi + ',0.95)'); grd.addColorStop(0.45, 'rgba(' + gold + ',0.5)'); grd.addColorStop(1, 'rgba(' + gold + ',0)');
       g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
     })();
     // Graine fixe : le nuage est identique à chaque passage (le scrub peut revenir en arrière)
@@ -109,7 +111,7 @@
         var x = o.x + Math.cos(ang) * dist, y = o.y + Math.sin(ang) * dist + q.wob * dist;
         x += (W * 0.5 - x) * e * pull; y += (H * 0.45 - y) * e * pull;
         var rad = q.r * (1 + 34 * t * t);               // la goutte grossit : elle vient vers vous
-        ctx.globalAlpha = Math.max(0, (1 - t) * 0.75);
+        ctx.globalAlpha = Math.max(0, (1 - t) * 0.85);
         ctx.drawImage(sprite, x - rad, y - rad, rad * 2, rad * 2);
       }
       ctx.globalAlpha = 1;
@@ -162,6 +164,9 @@
       if (siteHeader) siteHeader.inert = false;
       if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
       fireIntroDone();
+      // Relais : le voile doré devient la fumée d'encens de fx.js, qui révèle
+      // l'accueil pendant que la couche s'efface (même centre, même échelle).
+      if (T.fx && T.fx.on) T.fx.fromIntro({ x: innerWidth * 0.5, y: innerHeight * 0.45, r: Math.max(innerWidth, innerHeight) * 0.42 });
       // Le voile se dissipe sur l'accueil, puis la couche disparaît du DOM
       introEl.style.pointerEvents = 'none';
       gsap.to(introEl, { autoAlpha: 0, duration: skip ? 0.5 : 0.9, ease: 'power1.inOut', onComplete: function () {

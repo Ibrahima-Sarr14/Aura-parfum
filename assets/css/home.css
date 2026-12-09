@@ -4,11 +4,11 @@
 @layer components {
 
   /* ---------- 4.1 Hero : séquence d'images pilotée au scroll ---------- */
-  .hs { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--ink); color: var(--paper); }
+  .hs { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--black); color: var(--ivory); }
   /* Fond opaque : en portrait, la photo des temps « flacon centré » n'occupe
      que le haut de la slide et se fond vers le transparent — sans ce fond,
      la slide précédente transparaissait sous la légende (Eros sous Club de Nuit). */
-  .hs__slide { position: absolute; inset: 0; background: var(--ink); }
+  .hs__slide { position: absolute; inset: 0; background: var(--black); }
   .hs__slide + .hs__slide { clip-path: inset(0% 0% 0% 100%); } /* sans JS : seule la 1re est visible */
   .hs__slide img { width: 100%; height: 100%; object-fit: cover; object-position: center; will-change: transform; }
   /* Deux voiles : un bas (légende + compteur) et un gauche (la légende passe
@@ -58,7 +58,7 @@
     }
     .hs__slide[data-subject="center"] .hs__cap { max-width: min(88vw, 860px); }
   }
-  .hs__cap .eyebrow { color: var(--paper); opacity: 0.9; display: block; margin-bottom: 14px; }
+  .hs__cap .eyebrow { color: var(--gold-hi); opacity: 0.9; display: block; margin-bottom: 14px; }
   .hs__name { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.8rem, 7.4vw, 7rem); line-height: 0.96; letter-spacing: -0.025em; }
   /* Très petits écrans : « Votre aura, votre signature » tient sur deux lignes. */
   @media (max-width: 359px) { .hs__name { font-size: clamp(2.2rem, 11.5vw, 2.8rem); } }
@@ -67,9 +67,9 @@
   .hs__cap .w { display: inline-block; }
   .hs__ui { position: absolute; right: var(--pad); bottom: var(--cta-b); min-height: var(--cta-h); z-index: 3; display: flex; align-items: center; gap: 18px; font-size: 12px; letter-spacing: 0.16em; font-variant-numeric: tabular-nums; }
   .hs__bar { width: 72px; height: 1px; background: rgba(250, 250, 247, 0.35); position: relative; overflow: hidden; }
-  .hs__bar i { position: absolute; inset: 0; background: var(--paper); transform-origin: left; transform: scaleX(0.14); }
+  .hs__bar i { position: absolute; inset: 0; background: var(--gold); transform-origin: left; transform: scaleX(0.14); }
   .hs__cue { position: absolute; left: 50%; bottom: 22px; z-index: 3; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; }
-  .hs__cue span.l { width: 1px; height: 40px; background: var(--paper); transform-origin: top; animation: cue 2.2s var(--ease-in-out) infinite; }
+  .hs__cue span.l { width: 1px; height: 40px; background: var(--gold); transform-origin: top; animation: cue 2.2s var(--ease-in-out) infinite; }
   @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
   @media (max-width: 640px) { .hs__cue { display: none; } .hs__bar { display: none; } }
 
@@ -81,23 +81,23 @@
     position: absolute; left: var(--pad); bottom: var(--cta-b); z-index: 3;
     display: inline-flex; align-items: center; gap: 14px; min-height: var(--cta-h); padding: 0 14px 0 26px;
     font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
-    color: var(--ink); background: var(--paper); border: 1px solid var(--paper);
+    color: var(--black); background: var(--gold); border: 1px solid var(--gold);
     box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
     overflow: hidden; isolation: isolate;
     transition: color 450ms var(--ease-out), transform var(--t-micro) var(--ease-out), box-shadow 450ms var(--ease-out);
   }
   .hs__cta::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink);
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--black);
     transform: scaleY(0); transform-origin: bottom; transition: transform 450ms var(--ease-out);
   }
   .hs__cta-arrow { display: grid; place-items: center; width: 30px; height: 30px; font-size: 15px; transition: transform 450ms var(--ease-out); }
   @media (hover: hover) {
-    .hs__cta:hover { color: var(--paper); box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.7); }
+    .hs__cta:hover { color: var(--gold-hi); box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.7); }
     .hs__cta:hover::before { transform: scaleY(1); }
     .hs__cta:hover .hs__cta-arrow { transform: translateX(4px); }
   }
   .hs__cta:active { transform: scale(0.97); }
-  .hs__cta:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
+  .hs__cta:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 4px; }
   @media (max-width: 640px) {
     /* Sur iPhone récent (Safari, navigateurs intégrés à WhatsApp et réseaux sociaux), la
        barre d'outils FLOTTE par-dessus le bas de la page : tout ce qui y est
@@ -148,7 +148,7 @@
   .rail-nav button[disabled] { opacity: 0.3; pointer-events: none; }
 
   /* ---------- 4.6 Le Rituel ---------- */
-  .ritual { position: relative; overflow: hidden; background: var(--ink); color: var(--paper); text-align: center; padding-block: clamp(96px, 16vw, 200px); }
+  .ritual { position: relative; overflow: hidden; background: var(--gray-03); color: var(--ivory); border-block: 1px solid rgba(var(--gold-rgb), 0.25); text-align: center; padding-block: clamp(96px, 16vw, 200px); }
   .ritual__bg { position: absolute; inset: 0; }
   .ritual__bg img { width: 100%; height: 100%; object-fit: cover; opacity: 0.32; }
   .ritual .wrap { position: relative; z-index: 1; }
@@ -168,7 +168,7 @@
   .j-card__meta { margin-top: 8px; font-size: 13px; color: var(--gray-50); }
 
   /* ---------- 4.8 La boutique ---------- */
-  .visit { position: relative; min-height: 88svh; display: flex; align-items: flex-end; overflow: hidden; color: var(--paper); }
+  .visit { position: relative; min-height: 88svh; display: flex; align-items: flex-end; overflow: hidden; color: var(--ivory); }
   .visit__bg { position: absolute; inset: 0; }
   /* Photo Lattafa Asad : flacon entre x 43 % et 60 %. Ancrée à gauche, elle
      se recadre par la droite quand l'écran est moins large qu'elle : le
@@ -188,15 +188,15 @@
      laisser de place au texte à côté du flacon. On empile — la photo cadrée
      sur le flacon, puis la carte sur fond encre, raccordée par un fondu. */
   @media (max-aspect-ratio: 6/5) {
-    .visit { display: block; min-height: 0; background: var(--ink); }
+    .visit { display: block; min-height: 0; background: var(--black); }
     .visit__bg { position: relative; inset: auto; aspect-ratio: 1 / 1; max-height: 72svh; width: 100%; }
     .visit__bg img { object-position: 53% 50%; }
-    .visit__bg::after { background: linear-gradient(180deg, rgba(10,10,10,0) 58%, rgba(10,10,10,0.7) 84%, var(--ink) 100%); }
+    .visit__bg::after { background: linear-gradient(180deg, rgba(10,10,10,0) 58%, rgba(10,10,10,0.7) 84%, var(--black) 100%); }
     .visit__card { max-width: none; margin-top: -56px; padding-top: 0; }
   }
   .visit__card h2 { font-size: clamp(2.6rem, 6vw, 5rem); margin: 12px 0 18px; }
   .visit__card p { opacity: 0.9; }
-  .visit__card .eyebrow { color: var(--paper); opacity: 0.85; }
+  .visit__card .eyebrow { color: var(--gold-hi); opacity: 0.85; }
 
   /* ---------- 4.9 Lettre ---------- */
   .letter { text-align: center; }
@@ -211,7 +211,7 @@
   .intro, .intro-spacer { display: none; }
   .intro-on .intro-spacer { display: block; height: 250vh; height: 250svh; }
   .intro-on .intro {
-    display: block; position: fixed; inset: 0; z-index: 140; background: var(--paper); color: var(--ink);
+    display: block; position: fixed; inset: 0; z-index: 140; background: var(--black); color: var(--ivory);
     overflow: hidden; contain: strict;
   }
   @media (max-width: 767px), (pointer: coarse) { .intro-on .intro-spacer { height: 150vh; height: 150svh; } }
@@ -230,10 +230,16 @@
     margin-left: calc(clamp(120px, 17vw, 230px) / -2); transform: translateY(-50%); will-change: transform;
   }
   .intro__bottle svg, .intro__bottle img { width: 100%; height: 100%; display: block; overflow: visible; }
+  /* Flacon tracé à l'or (aucune couleur dans le SVG : tout vient des jetons) */
+  .intro__bottle .b-ink { fill: var(--gold); }
+  .intro__bottle .b-line { stroke: var(--gold); }
+  .intro__bottle .b-glass { fill: var(--black); }
+  .intro__bottle .b-juice { fill: rgba(var(--gold-rgb), 0.16); }
+  .intro__brand { color: var(--gold-hi); }
   .intro__mist { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .intro__veil {
     position: absolute; left: 50%; top: 45%; width: 140vmax; height: 140vmax; margin: -70vmax 0 0 -70vmax;
-    border-radius: 50%; background: radial-gradient(closest-side, #fff 0%, rgba(255, 255, 255, 0.92) 45%, rgba(255, 255, 255, 0) 100%);
+    border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--gold-hi-rgb), 0.55) 0%, rgba(var(--gold-rgb), 0.3) 40%, rgba(var(--gold-rgb), 0) 100%);
     filter: blur(24px); opacity: 0; transform: scale(0.15); pointer-events: none; will-change: transform, opacity;
   }
   .intro__skip {
@@ -245,7 +251,7 @@
   .intro__skip:hover, .intro__skip:focus-visible { background: var(--ink); color: var(--paper); }
   .intro__skip:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   /* Pendant l'intro : le labyrinthe reste là, discret, au-dessus de la couche */
-  .intro-playing .labyrinth { opacity: 0.35; z-index: 145; mix-blend-mode: difference; }
+  .intro-playing .labyrinth { opacity: 0.35; z-index: 145; }
 
   /* ---------- 4.3 Nos univers ---------- */
   .univers__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--stroke) solid var(--ink); }
@@ -287,7 +293,7 @@
   .reassure__list li { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: var(--stroke) solid var(--ink); }
   .reassure__list .bi { font-size: 28px; }
   .reassure__list h3 { font-family: var(--font-display); font-size: 22px; line-height: 1.15; }
-  .reassure__list p { font-size: 14px; line-height: 1.55; color: var(--gray-60); }
+  .reassure__list p { font-size: 14px; line-height: 1.55; color: var(--gray-50); }
   .reassure__cta { margin-top: clamp(40px, 6vw, 72px); text-align: center; }
   @media (max-width: 1080px) { .reassure__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 480px) { .reassure__list { grid-template-columns: 1fr; } .reassure__cta .btn { width: 100%; } }

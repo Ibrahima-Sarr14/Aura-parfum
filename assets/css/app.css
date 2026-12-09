@@ -1,6 +1,11 @@
 /* =========================================================================
    AURA PARFUM — app.css
-   UI noir & blanc. Les images portent toute la couleur (jamais de filtre).
+   UI « Encens & Or » : fond noir profond, texte ivoire, accents or (#C9A24B,
+   échantillonné sur le logo). Les jetons --ink / --paper / --gray-* gardent
+   leur RÔLE d'origine (encre = texte, papier = fond) : leurs valeurs ont été
+   inversées pour passer le site en fond noir. Les zones qui doivent rester
+   noires ou claires quoi qu'il arrive (photos, pied de page, chargement)
+   utilisent les constantes --black / --ivory. Les images portent la couleur.
    Toutes les règles sont en @layer : le bloc « reduced motion » non layéré
    en fin de fichier l'emporte donc sans !important.
    ========================================================================= */
@@ -43,18 +48,29 @@ html.lenis, html.lenis body { height: auto; }
 /* ============================== TOKENS ============================== */
 @layer tokens {
   :root {
-    --ink: #0A0A0A;
-    --paper: #FAFAF7;
-    --white: #FFFFFF;
-    --gray-90: #1A1A1A;
-    --gray-70: #3D3D3D;
-    --gray-50: #6B6B6B;
-    --gray-30: #A3A3A3;
-    --gray-15: #C4C4C4;
-    --gray-08: #E0E0E0;
-    --gray-05: #EDEDED;
-    --gray-03: #F3F3F0;
-    --error: #B3261E;            /* retour d'erreur uniquement */
+    /* Constantes absolues */
+    --black: #0B0A08;            /* noir profond, légèrement chaud */
+    --ivory: #F4EFE6;            /* ivoire (texte sur noir et sur photo) */
+    --gold: #C9A24B;             /* or du logo — contraste 8,6:1 sur --black */
+    --gold-hi: #E6C97F;          /* reflet (survols, scintillement) */
+    --gold-deep: #8A6A26;        /* or sombre (filets discrets, ombres) */
+    --gold-rgb: 201, 162, 75;    /* pour rgba() et pour le canvas de fx.js */
+    --gold-hi-rgb: 230, 201, 127;
+    --black-rgb: 11, 10, 8;
+
+    /* Rôles (valeurs inversées : fond noir) */
+    --ink: var(--ivory);         /* encre = texte */
+    --paper: var(--black);       /* papier = fond */
+    --white: #141210;            /* surface des cartes */
+    --gray-90: #E8E2D6;
+    --gray-70: #D3CBBD;          /* texte secondaire — 12:1 */
+    --gray-50: #A59D8E;          /* texte atténué — 7,4:1 */
+    --gray-30: #8A8376;          /* indications — 5,2:1 */
+    --gray-15: #4D473F;
+    --gray-08: #2B2721;          /* filets */
+    --gray-05: #1F1C18;
+    --gray-03: #171511;          /* surfaces */
+    --error: #F07A6E;            /* retour d'erreur uniquement — lisible sur noir */
 
     --stroke: 2px;               /* épaisseur du trait du logo */
     --line: 1px solid var(--gray-08);
@@ -83,15 +99,14 @@ html.lenis, html.lenis body { height: auto; }
     --t-std: 400ms;
     --t-cine: 900ms;
 
-    --shadow-lift: 0 22px 40px -24px rgba(10, 10, 10, 0.35);
-    color-scheme: light;
+    --shadow-lift: 0 22px 44px -26px rgba(var(--gold-rgb), 0.28);
+    color-scheme: dark;
   }
+  /* Section « sombre » : sur un site déjà noir, une surface un cran plus claire. */
   [data-theme="dark"] {
-    --bg: var(--ink);
-    --text: var(--paper);
-    --muted: var(--gray-30);
-    --surface: var(--gray-90);
-    --line: 1px solid #2A2A2A;
+    --bg: var(--gray-03);
+    --muted: var(--gray-50);
+    --surface: var(--gray-05);
   }
 }
 
@@ -173,17 +188,17 @@ html.lenis, html.lenis body { height: auto; }
     display: inline-flex; align-items: center; justify-content: center; gap: 10px;
     min-height: 52px; padding: 14px 28px;
     font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
-    background: var(--text); color: var(--bg); border: 1px solid var(--text);
+    background: var(--gold); color: var(--black); border: 1px solid var(--gold);
     transition: background var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out), transform var(--t-micro) var(--ease-out);
   }
-  .btn:hover { background: transparent; color: var(--text); }
+  .btn:hover { background: transparent; color: var(--gold-hi); border-color: var(--gold-hi); }
   .btn:active { transform: scale(0.98); }
   .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
-  .btn--ghost { background: transparent; color: var(--text); }
-  .btn--ghost:hover { background: var(--text); color: var(--bg); }
+  .btn--ghost { background: transparent; color: var(--text); border-color: var(--gray-15); }
+  .btn--ghost:hover { background: transparent; color: var(--gold-hi); border-color: var(--gold); }
   .btn--block { width: 100%; }
-  .btn--light { background: var(--paper); color: var(--ink); border-color: var(--paper); }
-  .btn--light:hover { background: transparent; color: var(--paper); }
+  .btn--light { background: var(--ivory); color: var(--black); border-color: var(--ivory); }
+  .btn--light:hover { background: transparent; color: var(--gold-hi); border-color: var(--gold-hi); }
 
   /* Lien : trait tiré depuis la gauche, 250 ms, rien d'autre */
   .link-u { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -205,7 +220,7 @@ html.lenis, html.lenis body { height: auto; }
     background: var(--paper);
     border-bottom-color: var(--gray-08);
   }
-  .site-header.is-over-hero { color: var(--paper); background: transparent; border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .site-header.is-over-hero { color: var(--ivory); background: transparent; border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .brand { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; }
   .brand svg { width: 26px; height: auto; }
   .brand .logo-mark { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; }
@@ -224,13 +239,13 @@ html.lenis, html.lenis body { height: auto; }
   }
   .cart-count[hidden] { display: none; }
   .cart-count > span { color: var(--paper); }
-  .site-header.is-over-hero .cart-count > span { color: var(--ink); }
+  .site-header.is-over-hero .cart-count > span { color: var(--black); }
   .burger { display: none; }
   @media (max-width: 1080px) { .nav { display: none; } .burger { display: grid; } .site-header .wrap { grid-template-columns: auto 1fr; } }
 
   /* ---------- Menu plein écran ---------- */
   .menu {
-    position: fixed; inset: 0; z-index: 150; background: var(--ink); color: var(--paper);
+    position: fixed; inset: 0; z-index: 150; background: var(--black); color: var(--ivory);
     display: flex; flex-direction: column; justify-content: center; padding: var(--pad);
     clip-path: inset(0 0 100% 0); visibility: hidden;
     transition: clip-path 700ms var(--ease-in-out), visibility 0s 700ms;
@@ -251,7 +266,7 @@ html.lenis, html.lenis body { height: auto; }
   .menu__meta { margin-top: var(--space-5); display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); color: var(--gray-30); font-size: 14px; }
 
   /* ---------- Chargement ---------- */
-  .loader { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: var(--ink); transition: opacity 500ms var(--ease-out), visibility 0s 500ms; }
+  .loader { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: var(--black); transition: opacity 500ms var(--ease-out), visibility 0s 500ms; }
   .loader.is-done { opacity: 0; visibility: hidden; }
   .loader svg { width: 72px; }
   .loader .logo-mark { width: clamp(150px, 22vw, 220px); height: auto; border-radius: 50%; opacity: 0; animation: fade-in 0.9s var(--ease-out) forwards; }
@@ -262,11 +277,11 @@ html.lenis, html.lenis body { height: auto; }
   @keyframes fade-in { to { opacity: 1; } }
 
   /* ---------- Navigateur-labyrinthe (signature, marge gauche, grands écrans) ---------- */
-  .labyrinth { position: fixed; top: 0; left: 0; bottom: 0; width: 44px; z-index: 90; pointer-events: none; mix-blend-mode: difference; opacity: 0; transition: opacity var(--t-std); }
+  .labyrinth { position: fixed; top: 0; left: 0; bottom: 0; width: 44px; z-index: 90; pointer-events: none; opacity: 0; transition: opacity var(--t-std); }
   .labyrinth.is-on { opacity: 1; }
   .labyrinth svg { width: 100%; height: 100%; }
-  .labyrinth path { fill: none; stroke: #fff; stroke-width: 1.5; }
-  .labyrinth rect { fill: #fff; }
+  .labyrinth path { fill: none; stroke: var(--gold); stroke-width: 1.5; opacity: 0.55; }
+  .labyrinth rect { fill: var(--gold-hi); }
   @media (max-width: 1199px) { .labyrinth { display: none; } }
 
   /* Carte en attente de révélation : encore transparente, donc inerte.
@@ -296,8 +311,8 @@ html.lenis, html.lenis body { height: auto; }
   .p-card__price { margin-top: auto; padding-top: 12px; font-size: 15px; }
   .p-card__wish {
     position: absolute; top: 8px; right: 8px; z-index: 2; width: 48px; height: 48px;
-    display: grid; place-items: center; font-size: 18px; color: var(--ink);
-    background: rgba(250, 250, 247, 0.9); border-radius: 50%;
+    display: grid; place-items: center; font-size: 18px; color: var(--ivory);
+    background: rgba(var(--black-rgb), 0.72); border-radius: 50%;
     transition: transform var(--t-micro) var(--ease-out);
   }
   .p-card__wish:active { transform: scale(0.9); }
@@ -507,13 +522,13 @@ html.lenis, html.lenis body { height: auto; }
   .toast.is-on { transform: translate(-50%, 0); }
 
   /* ---------- Pied de page ---------- */
-  .site-footer { background: var(--ink); color: var(--paper); padding: clamp(64px, 8vw, 110px) 0 0; position: relative; overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 500px; }
+  .site-footer { background: var(--black); color: var(--ivory); border-top: 1px solid rgba(var(--gold-rgb), 0.35); padding: clamp(64px, 8vw, 110px) 0 0; position: relative; overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 500px; }
   .foot-grid { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: var(--gutter); }
   @media (max-width: 1000px) { .foot-grid { grid-template-columns: 1fr 1fr; row-gap: var(--space-5); } .foot-lede { grid-column: 1 / -1; } }
   @media (max-width: 480px) { .foot-grid { grid-template-columns: 1fr; } }
   /* Le monogramme est tracé en currentColor : sur le fond encre du pied de
      page il ressort en papier, sans seconde version du fichier. */
-  .foot-logo { display: inline-flex; min-height: 48px; align-items: center; margin-bottom: 20px; color: var(--paper); transition: opacity var(--t-hover); }
+  .foot-logo { display: inline-flex; min-height: 48px; align-items: center; margin-bottom: 20px; color: var(--ivory); transition: opacity var(--t-hover); }
   .foot-logo:hover { opacity: 0.7; }
   .foot-logo svg { height: 36px; width: auto; }
   .foot-logo .logo-full { width: clamp(180px, 22vw, 240px); height: auto; }
@@ -530,7 +545,7 @@ html.lenis, html.lenis body { height: auto; }
   /* ---------- AURA : bandeau fin d'annonce (dans l'en-tête, toutes pages) ---------- */
   .topbar {
     position: absolute; inset: 0 0 auto 0; height: var(--topbar-h); display: flex; align-items: center; justify-content: center;
-    background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+    background: var(--black); color: var(--gold-hi); border-bottom: 1px solid rgba(var(--gold-rgb), 0.3); font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
     padding-inline: var(--pad); white-space: nowrap; overflow: hidden;
   }
   .topbar a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
