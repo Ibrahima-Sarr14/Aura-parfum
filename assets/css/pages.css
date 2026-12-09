@@ -34,6 +34,12 @@
   .sort { font-size: 13px; }
   .sort select { min-height: 44px; border: 1px solid var(--gray-15); border-radius: 999px; padding: 0 36px 0 16px; background: transparent; appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; }
   .filters__tools .spacer { flex: 1; }
+  /* Lot 6 : recherche texte (boutique) */
+  .filters__tools .search { flex: 1 1 260px; max-width: 420px; }
+  @media (max-width: 640px) { .filters__tools .search { flex-basis: 100%; max-width: none; } }
+  /* Téléphone : la barre (pastilles, recherche, prix, tri) ferait près de 300 px ;
+     collée en haut, elle masquerait plus d'un tiers de l'écran. Elle défile donc avec la page. */
+  @media (max-width: 640px) { .filters { position: relative; top: 0; } }
 
   /* ---------- Grille catalogue : 3 / 2 / 1 colonnes ---------- */
   .catalog { display: grid; gap: clamp(16px, 2.4vw, 32px); grid-template-columns: repeat(auto-fill, minmax(max(260px, calc((100% - 2 * clamp(16px, 2.4vw, 32px)) / 3)), 1fr)); padding-block: clamp(32px, 5vw, 64px); }

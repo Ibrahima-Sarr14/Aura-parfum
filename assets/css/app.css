@@ -38,6 +38,7 @@ html.lenis, html.lenis body { height: auto; }
 .bi-chat { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='square' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 2.5h13v8h-7l-3 3v-3h-3z'/%3E%3C/svg%3E"); }
 .bi-heart { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23000' viewBox='0 0 16 16'%3E%3Cpath d='m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143q.09.083.176.171a3 3 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15'/%3E%3C/svg%3E"); }
 .bi-heart-fill { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23000' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314'/%3E%3C/svg%3E"); }
+.bi-search { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' viewBox='0 0 16 16'%3E%3Ccircle cx='6.8' cy='6.8' r='4.8'/%3E%3Cpath d='M10.4 10.4 14.5 14.5'/%3E%3C/svg%3E"); }
 .bi-list { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23000' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5'/%3E%3C/svg%3E"); }
 .bi-person { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23000' viewBox='0 0 16 16'%3E%3Cpath d='M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z'/%3E%3C/svg%3E"); }
 .bi-plus { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23000' viewBox='0 0 16 16'%3E%3Cpath d='M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4'/%3E%3C/svg%3E"); }
@@ -248,6 +249,15 @@ html.lenis, html.lenis body { height: auto; }
   .cart-count > span { color: var(--paper); }
   .site-header.is-over-hero .cart-count > span { color: var(--black); }
   .burger { display: none; }
+  /* Champ de recherche (boutique, menu) : pilule fine, loupe à gauche */
+  .search { position: relative; display: flex; align-items: center; }
+  .search .bi-search { position: absolute; left: 16px; font-size: 15px; color: var(--gray-50); pointer-events: none; }
+  .search input { width: 100%; min-height: 44px; padding: 0 16px 0 42px; border: 1px solid var(--gray-15); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+  .search input::placeholder { color: var(--gray-50); }
+  .search input:focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .menu__search { max-width: 520px; margin: 4px 0 var(--space-4); }
+  /* Loupe de l'en-tête : ordinateur seulement (le menu mobile a son champ) */
+  @media (max-width: 1080px) { .icon-btn--search { display: none; } }
   @media (max-width: 1080px) { .nav { display: none; } .burger { display: grid; } .site-header .wrap { grid-template-columns: auto 1fr; } }
 
   /* ---------- Menu plein écran ---------- */
