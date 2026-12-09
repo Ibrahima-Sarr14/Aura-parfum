@@ -25,6 +25,38 @@
   .p-card { box-shadow: 0 0 0 1px transparent; }
   .p-card:hover, .p-card:focus-within, .p-card.is-aura { box-shadow: 0 0 0 1px rgba(var(--gold-rgb), 0.5), var(--shadow-lift); }
 
+  /* ---------- Motifs tissés : filets sous les grands titres ---------- */
+  .fx-rule { display: block; margin-top: 16px; max-width: 100%; height: 16px; overflow: visible; }
+  .fx-rule path { fill: none; stroke: var(--gold); stroke-width: 1; stroke-linecap: square; }
+  .fx-rule.is-drawing path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .center .fx-rule, .ritual .fx-rule { margin-inline: auto; }
+
+  /* Coutures de section : voile à motif (sous le contenu) + filet de tête */
+  .fx-sewn { isolation: isolate; }
+  .fx-veil { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; }
+  .fx-veil svg { display: block; }
+  .fx-veil path { fill: none; stroke: rgba(var(--gold-rgb), 0.28); stroke-width: 1; }
+  .fx-seam { position: absolute; top: 0; left: 50%; z-index: -1; width: min(480px, 80%); transform: translate(-50%, -50%); pointer-events: none; }
+  .fx-seam .fx-rule { margin: 0; width: 100%; }
+  .fx-seam path { stroke: rgba(var(--gold-rgb), 0.55); }
+
+  /* ---------- Boutons : une couture d'or se trace au survol ----------
+     Quatre traits pointillés qui partent des coins (sens horaire). */
+  .btn { position: relative; }
+  .btn::after, .hs__cta::after {
+    content: ''; position: absolute; inset: -6px; pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg,  var(--gold-hi) 0 6px, transparent 6px 10px) left top / 0 1px no-repeat,
+      repeating-linear-gradient(180deg, var(--gold-hi) 0 6px, transparent 6px 10px) right top / 1px 0 no-repeat,
+      repeating-linear-gradient(270deg, var(--gold-hi) 0 6px, transparent 6px 10px) right bottom / 0 1px no-repeat,
+      repeating-linear-gradient(0deg,   var(--gold-hi) 0 6px, transparent 6px 10px) left bottom / 1px 0 no-repeat;
+    transition: background-size 320ms var(--ease-out);
+  }
+  .btn:hover::after, .btn:focus-visible::after, .hs__cta:hover::after, .hs__cta:focus-visible::after {
+    background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+  }
+  .btn[disabled]::after { display: none; }
+
   /* ---------- Pyramide olfactive : chaque note a son filet d'or ---------- */
   .pyr__row { border-left-color: rgba(var(--gold-rgb), 0.85); }
   .pyr__row dt { color: var(--gold-hi); }

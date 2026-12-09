@@ -408,4 +408,90 @@
     if (!html.classList.contains('intro-on')) document.addEventListener('loader:done', heroGather, { once: true });
   }
 
+  /* =================================================================
+     4. Motifs tissés (originaux) : filets tracés, coutures de section
+     Quatre motifs géométriques dessinés pour AURA — losanges, chevrons,
+     zigzag, triangles emboîtés — inspirés de la géométrie générale des
+     tissus d'Afrique de l'Ouest, sans reprendre aucun motif existant ni
+     aucun symbole. Trait d'1 px à l'écran (vector-effect), or uniquement.
+     ================================================================= */
+  var MOTIFS = {
+    // losanges enchaînés au centre d'un filet
+    losanges: function (w) {
+      var d = 'M0 8 H' + (w / 2 - 30), x = w / 2 - 30;
+      for (var i = 0; i < 5; i++) { d += ' L' + (x + 6) + ' 2 L' + (x + 12) + ' 8 L' + (x + 6) + ' 14 L' + x + ' 8 M' + (x + 12) + ' 8'; x += 12; }
+      return d + ' H' + w;
+    },
+    // chevrons pointés vers la droite, comme une trame
+    chevrons: function (w) {
+      var d = 'M0 8 H' + w;
+      for (var x = 8; x < w - 8; x += 16) d += ' M' + x + ' 3 L' + (x + 5) + ' 8 L' + x + ' 13';
+      return d;
+    },
+    // zigzag serré, double
+    zigzag: function (w) {
+      var d = 'M0 5', e = ' M0 11';
+      for (var x = 0; x <= w; x += 8) { d += ' L' + x + ' ' + (x % 16 ? 1 : 5); e += ' L' + x + ' ' + (x % 16 ? 15 : 11); }
+      return d + e;
+    },
+    // triangles emboîtés, un sur deux
+    triangles: function (w) {
+      var d = 'M0 14 H' + w;
+      for (var x = 4; x < w - 16; x += 24) d += ' M' + x + ' 14 L' + (x + 8) + ' 2 L' + (x + 16) + ' 14 M' + (x + 4) + ' 14 L' + (x + 8) + ' 7 L' + (x + 12) + ' 14';
+      return d;
+    }
+  };
+  var MOTIF_NAMES = ['losanges', 'chevrons', 'zigzag', 'triangles'];
+  T.fx.motifs = MOTIFS;
+  function rule(name, w) {
+    return '<svg class="fx-rule fx-rule--' + name + '" viewBox="0 0 ' + w + ' 16" width="' + w + '" height="16" aria-hidden="true" focusable="false">' +
+      '<path d="' + MOTIFS[name](w) + '" pathLength="1" vector-effect="non-scaling-stroke"/></svg>';
+  }
+  var canDraw = !reduce && window.gsap && window.ScrollTrigger;
+
+  // Filets autour des grands titres : ils se tracent au défilement
+  function rules() {
+    var heads = document.querySelectorAll('.sec-head .title, .page-head h1, .ritual h2, #t-visit');
+    heads.forEach(function (h, i) {
+      if (h._fxRule || h.closest('form')) return; h._fxRule = true; added++;
+      var w = mobile ? 120 : 200, name = MOTIF_NAMES[i % 4];
+      h.insertAdjacentHTML('afterend', rule(name, w));
+      var svg = h.nextElementSibling, path = svg.querySelector('path');
+      if (!canDraw) return;            // mouvement réduit : affiché tracé d'emblée (CSS)
+      svg.classList.add('is-drawing');
+      gsap.fromTo(path, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none',
+        scrollTrigger: { trigger: h, start: 'top 92%', end: 'top 55%', scrub: 0.6 } });
+    });
+  }
+
+  // Coutures de section : un voile à motif se déplie puis s'efface, une fois
+  // par section (0,7 s). Il passe SOUS le contenu (z-index -1 dans la section).
+  function seams() {
+    if (!canDraw || mobile) return;
+    document.querySelectorAll('main > .section:not(.letter), main > .ritual').forEach(function (sec, i) {
+      if (sec._fxSeam || sec.querySelector('form')) return; sec._fxSeam = true; added++;
+      var name = MOTIF_NAMES[(i + 1) % 4], id = 'fxp' + i;
+      sec.classList.add('fx-sewn');
+      sec.insertAdjacentHTML('afterbegin',
+        '<div class="fx-veil" aria-hidden="true"><svg width="100%" height="100%" focusable="false"><defs><pattern id="' + id + '" width="48" height="16" patternUnits="userSpaceOnUse">' +
+        '<path d="' + MOTIFS[name](48) + '" vector-effect="non-scaling-stroke"/></pattern></defs><rect width="100%" height="100%" fill="url(#' + id + ')"/></svg></div>' +
+        '<div class="fx-seam" aria-hidden="true">' + rule(name, 480) + '</div>');
+      var veil = sec.firstElementChild, seam = veil.nextElementSibling;
+      gsap.set(veil, { clipPath: 'inset(0 0 100% 0)', opacity: 1 });
+      gsap.set(seam, { clipPath: 'inset(0 50% 0 50%)' });
+      window.ScrollTrigger.create({ trigger: sec, start: 'top 82%', once: true, onEnter: function () {
+        gsap.timeline()
+          .to(seam, { clipPath: 'inset(0 0% 0 0%)', duration: 0.45, ease: 'power2.out' }, 0)
+          .to(veil, { clipPath: 'inset(0 0 0% 0)', duration: 0.4, ease: 'power2.out' }, 0)
+          .to(veil, { opacity: 0, duration: 0.35, ease: 'power1.in', onComplete: function () { veil.remove(); } }, 0.4);
+      } });
+    });
+  }
+
+  var added = 0;
+  function decorate() { added = 0; rules(); seams(); return added; }
+  decorate();
+  // les titres rendus plus tard (fiche, journal…) sont décorés à leur arrivée
+  new MutationObserver(function () { clearTimeout(decorate._t); decorate._t = setTimeout(function () { if (decorate() && window.ScrollTrigger) window.ScrollTrigger.refresh(); }, 200); })
+    .observe(document.getElementById('main') || document.body, { childList: true, subtree: true });
 })();
