@@ -10,25 +10,25 @@
 <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <noscript><style>.hs__slot::before{content:"";position:absolute;inset:4% 6%;background:url("assets/img/hero-3d-poster.webp") center/contain no-repeat}</style></noscript>
-<script src="assets/js/intro-gate.js?v=20261209zb"></script>
+<script src="assets/js/intro-gate.js?v=20261209zc"></script>
 <link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/app.css?v=20261209zb">
-<link rel="stylesheet" href="assets/css/fx.css?v=20261209zb">
-<link rel="stylesheet" href="assets/css/home.css?v=20261209zb">
-<script defer src="assets/vendor/gsap.min.js?v=20261209zb"></script>
-<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261209zb"></script>
-<script defer src="assets/vendor/lenis.min.js?v=20261209zb"></script>
-<script defer src="assets/js/config.js?v=20261209zb"></script>
-<script defer src="assets/js/data.js?v=20261209zb"></script>
-<script defer src="assets/js/core.js?v=20261209zb"></script>
-<script defer src="assets/js/api.js?v=20261209zb"></script>
-<script defer src="assets/js/shell.js?v=20261209zb"></script>
-<script defer src="assets/js/product.js?v=20261209zb"></script>
-<script defer src="assets/js/cart.js?v=20261209zb"></script>
-<script defer src="assets/js/motion.js?v=20261209zb"></script>
-<script defer src="assets/js/fx.js?v=20261209zb"></script>
-<script defer src="assets/js/home.js?v=20261209zb"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=20261209zc">
+<link rel="stylesheet" href="assets/css/fx.css?v=20261209zc">
+<link rel="stylesheet" href="assets/css/home.css?v=20261209zc">
+<script defer src="assets/vendor/gsap.min.js?v=20261209zc"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261209zc"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261209zc"></script>
+<script defer src="assets/js/config.js?v=20261209zc"></script>
+<script defer src="assets/js/data.js?v=20261209zc"></script>
+<script defer src="assets/js/core.js?v=20261209zc"></script>
+<script defer src="assets/js/api.js?v=20261209zc"></script>
+<script defer src="assets/js/shell.js?v=20261209zc"></script>
+<script defer src="assets/js/product.js?v=20261209zc"></script>
+<script defer src="assets/js/cart.js?v=20261209zc"></script>
+<script defer src="assets/js/motion.js?v=20261209zc"></script>
+<script defer src="assets/js/fx.js?v=20261209zc"></script>
+<script defer src="assets/js/home.js?v=20261209zc"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="home">
@@ -94,17 +94,18 @@
   <!-- 4.2 Bandeau de marque -->
   <div class="brandbar"><strong>AURA PARFUM</strong><span>Parfumerie de niche et de prestige, Parcelles Assainies, Dakar</span></div>
 
-  <!-- 4.3 Nos univers : quatre entrées numérotées vers la boutique filtrée -->
+  <!-- 4.3 Nos univers : quatre entrées vers la boutique filtrée, chacune illustrée par un
+       flacon réellement vendu (photo du catalogue, fond sombre) -->
   <section class="section univers" data-chamber="Univers" aria-labelledby="t-univers">
     <div class="wrap">
       <div class="sec-head">
         <div><p class="eyebrow">Nos univers</p><h2 class="title mt-2" id="t-univers" data-split>Quatre façons de se révéler</h2></div>
       </div>
       <ol class="univers__list">
-        <li><a class="univers__item" href="boutique.html?genre=femme"><span class="univers__num">01</span><span class="univers__name">Pour Elle</span><span class="univers__line">Des fleurs qui s'affirment, des ambres qui enveloppent.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
-        <li><a class="univers__item" href="boutique.html?genre=homme"><span class="univers__num">02</span><span class="univers__name">Pour Lui</span><span class="univers__line">Des bois nets, des épices franches, une présence qui reste.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
-        <li><a class="univers__item" href="boutique.html?genre=mixte"><span class="univers__num">03</span><span class="univers__name">Unisexe</span><span class="univers__line">L'oud, le musc, la vanille : des sillages qui n'appartiennent qu'à vous.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
-        <li><a class="univers__item" href="boutique.html?vue=selection"><span class="univers__num">04</span><span class="univers__name">Sélection Aura</span><span class="univers__line">Nos coups de cœur, ceux qu'on nous redemande.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
+        <li><a class="univers__item" href="boutique.html?genre=femme"><span class="univers__media" aria-hidden="true"><img src="img/produits/ysl-libre-le-parfum.webp" alt="" width="736" height="1308" loading="lazy" decoding="async"></span><span class="univers__num">01</span><span class="univers__name">Pour Elle</span><span class="univers__line">Des fleurs qui s'affirment, des ambres qui enveloppent.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
+        <li><a class="univers__item" href="boutique.html?genre=homme"><span class="univers__media" aria-hidden="true"><img src="img/produits/lattafa-asad-bourbon.webp" alt="" width="736" height="1308" loading="lazy" decoding="async"></span><span class="univers__num">02</span><span class="univers__name">Pour Lui</span><span class="univers__line">Des bois nets, des épices franches, une présence qui reste.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
+        <li><a class="univers__item" href="boutique.html?genre=mixte"><span class="univers__media" aria-hidden="true"><img src="img/produits/tomford-tobacco-vanille.webp" alt="" width="736" height="1308" loading="lazy" decoding="async"></span><span class="univers__num">03</span><span class="univers__name">Unisexe</span><span class="univers__line">L'oud, le musc, la vanille : des sillages qui n'appartiennent qu'à vous.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
+        <li><a class="univers__item" href="boutique.html?vue=selection"><span class="univers__media" aria-hidden="true"><img src="img/produits/mfk-baccarat-rouge-540-extrait.webp" alt="" width="736" height="1308" loading="lazy" decoding="async"></span><span class="univers__num">04</span><span class="univers__name">Sélection Aura</span><span class="univers__line">Nos coups de cœur, ceux qu'on nous redemande.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
       </ol>
     </div>
   </section>

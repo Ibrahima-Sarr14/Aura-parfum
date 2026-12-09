@@ -262,31 +262,44 @@
   /* Pendant l'intro : le labyrinthe reste là, discret, au-dessus de la couche */
   .intro-playing .labyrinth { opacity: 0.35; z-index: 145; }
 
-  /* ---------- 4.3 Nos univers ---------- */
-  .univers__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--stroke) solid var(--ink); }
+  /* ---------- 4.3 Nos univers ----------
+     Quatre cartes photo : flacon du catalogue en fond, voile noir en bas pour
+     le texte (contraste AA sur ivoire), cadre fin or champagne au survol.
+     Mobile : une colonne, cartes paysage (le flacon reste au centre). */
+  .univers__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
   .univers__item {
-    position: relative; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 240px;
-    padding: 28px 24px 32px; border-right: 1px solid var(--gray-08);
-    transition: background var(--t-std) var(--ease-out), color var(--t-std) var(--ease-out);
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; height: 100%;
+    aspect-ratio: 3 / 4; padding: clamp(20px, 2vw, 28px);
+    color: var(--ivory); background: var(--black);
+    outline: 1px solid rgba(var(--gold-rgb), 0); outline-offset: -1px;
+    transition: outline-color var(--t-std) var(--ease-out);
   }
-  .univers__list li:last-child .univers__item { border-right: 0; }
-  .univers__num { font-size: 12px; font-weight: 500; letter-spacing: 0.2em; color: var(--gray-50); font-variant-numeric: tabular-nums; }
-  .univers__name { font-family: var(--font-display); font-size: clamp(1.8rem, 2.6vw, 2.6rem); line-height: 1.05; margin-top: auto; }
-  .univers__line { font-size: 14px; line-height: 1.5; color: var(--gray-60); max-width: 30ch; }
-  .univers__go { position: absolute; top: 24px; right: 24px; font-size: 20px; transition: transform var(--t-hover) var(--ease-out); }
-  .univers__item:hover, .univers__item:focus-visible { background: var(--ink); color: var(--paper); }
-  .univers__item:hover .univers__line, .univers__item:hover .univers__num,
-  .univers__item:focus-visible .univers__line, .univers__item:focus-visible .univers__num { color: var(--gray-30); }
-  .univers__item:hover .univers__go { transform: translateX(6px); }
+  .univers__media { position: absolute; inset: 0; z-index: -2; }
+  .univers__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; transition: transform 900ms var(--ease-out); }
+  .univers__item::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(0deg, rgba(var(--black-rgb), 0.92) 0%, rgba(var(--black-rgb), 0.62) 34%, rgba(var(--black-rgb), 0.08) 64%, rgba(var(--black-rgb), 0) 100%);
+  }
+  .univers__num { position: absolute; top: clamp(18px, 1.8vw, 24px); left: clamp(20px, 2vw, 28px); font-size: 12px; font-weight: 500; letter-spacing: 0.2em; color: var(--gold-hi); font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(var(--black-rgb), 0.6); }
+  .univers__name { font-family: var(--font-display); font-size: clamp(1.7rem, 2.3vw, 2.4rem); line-height: 1.05; }
+  .univers__line { font-size: 14px; line-height: 1.5; color: rgba(244, 239, 230, 0.82); max-width: 30ch; }
+  .univers__go { position: absolute; top: clamp(14px, 1.6vw, 20px); right: clamp(16px, 1.8vw, 22px); display: grid; place-items: center; width: 36px; height: 36px; font-size: 18px; color: var(--gold-hi); transition: transform var(--t-hover) var(--ease-out); }
+  .univers__item:hover, .univers__item:focus-visible { outline-color: rgba(var(--gold-rgb), 0.7); }
+  .univers__item:hover .univers__go { transform: translateX(4px); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .univers__item:hover .univers__media img { transform: scale(1.04); }
+  }
+  .univers__item:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
   @media (max-width: 1080px) {
     .univers__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .univers__list li:nth-child(2) .univers__item { border-right: 0; }
-    .univers__list li:nth-child(-n+2) .univers__item { border-bottom: 1px solid var(--gray-08); }
+    .univers__item { aspect-ratio: 4 / 5; }
   }
   @media (max-width: 560px) {
-    .univers__list { grid-template-columns: 1fr; }
-    .univers__item { min-height: 0; border-right: 0; border-bottom: 1px solid var(--gray-08); }
-    .univers__name { margin-top: 8px; }
+    .univers__list { grid-template-columns: 1fr; gap: 12px; }
+    .univers__item { aspect-ratio: 16 / 11; padding: 18px 20px; }
+    .univers__media img { object-position: 50% 40%; }
+    .univers__line { font-size: 13px; }
   }
 
   /* ---------- 4.6–4.8 Grilles : promotions, découverte, huiles ---------- */
