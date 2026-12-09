@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Visuel provisoire d'un flacon d'huile parfumée">
+  <title>Flacon d'huile parfumée — visuel provisoire, à remplacer</title>
+  <!-- VISUEL PROVISOIRE : à remplacer par la photo réelle de l'huile (ratio 3:4, ex. 600×800). -->
+  <rect width="600" height="800" fill="#EDEDED"/>
+  <g fill="none" stroke="#0A0A0A" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter">
+    <!-- capuchon -->
+    <rect x="262" y="200" width="76" height="120"/>
+    <path d="M262 240 H338 M262 280 H338"/>
+    <!-- col -->
+    <path d="M276 320 V352 H324 V320"/>
+    <!-- corps -->
+    <rect x="210" y="352" width="180" height="268"/>
+    <!-- niveau d'huile -->
+    <path d="M226 440 H374" stroke-width="4"/>
+    <!-- étiquette -->
+    <rect x="246" y="486" width="108" height="76" stroke-width="4"/>
+  </g>
+  <rect x="226" y="444" width="148" height="160" fill="#0A0A0A" opacity="0.08"/>
+  <text x="300" y="532" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#0A0A0A" letter-spacing="4">AURA</text>
+  <text x="300" y="700" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#6B6B6B" letter-spacing="6">VISUEL PROVISOIRE</text>
+</svg>

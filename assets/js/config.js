@@ -1,0 +1,46 @@
+/* =========================================================================
+   config.js — Réglages de la boutique AURA PARFUM. Le SEUL fichier à éditer pour la mise
+   en ligne (clés Supabase, WhatsApp, livraison).
+   ========================================================================= */
+window.AURA_CONFIG = {
+  /* Identité */
+  brand: 'Aura Parfum',
+  brandCaps: 'AURA PARFUM',
+  slogan: 'Révélez votre identité à travers des parfums qui marquent les esprits.',
+  tagline: "L'élégance d'une signature olfactive",
+
+  /* Supabase — laissez vide pour un fonctionnement 100 % local (localStorage).
+     Renseignez l'URL du projet et la clé publique « anon » : la sécurité repose
+     sur les règles RLS de supabase/schema.sql, pas sur le secret de cette clé. */
+  supabaseUrl: '',
+  supabaseAnonKey: '',
+
+  /* Contact — numéro officiel de la boutique, utilisé PARTOUT (pied de page,
+     contact, WhatsApp, commande). Ne le recopiez nulle part ailleurs. */
+  phone: '788523526',                   // numéro national, 9 chiffres
+  whatsapp: '221788523526',             // format international, sans « + » ni espaces
+  phoneDisplay: '+221 78 852 35 26',
+  email: 'khalilsarr1408@gmail.com',
+  address: 'Parcelles Assainies, Dakar',
+  area: 'Parcelles Assainies',          // quartier seul (retrait, carte, accueil)
+  hours: 'Lundi – samedi · 10 h – 20 h', // TODO : à confirmer
+  coords: [14.76, -17.44],              // TODO : approximatif, à affiner avec l'adresse exacte
+
+  /* Moyens de paiement proposés à la commande. Aucun paiement n'est encaissé
+     sur le site : le client choisit, la boutique confirme et envoie la
+     demande de paiement. `gateway` est prévu pour brancher plus tard un
+     vrai prestataire (null = aucun). */
+  payments: [
+    { id: 'wave', label: 'Wave', hint: 'Demande de paiement envoyée sur votre numéro', gateway: null },
+    { id: 'orange-money', label: 'Orange Money', hint: 'Demande de paiement envoyée sur votre numéro', gateway: null },
+    { id: 'livraison', label: 'Paiement à la livraison', pickupLabel: 'Paiement au retrait', hint: 'En espèces ou par Wave, à la réception', senegalOnly: true, gateway: null }
+  ],
+
+  /* Livraison : frais en FCFA (null = sur devis) et délai en jours ouvrés */
+  delivery: [
+    { group: 'Dakar', fee: 3000, days: [1, 2], cities: ['Dakar', 'Pikine', 'Guédiawaye', 'Rufisque', 'Keur Massar'] },
+    { group: 'Sénégal', fee: 5000, days: [2, 4], cities: ['Thiès', 'Mbour – Saly', 'Saint-Louis', 'Touba', 'Kaolack', 'Ziguinchor'] },
+    { group: 'CEDEAO', fee: null, days: [5, 10], cities: ['Autre pays de la CEDEAO'] },
+    { group: 'Boutique', fee: 0, days: [0, 1], cities: ['Retrait en boutique — Parcelles Assainies'], pickup: true }
+  ]
+};

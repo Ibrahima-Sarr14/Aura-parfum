@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boutique — Aura Parfum, parfumerie à Dakar</title>
+<meta name="description" content="Parfums et huiles parfumées Aura Parfum à Dakar. Filtrez par genre, type, format découverte (10, 20, 30 ml), famille, maison et prix. Livraison partout au Sénégal, commande sur WhatsApp.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<noscript></noscript>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css?v=20261209k">
+<link rel="stylesheet" href="assets/css/pages.css?v=20261209k">
+<script defer src="assets/vendor/gsap.min.js?v=20261209k"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261209k"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261209k"></script>
+<script defer src="assets/js/config.js?v=20261209k"></script>
+<script defer src="assets/js/data.js?v=20261209k"></script>
+<script defer src="assets/js/core.js?v=20261209k"></script>
+<script defer src="assets/js/api.js?v=20261209k"></script>
+<script defer src="assets/js/shell.js?v=20261209k"></script>
+<script defer src="assets/js/product.js?v=20261209k"></script>
+<script defer src="assets/js/cart.js?v=20261209k"></script>
+<script defer src="assets/js/motion.js?v=20261209k"></script>
+<script defer src="assets/js/pages/boutique.js?v=20261209k"></script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body data-page="boutique">
+<a class="skip" href="#catalog">Aller au catalogue</a>
+<main id="main">
+  <header class="page-head wrap">
+    <p class="eyebrow">La boutique</p>
+    <h1 class="mt-2" id="shopTitle">Le catalogue</h1>
+    <p id="shopIntro">Tous nos parfums et huiles. Touchez un flacon pour lire sa pyramide, ses notes et son sillage.</p>
+  </header>
+
+  <div class="filters" role="region" aria-label="Filtres du catalogue">
+    <div class="filters__row" id="pillRow"></div>
+    <div class="filters__tools">
+      <span class="count" aria-live="polite"><b id="count">0</b><span id="countLabel">produits</span></span>
+      <div class="range">
+        <label for="price">Prix max.</label>
+        <input type="range" id="price" min="0" max="100" step="500">
+        <output for="price" id="priceOut"></output>
+      </div>
+      <span class="spacer"></span>
+      <label class="sort"><span class="visually-hidden">Trier par</span>
+        <select id="sort">
+          <option value="selection">Sélection</option>
+          <option value="nouveautes">Nouveautés</option>
+          <option value="prix-asc">Prix croissant</option>
+          <option value="prix-desc">Prix décroissant</option>
+          <option value="nom">Nom, de A à Z</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="wrap"><div class="catalog" id="catalog" tabindex="-1"></div></div>
+
+  <section class="section shop-disc" id="shopDisc" aria-labelledby="t-shop-disc">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Formats découverte · 10, 20 et 30 ml</p><h2 class="title mt-2" id="t-shop-disc">Essayez avant de choisir un grand flacon</h2></div>
+        <a class="link-u" href="boutique.html?format=10">Voir les formats découverte <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="catalog" id="shopDiscGrid"></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

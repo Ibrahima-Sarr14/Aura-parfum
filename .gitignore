@@ -1,0 +1,16 @@
+# Métadonnées macOS (copies AppleDouble) et fichiers système
+._*
+.DS_Store
+Thumbs.db
+
+# Caches Python
+__pycache__/
+*.pyc
+
+# Configuration locale (aperçu Claude, éditeurs)
+.claude/
+.vscode/
+
+# Secrets éventuels
+.env
+.env.*

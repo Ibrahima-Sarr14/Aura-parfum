@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110" role="img" aria-label="Aura Parfum">
+  <title>AURA PARFUM</title>
+  <!-- Monogramme : un flacon-vaporisateur à angles droits (tête, embout, épaules)
+       qui enferme un « A » tracé au même trait de 7 — la géométrie du labyrinthe. -->
+  <g fill="#0A0A0A">
+    <rect x="30" y="0" width="40" height="8"/>
+    <rect x="18" y="1.5" width="9" height="5"/>
+    <rect x="35" y="13" width="9" height="8"/>
+    <rect x="56" y="13" width="9" height="8"/>
+  </g>
+  <g fill="none" stroke="#0A0A0A" stroke-width="7" stroke-linecap="square">
+    <path d="M3.5 110 V29.5 H96.5 V110"/>
+    <path d="M23.5 110 V47.5 H76.5 V110"/>
+    <path d="M23.5 78.5 H76.5"/>
+  </g>
+</svg>

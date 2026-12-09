@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact — Aura Parfum, parfumerie à Dakar</title>
+<meta name="description" content="Contactez Aura Parfum, aux Parcelles Assainies à Dakar : adresse, horaires, téléphone et WhatsApp. Réservez une consultation olfactive privée.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<noscript></noscript>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css?v=20261209k">
+<link rel="stylesheet" href="assets/css/pages.css?v=20261209k">
+<script defer src="assets/vendor/gsap.min.js?v=20261209k"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261209k"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261209k"></script>
+<script defer src="assets/js/config.js?v=20261209k"></script>
+<script defer src="assets/js/data.js?v=20261209k"></script>
+<script defer src="assets/js/core.js?v=20261209k"></script>
+<script defer src="assets/js/api.js?v=20261209k"></script>
+<script defer src="assets/js/shell.js?v=20261209k"></script>
+<script defer src="assets/js/product.js?v=20261209k"></script>
+<script defer src="assets/js/cart.js?v=20261209k"></script>
+<script defer src="assets/js/motion.js?v=20261209k"></script>
+<script defer src="assets/js/pages/contact.js?v=20261209k"></script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body data-page="contact">
+<a class="skip" href="#contactForm">Aller au formulaire</a>
+<main id="main">
+  <header class="page-head wrap" data-chamber="Contact">
+    <p class="eyebrow">Contact</p>
+    <h1 class="mt-2" data-split>Prenons le temps du nez</h1>
+    <p>Une question, une recherche précise, ou l'envie d'une consultation privée : écrivez-nous, nous répondons sous 24 heures.</p>
+  </header>
+
+  <div class="wrap">
+    <div class="contact-grid">
+      <section aria-labelledby="t-boutique" data-chamber="La boutique">
+        <div class="sec-head" style="margin-bottom:0">
+          <div><p class="eyebrow">Nous trouver</p><h2 class="mt-2" id="t-boutique" data-split>La boutique</h2></div>
+        </div>
+        <dl class="info">
+          <div><dt>Adresse</dt><dd id="cAddress">Parcelles Assainies, Dakar</dd></div>
+          <div><dt>Horaires</dt><dd id="cHours">Lundi – samedi · 10 h – 20 h</dd><dd class="muted">Dimanche sur rendez-vous</dd></div>
+          <div><dt>Téléphone et WhatsApp</dt><dd><a class="link-u" id="cPhoneLink" href="https://wa.me/221788523526" rel="noopener">+221 78 852 35 26</a></dd></div>
+          <div><dt>Courriel</dt><dd><a class="link-u" id="cMailLink" href="mailto:khalilsarr1408@gmail.com">khalilsarr1408@gmail.com</a></dd></div>
+        </dl>
+
+        <div class="map" role="img" aria-label="Plan stylisé du quartier des Parcelles Assainies, à Dakar, avec l'emplacement de la boutique">
+          <svg viewBox="0 0 600 340" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <rect width="600" height="340" fill="#EDEDED"/>
+            <g stroke="#C4C4C4" stroke-width="2" fill="none">
+              <path d="M0 68 H600 M0 136 H600 M0 204 H600 M0 272 H600 M100 0 V340 M200 0 V340 M400 0 V340 M500 0 V340"/>
+            </g>
+            <path d="M0 30 L600 310" stroke="#A3A3A3" stroke-width="4" fill="none"/>
+            <path d="M300 0 V340" stroke="#A3A3A3" stroke-width="4" fill="none"/>
+            <rect x="292" y="178" width="16" height="16" fill="#0A0A0A"/>
+            <rect x="278" y="164" width="44" height="44" fill="none" stroke="#0A0A0A" stroke-width="2"/>
+          </svg>
+        </div>
+        <p class="mt-3"><a class="link-u" id="cMapLink" href="https://www.openstreetmap.org/?mlat=14.76&amp;mlon=-17.44#map=15/14.76/-17.44" rel="noopener" target="_blank">Ouvrir dans une carte <span aria-hidden="true">&rarr;</span></a></p>
+      </section>
+
+      <section aria-labelledby="t-rdv" data-chamber="Rendez-vous">
+        <div class="sec-head" style="margin-bottom:0">
+          <div><p class="eyebrow">Sur rendez-vous</p><h2 class="mt-2" id="t-rdv" data-split>Consultation privée</h2></div>
+        </div>
+        <p class="muted mt-3">Décrivez votre demande. Nous préparons une sélection avant votre venue, pour que la séance commence par des essais, pas par des questions.</p>
+
+        <form class="form-grid" id="contactForm" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="cName">Nom complet</label>
+              <input id="cName" name="name" required autocomplete="name">
+              <span class="err" id="errName" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="cPhone">Téléphone</label>
+              <input id="cPhone" name="phone" type="tel" autocomplete="tel" placeholder="77 000 00 00">
+              <span class="err"></span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="cEmail">Adresse e-mail</label>
+              <input id="cEmail" name="email" type="email" required autocomplete="email" placeholder="nom@domaine.sn">
+              <span class="err" id="errEmail" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="cDate">Date souhaitée</label>
+              <input id="cDate" name="date" type="date">
+              <span class="err"></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cMsg">Votre demande</label>
+            <textarea id="cMsg" name="message" rows="4" placeholder="Un parfum recherché, un profil, une occasion…"></textarea>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn" type="submit">Envoyer la demande</button>
+            <a class="btn btn--ghost" id="waBtn" href="#" rel="noopener">Écrire sur WhatsApp</a>
+          </div>
+          <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>
