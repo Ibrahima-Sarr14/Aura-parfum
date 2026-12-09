@@ -12,8 +12,13 @@
    Lumière : environnement peint sur un canvas (PMREMGenerator), contre-jour
    or, lumière froide douce de face, tone mapping ACES.
 
+   Mouvement : ouverture en gros plan sur le bouchon puis recul (4 s) ;
+   rotation lente, flottaison, parallaxe à la souris ; au défilement, le
+   flacon tourne, la caméra s'approche et la scène s'efface. Clic : bruine.
+
    Règles : un seul renderer, pixel ratio ≤ 1,5, boucle arrêtée quand le hero
    est hors écran ou l'onglet caché, ressources libérées par destroy().
+   Qualité adaptative : sous 40 images/s, définition puis poussière réduites.
    Mobile : matériaux simplifiés (MeshStandard), antialias coupé.
    Couleurs lues dans les jetons CSS (--gold, --gold-hi, --bronze, --amber).
    Dépend de assets/vendor/three-aura.min.js (window.AURA_THREE, r187).
@@ -31,7 +36,8 @@
     fill: 0.6,            // part de la hauteur du cadre occupée par le flacon
     spin: 0.22,           // rotation propre (radians / seconde)
     floatAmp: 0.06,       // flottaison (unités de scène)
-    floatSpeed: 0.8
+    floatSpeed: 0.8,
+    macro: 4              // ouverture : gros plan sur le bouchon puis recul (secondes)
   };
 
   function webglOK() {
@@ -456,12 +462,77 @@
     });
 
     var camera = new THREE.PerspectiveCamera(CFG.fov, 1, 0.1, 100);
+    var V = THREE.Vector3, ease = function (x) { return 1 - Math.pow(1 - x, 3); };
+    var camHome = new V(), camLook = new V(0, 0, 0);
+    var CAP = new V(0, capY - MID, 0);                       // haut du bouchon, repère de la scène
+    var macroFrom = new V(0.32, CAP.y + 0.22, 1.9), macroLook = new V(0, CAP.y, 0);
     function frameCamera(aspect) {
       // la hauteur visible à z = 0 vaut HGT / fill ; en cadre étroit, c'est la largeur qui limite
       var vh = HGT / CFG.fill;
       var need = Math.max(vh, 3.7 / aspect);            // 3,7 unités de large : flacon + ingrédients
-      camera.position.set(0, 0.05, (need / 2) / Math.tan(THREE.MathUtils.degToRad(CFG.fov / 2)));
-      camera.lookAt(0, 0, 0);
+      camHome.set(0, 0.05, (need / 2) / Math.tan(THREE.MathUtils.degToRad(CFG.fov / 2)));
+    }
+
+    /* --- Bruine au clic : un nuage de fines gouttes dorées sort du col --- */
+    var SPRAY = small ? 40 : 90, sprayPos = new Float32Array(SPRAY * 3), sprayVel = new Float32Array(SPRAY * 3), sprayAge = -1;
+    var sprayGeo = new THREE.BufferGeometry();
+    sprayGeo.setAttribute('position', new THREE.Float32BufferAttribute(sprayPos, 3));
+    var sprayMat = new THREE.PointsMaterial({ map: glowTex('rgba(255,250,235,1)', GOLD_HI), size: 0.09, transparent: true,
+      opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    var spray = new THREE.Points(sprayGeo, sprayMat); spray.frustumCulled = false; spray.visible = false;
+    bottle.add(spray);
+    function puff() {
+      var a = sprayGeo.attributes.position.array;
+      for (var k = 0; k < SPRAY; k++) {
+        a[k * 3] = (Math.random() - 0.5) * 0.1; a[k * 3 + 1] = CAP.y + MID + 0.15; a[k * 3 + 2] = (Math.random() - 0.5) * 0.1;
+        var th = Math.random() * Math.PI * 2, sp = 0.3 + Math.random() * 1.1;   // gerbe en cône vers le haut
+        sprayVel[k * 3] = Math.cos(th) * sp; sprayVel[k * 3 + 1] = 0.6 + Math.random() * 1.2; sprayVel[k * 3 + 2] = Math.sin(th) * sp * 0.6 + 0.3;
+      }
+      sprayAge = 0; spray.visible = true;
+    }
+    function sprayStep(dt) {
+      if (sprayAge < 0) return;
+      sprayAge += dt;
+      var a = sprayGeo.attributes.position.array;
+      for (var k = 0; k < SPRAY * 3; k += 3) {
+        sprayVel[k] *= 0.97; sprayVel[k + 2] *= 0.97; sprayVel[k + 1] = sprayVel[k + 1] * 0.97 - 0.15 * dt;
+        a[k] += sprayVel[k] * dt; a[k + 1] += sprayVel[k + 1] * dt; a[k + 2] += sprayVel[k + 2] * dt;
+      }
+      sprayGeo.attributes.position.needsUpdate = true;
+      sprayMat.opacity = Math.max(0, 1 - sprayAge / 1.8);
+      sprayMat.size = 0.08 + sprayAge * 0.08;                // la bruine s'étale en se dissipant
+      if (sprayAge > 1.8) { sprayAge = -1; spray.visible = false; }
+    }
+    function onClick() { if (sprayAge < 0 || sprayAge > 0.6) puff(); }
+    canvas.addEventListener('click', onClick);
+    slot.classList.add('is-interactive');
+
+    /* --- Parallaxe (souris uniquement) et défilement --- */
+    var px = 0, py = 0, tx = 0, ty = 0, scrollP = 0;
+    var finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    function onMove(e) { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; }
+    if (finePointer) addEventListener('pointermove', onMove, { passive: true });
+    var hero = slot.closest('[data-hero]') || slot.parentNode;
+    function onScroll() {
+      var r = hero.getBoundingClientRect();
+      scrollP = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* --- Qualité adaptative : sous 40 images/s, on baisse la définition,
+       puis on allège la poussière. Jamais pendant l'ouverture macro. --- */
+    var qFrames = 0, qStart = 0, qLevel = 0;
+    function quality(now, t) {
+      if (t < CFG.macro + 0.5) { qStart = now; qFrames = 0; return; }
+      qFrames++;
+      if (now - qStart < 2000) return;
+      var fps = qFrames * 1000 / (now - qStart);
+      qStart = now; qFrames = 0;
+      if (fps >= 40 || qLevel >= 2) return;
+      qLevel++;
+      if (qLevel === 1) { CFG.dprMax = 1; size(); }
+      else { CFG.dprMax = 0.75; size(); dust.points.geometry.setDrawRange(0, Math.floor(dust.points.geometry.attributes.position.count / 2)); }
     }
 
     slot.appendChild(canvas);
@@ -477,10 +548,31 @@
       frameCamera(camera.aspect);
     }
 
+    var tmpPos = new V(), tmpLook = new V();
+    function placeCamera(t) {
+      // 1) ouverture : gros plan sur le bouchon, puis recul (CFG.macro secondes)
+      var m = opts.macro === false ? 1 : ease(Math.min(1, t / CFG.macro));
+      tmpPos.copy(macroFrom).lerp(camHome, m);
+      tmpLook.copy(macroLook).lerp(camLook, m);
+      // 2) défilement : la caméra s'approche du flacon
+      tmpPos.z *= 1 - 0.32 * scrollP;
+      tmpPos.y += 0.25 * scrollP;
+      // 3) parallaxe douce (lissée)
+      px += (tx - px) * 0.05; py += (ty - py) * 0.05;
+      tmpPos.x += px * 0.35 * m; tmpPos.y -= py * 0.2 * m;
+      camera.position.copy(tmpPos);
+      camera.lookAt(tmpLook);
+    }
+
     function tick(now) {
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       var t = (now - t0) / 1000;
+      placeCamera(t);
+      quality(now, t);
+      slot.style.opacity = scrollP > 0 ? String(Math.max(0, 1 - scrollP * 1.6)) : '';   // la scène s'efface en défilant
       bottle.rotation.y += CFG.spin * dt;
+      bottle.rotation.x = scrollP * 0.25;                 // le flacon bascule vers le lecteur en défilant
+      rig.rotation.y = scrollP * Math.PI * 0.6;           // … et tourne
       rig.position.y = Math.sin(t * CFG.floatSpeed) * CFG.floatAmp;
       rig.rotation.z = Math.sin(t * 0.5) * 0.025;
       ribbonRig.rotation.y = -t * 0.12;
@@ -489,10 +581,11 @@
       halo.material.opacity = 0.85 + Math.sin(t * 0.6) * 0.15;
       dust.update(dt, t);
       ribbon.update(t);
+      sprayStep(dt);
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
-        it.o.position.y = it.at.y + Math.sin(t * 0.7 + it.ph) * 0.09;
-        it.o.position.x = it.at.x + Math.cos(t * 0.45 + it.ph) * 0.04;
+        it.o.position.y = it.at.y + Math.sin(t * 0.7 + it.ph) * 0.09 + scrollP * (i % 2 ? 0.8 : -0.6);  // s'écartent au défilement
+        it.o.position.x = it.at.x * (1 + scrollP * 0.5) + Math.cos(t * 0.45 + it.ph) * 0.04;
         if (it.face) {                         // rose, orange : tournent sur leur axe, face à la caméra
           it.o.children[0].rotation.y += it.sp * dt;
           it.o.rotation.x = Math.sin(t * 0.5 + it.ph) * 0.15;
@@ -528,6 +621,11 @@
       if (io) io.disconnect();
       if (ro) ro.disconnect(); else removeEventListener('resize', size);
       document.removeEventListener('visibilitychange', onVis);
+      removeEventListener('scroll', onScroll);
+      if (finePointer) removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('click', onClick);
+      slot.classList.remove('is-interactive');
+      slot.style.opacity = '';
       scene.traverse(function (o) {
         if (o.geometry) o.geometry.dispose();
         [].concat(o.material || []).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); });
@@ -542,8 +640,10 @@
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); destroy(); });
 
     size();
+    placeCamera(0);
     if (renderer.compile) renderer.compile(scene, camera);
     renderer.render(scene, camera);
+    t0 = last = performance.now();                      // l'ouverture macro démarre à la première image
     onVis();
     setRun();
     // Fondu d'apparition une fois la première image prête (le texte est déjà là)
@@ -552,6 +652,27 @@
     T.hero3d.ctl = {
       renderer: renderer, scene: scene, camera: camera, bottle: bottle, rig: rig, items: items, small: small,
       // coût moyen d'une image (ms), pour les réglages en console : AURA.hero3d.ctl.bench(60)
+      puff: puff,
+      /* Image de secours (assets/img/hero-3d-poster.webp) : dans la console,
+         AURA.hero3d.ctl.poster() télécharge une image fixe de la scène, fond
+         transparent, à ranger dans assets/img/. */
+      poster: function (w, h) {
+        w = w || 960; h = h || 1140;
+        var dpr = renderer.getPixelRatio();
+        renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix(); frameCamera(camera.aspect);
+        var keep = [scrollP, tx, ty, px, py]; scrollP = tx = ty = px = py = 0;
+        camera.position.copy(camHome); camera.lookAt(camLook);
+        renderer.render(scene, camera);
+        canvas.toBlob(function (b) {
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(b); a.download = 'hero-3d-poster.webp';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        }, 'image/webp', 0.85);
+        scrollP = keep[0]; tx = keep[1]; ty = keep[2]; px = keep[3]; py = keep[4];
+        renderer.setPixelRatio(dpr); size();
+      },
       bench: function (n) {
         n = n || 60; var a = performance.now();
         for (var i = 0; i < n; i++) tick(last + 16.7);

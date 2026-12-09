@@ -26,6 +26,11 @@
   }
   .hs__slot { position: absolute; top: 0; bottom: 0; right: 0; left: var(--text-w); z-index: 1; pointer-events: none; }
   .hs__slot canvas, .hs__slot video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; object-fit: cover; }
+  /* Image fixe de secours (sans WebGL, mouvement réduit, économie de données) :
+     home.js pose .hs--static ; sans JS, la même règle est dans le <noscript>
+     d'index.html. Posée en fond : rien ne s'affiche si le fichier manque, et
+     elle n'est jamais téléchargée quand la scène 3D tourne. */
+  .hs--static .hs__slot::before { content: ""; position: absolute; inset: 4% 6%; background: url("../img/hero-3d-poster.webp") center / contain no-repeat; }
   .hs__slot canvas { opacity: 0; transition: opacity 1.2s var(--ease-out); }
   .hs__slot.is-ready canvas { opacity: 1; }
   /* Le clic sur le flacon (bruine) : seul le canvas capte le pointeur, jamais le texte */

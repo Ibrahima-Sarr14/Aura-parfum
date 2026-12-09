@@ -17,6 +17,9 @@ Direction design : `docs/design-plan.md` et `docs/critique.md`.
 - **`assets/js/fx.js`** (chargé en `defer` après `motion.js`, ~26 Ko) + **`assets/css/fx.css`** (~5 Ko) : fumée d'encens dorée et poussière d'or sur un canvas unique (`gsap.ticker`), relais avec l'intro, halo « aura » des cartes, pyramide olfactive qui se lève, motifs tissés originaux (filets tracés, coutures de section, cadres de boutons), marqueur doré du labyrinthe.
 - **Réglages** : objet `FX` en tête de `fx.js` (nombre de particules par niveau, tailles, opacité, vitesse, couplage au défilement, seuils d'images/s, pages sans effet). En console : `AURA.fx.stats` (cadence, qualité), `AURA.fx.bench(300)` (coût d'une image en ms), `AURA.fx.setQuality(0.5)`.
 - **Flacon 3D de l'intro (Three.js r187)** : `assets/js/bottle3d.js` (modèle du flacon « Liquid Brun » d'après la photo fournie : corps octogonal effilé en laque brune, socle, plaque et col en or, bouchon octogonal en résine, pierre carrée sertie, inscription dorée « AURA PARFUM » ; couleurs dans les jetons `--lacquer`, `--lacquer-cap`, `--gold*`) + `assets/vendor/three-aura.min.js` (Three.js réduit aux classes utiles : 553 Ko, 138 Ko compressés). Chargés **à la demande** par `home.js`, seulement quand l'intro joue (1re visite de la session) et que l'appareil s'y prête (WebGL, pas d'économie de données, mémoire ≥ 4 Go). Rendu à la demande (une image par changement de défilement ou de souris), contexte WebGL libéré à la fin de l'intro. Le flacon SVG reste en secours (pas de WebGL, perte du contexte, script bloqué, photo `introBottle` choisie dans `config.js`). Reconstruire le paquet : `tools/build-three.mjs` (voir l'en-tête du fichier).
+- **Hero 3D de l'accueil (« signature scent »)** : `assets/js/hero3d.js` (≈ 36 Ko, 11 Ko compressés) + le même `three-aura.min.js` (576 Ko, 144 Ko compressés). Le hero n'a plus de diaporama : une seule scène, texte à gauche (≤ 48 % de la largeur, voile sombre pour le contraste), scène à droite (au-dessus du texte en portrait). Flacon procédural **sans texte ni logo** (verre bronze, jus ambré, col doré, bouchon en cristal taillé), six ingrédients flottants (rose, oud, ambre, vanille, orange, safran ; trois sur mobile), ruban d'or liquide, halo, auréole d'or, poussière d'or (300 / 80 grains), ombres de feuillage (`assets/img/hero-foliage.svg`, CSS soft-light). Mouvement : ouverture en gros plan sur le bouchon puis recul (4 s), rotation lente, parallaxe à la souris ; au défilement le flacon tourne, la caméra s'approche et la scène s'efface ; clic sur la scène : bruine dorée. Chargée après l'écran de chargement / l'intro, pause hors écran et onglet caché, DPR ≤ 1,5, qualité adaptative sous 40 i/s, `destroy()` libère tout. Réglages : objet `CFG` en tête de `hero3d.js` ; en console `AURA.hero3d.ctl.bench(60)` (ms par image).
+- **`HERO_MODE`** (`assets/js/config.js`) : `'webgl'` (défaut, la scène 3D) ou `'video'`. **Passer à une vidéo plus tard** : déposer `assets/video/hero-aura.webm` et/ou `assets/video/hero-aura.mp4` (boucle muette, sans son) et mettre `HERO_MODE: 'video'`. Si aucun des deux fichiers n'est lisible, le site revient seul à la 3D.
+- **Image de secours du hero** (`assets/img/hero-3d-poster.webp`, à générer) : affichée sans WebGL, en mouvement réduit, en économie de données et sans JavaScript ; jamais téléchargée quand la 3D tourne. Pour la créer : ouvrir l'accueil sur un ordinateur, attendre la fin de l'ouverture, taper `AURA.hero3d.ctl.poster()` dans la console, puis ranger le fichier téléchargé dans `assets/img/`. Tant qu'il manque, le halo et le fond bronze restent seuls.
 - **Sécurité / accessibilité** : décoratif (`aria-hidden`, `pointer-events: none`, sous le texte), aucune ressource externe (CSP inchangée), aucun effet sur panier / commande / contact / compte / rituel, `prefers-reduced-motion` = dégradé statique, site complet sans JavaScript.
 
 ## Identité AURA PARFUM (v3)
@@ -78,7 +81,7 @@ Ouvrez simplement `index.html` en double-clic. Aucune dépendance HTTP, aucun CO
 
 | Page | Route | Rôle |
 |---|---|---|
-| **Accueil** | `/index.html` | Intro flacon (1re visite), hero 5 images au scroll, univers, incontournables, maisons, nouveautés, promotions, découverte, huiles, réassurance, rituel, journal, visite, lettre |
+| **Accueil** | `/index.html` | Intro flacon (1re visite), hero 3D (flacon, ingrédients, ruban d'or), univers, incontournables, maisons, nouveautés, promotions, découverte, huiles, réassurance, rituel, journal, visite, lettre |
 | **Boutique** | `/boutique.html` | 40 parfums + 4 huiles d'exemple, filtres genre/type/format/rubrique/famille/maison/prix, tri 5 modes, compteur, URL-synced, section Découverte |
 | **Parfum** | `/parfum.html?id=` | Page dédiée (jamais une modale) : galerie sticky, pyramide, sillage/tenue, tailles, panier, wishlist, similaires |
 | **Maisons** | `/maisons.html` | Annuaire 25 maisons, en-rayon + commande-spéciale |
@@ -134,7 +137,7 @@ data/
 img/
   produits/         (44 images) — flacons couleur, 3:4 ratio
   maisons/          (25 images) — logos (ou fallback photo de flacon)
-  HERO-IMG/         (5 images 1920px + variantes 800/1280) — séquence du hero, originaux 2K dans _archive/img/hero-2k/
+  HERO-IMG/         (5 images 1920px + variantes 800/1280) — ancienne séquence du hero, plus affichée depuis le hero 3D (conservée), originaux 2K dans _archive/img/hero-2k/
   HERO-SECTION/     (9 images) — ambiance, chapitres de La Maison, médias du journal
   _archive/         (10 fichiers) — doublons, placeholder, maquettes (conservés)
 

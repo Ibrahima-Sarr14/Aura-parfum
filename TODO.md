@@ -105,6 +105,8 @@ Tant qu'elles sont provisoires : nom suffixé « (exemple) », badge « Exemple 
 |---|---|---|
 | Photos des vraies huiles (ratio 3:4, ex. 600×800, WebP ou JPEG) | `img/huiles/<id>.webp` | `data/build_data.py` : `HUILE_IMG` ou le champ `images` de chaque huile |
 | Flacon détouré pour l'intro (facultatif, PNG transparent, ≈ 600×1080) | `assets/img/aura-flacon.png` | `assets/js/config.js` : ajouter `introBottle: 'assets/img/aura-flacon.png'` (sinon le flacon SVG dessiné reste) |
+| **Image de secours du hero 3D** (`hero-3d-poster.webp`, fond transparent) | `assets/img/hero-3d-poster.webp` | aucun : ouvrir l'accueil, attendre 4 s, taper `AURA.hero3d.ctl.poster()` dans la console, ranger le fichier téléchargé. Sans elle, le halo seul s'affiche sur les appareils sans 3D |
+| Vidéo du hero (facultatif, boucle muette) | `assets/video/hero-aura.webm` et/ou `.mp4` | `assets/js/config.js` : `HERO_MODE: 'video'` (retour automatique à la 3D si les fichiers manquent) |
 | Photo de la boutique des Parcelles Assainies (facultatif) | `img/HERO-SECTION/` | `index.html`, section « La boutique » (`.visit__bg`) — actuellement une photo de flacon |
 
 Logo officiel : **fait** (2026-12-09) — `assets/img/logo-aura-original.webp` (fichier fourni), déclinaisons `logo-aura.webp`, `logo-aura-rond.webp`, `favicon-32/64.png`, `apple-touch-icon.png`. Une version vectorielle (SVG) ou PNG à fond transparent rendrait l'en-tête et l'icône d'onglet plus nets.
@@ -138,5 +140,6 @@ Aucune image existante n'a été supprimée.
 | « **Dalal ak jàmm** » (bienvenue) | `index.html`, intro (`.intro__welcome`, commentaire `// À FAIRE VALIDER`) | faire relire l'orthographe et l'usage par un locuteur wolof |
 | « **Jërëjëf** » (merci) | `assets/js/pages/checkout.js`, confirmation de commande (commentaire `// À FAIRE VALIDER`) | idem |
 | Intensité de la fumée et de la poussière | `assets/js/fx.js`, objet `FX` | juger sur un vrai téléphone (le test a été fait en émulation) |
+| Hero 3D sur un vrai téléphone | `assets/js/hero3d.js`, objet `CFG` | juger la lisibilité des ingrédients (la rose surtout) et la fluidité : les tests ont été faits en émulation, sans ralentissement processeur ×4 (outil indisponible dans le navigateur intégré) |
 | Lighthouse mobile | — | lancer un audit sur l'URL de préproduction (non fait en local : outil non installé) |
-| Dépôt Git | `git remote -v` | `origin` = `fvpzdy92dy-eng/aura-parfum` (vérifier avant chaque push) |
+| Dépôt Git | `git remote -v` | `origin` = `Ibrahima-Sarr14/Aura-parfum` (vérifier avant chaque push) |

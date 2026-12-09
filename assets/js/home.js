@@ -243,7 +243,7 @@
   // Hauteur réelle de la légende : en portrait, le cadre du flacon s'arrête juste au-dessus
   if (hs) {
     var capEl = hs.querySelector('.hs__cap');
-    var measureCap = function () { hs.style.setProperty('--cap-h', Math.ceil(capEl.offsetHeight + 28) + 'px'); };
+    var measureCap = function () { hs.style.setProperty('--cap-h', Math.ceil(capEl.offsetHeight + 48) + 'px'); };
     measureCap();
     if (window.ResizeObserver) new ResizeObserver(measureCap).observe(capEl); else addEventListener('resize', measureCap);
   }
@@ -279,13 +279,29 @@
 
   /* --- Fond du hero : 3D (défaut) ou vidéo (config.js → HERO_MODE) --- */
   var slot = hs && hs.querySelector('[data-hero-slot]');
+  // .hs--static : pas de scène animée (sans WebGL, mouvement réduit, économie de
+  // données, échec de chargement) → le CSS affiche l'image fixe (poster) et le halo.
+  function staticHero() { if (hs) hs.classList.add('hs--static'); }
+  function webglOK() {
+    try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); }
+    catch (e) { return false; }
+  }
   function heroWebGL() {
-    if (!slot || T.reduced) return;                              // mouvement réduit : fond fixe (CSS)
+    if (!slot || T.reduced) return staticHero();                 // mouvement réduit : image fixe
     var nav = navigator, conn = nav.connection;
-    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
-    T.loadScripts(['assets/vendor/three-aura.min.js', 'assets/js/hero3d.js'])
-      .then(function () { if (T.hero3d) T.hero3d.mount(slot); })
-      .catch(function () { /* fond CSS : rien à faire */ });
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return staticHero();
+    if (!webglOK()) return staticHero();
+    // Les scripts se chargent tout de suite, mais la scène (et son ouverture en
+    // gros plan) n'apparaît qu'une fois l'écran de chargement / l'intro terminés.
+    var gate = new Promise(function (res) {
+      var waitI = introOn && !introDone, waitL = !!document.getElementById('loader') && !T.loaderDone;
+      if (!waitI && !waitL) return res();
+      document.addEventListener(waitI ? 'intro:done' : 'loader:done', function () { res(); }, { once: true });
+      setTimeout(res, 15000);                                      // filet de sécurité
+    });
+    Promise.all([gate, T.loadScripts(['assets/vendor/three-aura.min.js', 'assets/js/hero3d.js'])])
+      .then(function () { if (!T.hero3d || !T.hero3d.mount(slot)) staticHero(); })
+      .catch(staticHero);
   }
   function heroVideo() {
     // Vidéo en boucle, muette ; si aucune source n'est lisible (fichiers absents), retour à la 3D
