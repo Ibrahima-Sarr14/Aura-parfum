@@ -8,6 +8,10 @@ window.AURA_CONFIG = {
   brandCaps: 'AURA PARFUM',
   slogan: 'Révélez votre identité à travers des parfums qui marquent les esprits.',
   tagline: "L'élégance d'une signature olfactive",
+  /* Adresse publique du site (avec / final) : liens canoniques des fiches.
+     Les balises de partage (og:url, og:image) des pages HTML la reprennent en dur :
+     en cas de nouveau domaine, remplacer cette adresse dans les 11 pages aussi. */
+  siteUrl: 'https://ibrahima-sarr14.github.io/Aura-parfum/',
 
   /* Fond du hero de l'accueil :
      'webgl' (défaut) — flacon 3D en temps réel (assets/js/hero3d.js, three.js local) ;
