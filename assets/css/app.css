@@ -59,6 +59,11 @@ html.lenis, html.lenis body { height: auto; }
     --black-rgb: 11, 10, 8;
     --lacquer: #452010;          /* laque brune du flacon 3D de l'intro (bottle3d.js) */
     --lacquer-cap: #532610;      /* résine ambrée de son bouchon */
+    /* Scène 3D du hero (hero3d.js) : bronze du verre, ambre du jus, rose poudré des pétales */
+    --bronze: #6E4A26;
+    --bronze-rgb: 110, 74, 38;
+    --amber: #C77A1E;
+    --rose-powder: #D8A39C;
 
     /* Rôles (valeurs inversées : fond noir) */
     --ink: var(--ivory);         /* encre = texte */

@@ -1,11 +1,27 @@
 /* =========================================================================
-   home.js — Accueil : séquence d'images du hero, sélection, maisons,
+   home.js — Accueil : intro du flacon, hero 3D, sélection, maisons,
    nouveautés (rail glissable), journal, lettre.
    ========================================================================= */
 (function () {
   'use strict';
   var T = window.AURA;
   var gsap = window.gsap;
+
+  /* Charge des scripts une seule fois chacun, dans l'ordre (même version ?v=
+     que home.js). Partagé par l'intro du flacon et par le hero 3D. */
+  var loaded = {};
+  T.loadScripts = function (list) {
+    var self = document.querySelector('script[src*="assets/js/home.js"]');
+    var v = self && self.src.indexOf('?') > -1 ? self.src.slice(self.src.indexOf('?')) : '';
+    return Promise.all(list.map(function (src) {
+      if (!loaded[src]) loaded[src] = new Promise(function (ok, ko) {
+        var s = document.createElement('script');
+        s.src = src + v; s.async = false; s.onload = ok; s.onerror = function (e) { delete loaded[src]; ko(e); };
+        document.head.appendChild(s);
+      });
+      return loaded[src];
+    }));
+  };
 
   /* ---------- 4.0 Intro : le flacon entre, se presse et vaporise ----------
      Couche fixe (.intro) au-dessus de l'accueil, pilotée par le défilement de
@@ -156,16 +172,7 @@
       var nav = navigator, conn = nav.connection;
       if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
       if (nav.deviceMemory && nav.deviceMemory < 4) return;
-      var self = document.querySelector('script[src*="assets/js/home.js"]');
-      var v = self && self.src.indexOf('?') > -1 ? self.src.slice(self.src.indexOf('?')) : '';
-      function add(src) {
-        return new Promise(function (ok, ko) {
-          var s = document.createElement('script');
-          s.src = src + v; s.async = false; s.onload = ok; s.onerror = ko;
-          document.head.appendChild(s);
-        });
-      }
-      Promise.all([add('assets/vendor/three-aura.min.js'), add('assets/js/bottle3d.js')])
+      T.loadScripts(['assets/vendor/three-aura.min.js', 'assets/js/bottle3d.js'])
         .then(function () {
           if (finished || !T.bottle3d) throw new Error('trop tard');
           return T.bottle3d.mount(bottle, { small: small, onLost: function () { b3ctl = null; bottle.classList.remove('is-3d'); } });
@@ -227,196 +234,40 @@
     if (introSpacer && introSpacer.parentNode) introSpacer.remove();
   }
 
-  /* ---------- 4.1 Hero : séquence pilotée au scroll ----------
-     Chorégraphie par temps : sortie du texte -> volet de la nouvelle image
-     -> surtitre -> nom lettre à lettre -> ligne mot à mot. La sortie est
-     terminée avant que le volet ne commence (jamais deux textes à l'écran). */
+  /* ---------- 4.1 Hero : une scène unique ----------
+     Le texte s'affiche d'abord (entrée animée quand l'écran de chargement ou
+     l'intro du flacon se lève) ; la scène 3D (ou la vidéo) apparaît ensuite
+     en fondu, quand elle est prête. Rien ici ne bloque la lecture du texte. */
   var hs = document.querySelector('.hs');
-  var slides = hs ? Array.prototype.slice.call(hs.querySelectorAll('.hs__slide')) : [];
-  var counter = hs && hs.querySelector('[data-count]');
-  var bar = hs && hs.querySelector('.hs__bar i');
   var cue = hs && hs.querySelector('.hs__cue');
-  var n = slides.length;
-  function pad(k) { return (k < 10 ? '0' : '') + k; }
-
-  /* Photos 2 à 5 : chargées après l'affichage de la page (ou au premier
-     défilement), pour que la première photo ait toute la bande passante. */
-  var hydrated = false;
-  function hydrateSlides() {
-    if (hydrated || !hs) return; hydrated = true;
-    hs.querySelectorAll('img[data-src]').forEach(function (img) {
-      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
-      img.src = img.dataset.src;
-      img.removeAttribute('data-src'); img.removeAttribute('data-srcset');
-      // décodage anticipé : aucune photo ne se décode en plein défilement
-      if (img.decode) img.decode().catch(function () {});
-    });
-  }
+  // Hauteur réelle de la légende : en portrait, le cadre du flacon s'arrête juste au-dessus
   if (hs) {
-    var later = function () { (window.requestIdleCallback || setTimeout)(hydrateSlides, { timeout: 1200 }); };
-    if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
-    addEventListener('scroll', hydrateSlides, { once: true, passive: true });
-    addEventListener('touchstart', hydrateSlides, { once: true, passive: true });
+    var capEl = hs.querySelector('.hs__cap');
+    var measureCap = function () { hs.style.setProperty('--cap-h', Math.ceil(capEl.offsetHeight + 28) + 'px'); };
+    measureCap();
+    if (window.ResizeObserver) new ResizeObserver(measureCap).observe(capEl); else addEventListener('resize', measureCap);
   }
-
-  var shown = -1;
-  function paintCount(i) {
-    if (i === shown) return;
-    shown = i;
-    if (!counter) return;
-    var txt = pad(i + 1) + ' / ' + pad(n);
-    if (!T.motion.on) { counter.textContent = txt; return; }
-    // l'ancien chiffre monte et s'efface, le nouveau monte depuis le bas
-    gsap.to(counter, {
-      y: -14, autoAlpha: 0, duration: 0.18, ease: 'power2.in',
-      onComplete: function () {
-        counter.textContent = txt;
-        gsap.fromTo(counter, { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
-      }
-    });
-  }
-  if (counter) counter.textContent = pad(1) + ' / ' + pad(n);
-  if (bar) bar.style.transform = 'scaleX(' + (1 / n) + ')';
-  shown = 0;
-
-  /* Découpe des légendes : le nom en lettres (dans des mots insécables pour
-     que la césure reste propre), la ligne en mots. Le libellé accessible est
-     conservé pour que les lecteurs d'écran lisent le texte, pas les lettres. */
-  slides.forEach(function (s) {
-    s.querySelectorAll('[data-words]').forEach(function (el) {
-      var target = el.querySelector('a') || el;
-      var txt = target.textContent.trim();
-      var byChar = el.classList.contains('hs__name');
-      target.setAttribute('aria-label', txt);
-      target.innerHTML = txt.split(/\s+/).map(function (w) {
-        if (!byChar) return '<span class="w" aria-hidden="true">' + T.esc(w) + '</span>';
-        return '<span class="wd" aria-hidden="true">' + w.split('').map(function (c) {
-          return '<span class="w">' + T.esc(c) + '</span>';
-        }).join('') + '</span>';
-      }).join(' ');
-    });
-    /* Le surtitre reçoit lui aussi une enveloppe interne : l'entrée anime les
-       enveloppes, la sortie anime les lignes qui les portent. Une propriété,
-       un seul propriétaire — sinon les deux animations se réécrivent l'une
-       l'autre et la légende finit par rester invisible. */
-    var eb = s.querySelector('.hs__cap .eyebrow');
-    if (eb && !eb.querySelector('.w')) {
-      eb.innerHTML = '<span class="w">' + T.esc(eb.textContent.trim()) + '</span>';
-    }
-  });
-
-  function partsOf(s) {
-    return {
-      lines: s.querySelectorAll('.hs__cap > *'),          // sortie
-      eyebrow: s.querySelectorAll('.hs__cap .eyebrow .w'), // entrée
-      chars: s.querySelectorAll('.hs__name .w'),           // entrée
-      words: s.querySelectorAll('.hs__line .w'),           // entrée
-      inner: s.querySelectorAll('.hs__cap .w')
-    };
-  }
-
-  if (T.motion.on && n > 1) {
-    slides.slice(1).forEach(function (s, k) {
-      // le volet arrive alternativement de la droite puis de la gauche
-      gsap.set(s, { clipPath: k % 2 ? 'inset(0% 100% 0% 0%)' : 'inset(0% 0% 0% 100%)' });
-      gsap.set(partsOf(s).inner, { autoAlpha: 0 });
-    });
-
-    // entrée du premier temps, une fois l'écran de chargement parti
-    var first = partsOf(slides[0]);
-    // L'entrée démarre quand l'écran de chargement se lève (événement de shell.js)
-    var hasLoader = !!document.getElementById('loader') && !T.loaderDone;
-    // Intro du flacon en cours : la légende du hero n'entre qu'au moment où le voile se lève
-    var waitIntro = introOn && !introDone;
-    var intro = gsap.timeline({ paused: hasLoader || waitIntro, delay: hasLoader || waitIntro ? 0 : 0.15 });
-    var t0 = hasLoader ? 2.5 : 0.15;
-    if (hasLoader) document.addEventListener('loader:done', function () { intro.play(0); }, { once: true });
-    if (waitIntro) document.addEventListener('intro:done', function () {
-      intro.play(0);
-      setTimeout(function () { if (intro.progress() < 1) intro.progress(1).pause(); }, 3500);
-    }, { once: true });
+  if (hs && T.motion.on) {
+    var cap = hs.querySelector('.hs__cap');
     var cta = hs.querySelector('.hs__cta');
-    intro.from(slides[0].querySelector('img'), { scale: 1.06, duration: 2.2, ease: 'expo.out' }, 0)
-      .from(first.eyebrow, { y: 20, autoAlpha: 0, duration: 0.5, ease: 'power3.out' }, 0)
-      .from(first.chars, { y: 60, autoAlpha: 0, duration: 1, stagger: 0.02, ease: 'expo.out' }, 0.15)
-      .from(first.words, { y: 25, autoAlpha: 0, duration: 0.7, stagger: 0.03, ease: 'power3.out' }, 0.45);
-    if (cta) intro.from(cta, { y: 16, autoAlpha: 0, duration: 0.9, ease: 'power3.out', clearProps: 'transform' }, 0.75);
-    // Filet : onglet ouvert en arrière-plan, l'horloge d'animation ne tourne
-    // pas — on force alors l'état final plutôt que de laisser la légende vide.
-    if (!waitIntro) setTimeout(function () { if (intro.progress() < 1) intro.progress(1).pause(); }, (t0 + 3.5) * 1000);
-
-    /* Rythme d'un temps (unités de scrub) :
-         0    → 0,5  sortie du texte
-         0,5  → 1,5  volet de la nouvelle image
-         1,15 → 2,5  entrée du texte (« Club de Nuit », le plus long, finit à 2,48)
-         2,5  → 2,8  repos : le temps est lu en entier avant de repartir.        */
-    var SEG = 2.8;
-    var LEAD = 0.4;   // amorce : aucune animation ne commence à l'instant zéro.
-    var SWITCH = 1.0; // le compteur bascule à mi-volet, quand la nouvelle image domine.
-    /* Sans l'amorce, la première animation de sortie serait posée à t = 0 :
-       elle relèverait l'état de départ dès la création (le texte est alors
-       encore caché par l'entrée) et le re-poserait à chaque rendu, ce qui
-       effacerait définitivement la légende du premier temps. */
-
-    var tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: {
-        // Un écran de défilement par transition.
-        trigger: hs, start: 'top top', end: '+=' + (n - 1) * 100 + '%',
-        pin: true, scrub: 0.8, anticipatePin: 1,
-        onUpdate: function (st) {
-          // Retour continu : la barre suit le doigt, elle ne saute pas.
-          if (bar) bar.style.transform = 'scaleX(' + ((1 + st.progress * (n - 1)) / n).toFixed(4) + ')';
-          var t = st.progress * (tl.duration() || 1);
-          paintCount(Math.min(n - 1, Math.max(0, Math.floor((t - LEAD - SWITCH) / SEG) + 1)));
-        }
-      }
-    });
-    tl.to({}, { duration: LEAD });
-
-    slides.forEach(function (s, i) {
-      if (!i) return;
-      var at = LEAD + (i - 1) * SEG;
-      var prev = partsOf(slides[i - 1]);
-      var cur = partsOf(s);
-      /* Sens du volet : les temps pairs arrivent par la droite, les impairs
-         par la gauche (cf. le clip-path posé plus haut). La nouvelle image
-         glisse avec le volet et l'ancienne est poussée du même côté : le
-         mouvement annonce d'où vient la suite. Amplitudes choisies pour ne
-         jamais découvrir un bord — l'image est toujours plus agrandie que
-         décalée (1,14 → 7 % de marge pour 5 % de course ; 1,05 → 2,5 % pour 2 %). */
-      var dir = (i - 1) % 2 ? -1 : 1;
-
-      /* 1. sortie : tout le texte monte et s'efface (terminée à at + 0.5).
-         États de départ écrits noir sur blanc, et `immediateRender: false` :
-         sinon la timeline relève l'état courant à sa création — le texte du
-         premier temps est alors encore masqué par l'animation d'entrée, et
-         il resterait invisible à chaque retour en haut de page. */
-      tl.fromTo(prev.lines,
-        { y: 0, autoAlpha: 1 },
-        { y: -30, autoAlpha: 0, duration: 0.4, stagger: 0.02, ease: 'power2.in', immediateRender: false }, at)
-        .fromTo(slides[i - 1].querySelector('img'),
-          { scale: 1, xPercent: 0 },
-          { scale: 1.05, xPercent: -2 * dir, duration: 1.5, ease: 'power1.in', immediateRender: false }, at)
-        // 2. volet : la nouvelle image se découvre et se pose en suivant le volet
-        .to(s, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power3.inOut' }, at + 0.5)
-        .fromTo(s.querySelector('img'),
-          { scale: 1.14, xPercent: 5 * dir },
-          { scale: 1, xPercent: 0, duration: 1.3, ease: 'power3.out' }, at + 0.5)
-        // 3. texte : surtitre, puis nom lettre à lettre, puis ligne mot à mot
-        .fromTo(cur.eyebrow, { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' }, at + 1.15)
-        .fromTo(cur.chars, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.02, ease: 'expo.out' }, at + 1.3)
-        .fromTo(cur.words, { y: 25, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.03, ease: 'power3.out' }, at + 1.45);
-    });
-    tl.to({}, { duration: 0.35 });
+    var hasLoader = !!document.getElementById('loader') && !T.loaderDone;
+    var waitIntro = introOn && !introDone;
+    var enter = gsap.timeline({ paused: hasLoader || waitIntro, delay: hasLoader || waitIntro ? 0 : 0.15 });
+    enter.from(cap.querySelector('.eyebrow'), { y: 20, autoAlpha: 0, duration: 0.5, ease: 'power3.out' }, 0)
+      .from(cap.querySelectorAll('.hs__l'), { yPercent: 40, autoAlpha: 0, duration: 1, stagger: 0.12, ease: 'expo.out' }, 0.12)
+      .from(cap.querySelector('.hs__line'), { y: 22, autoAlpha: 0, duration: 0.7, ease: 'power3.out' }, 0.45);
+    if (cta) enter.from(cta, { y: 16, autoAlpha: 0, duration: 0.9, ease: 'power3.out', clearProps: 'transform' }, 0.7);
+    var settle = function (ms) { setTimeout(function () { if (enter.progress() < 1) enter.progress(1).pause(); }, ms); };
+    if (hasLoader) document.addEventListener('loader:done', function () { enter.play(0); }, { once: true });
+    if (waitIntro) document.addEventListener('intro:done', function () { enter.play(0); settle(3500); }, { once: true });
+    // Filet : onglet ouvert en arrière-plan (horloge d'animation arrêtée) → état final
+    if (!waitIntro) settle((hasLoader ? 2.5 : 0.15) * 1000 + 3500);
 
     /* « Défiler » : pulsation lente, puis disparition définitive au 1er scroll */
     if (cue) {
       var pulse = gsap.to(cue, { opacity: 0.3, duration: 2, ease: 'sine.inOut', repeat: -1, yoyo: true });
       var hideCue = function () {
-        removeEventListener('scroll', hideCue);
-        removeEventListener('wheel', hideCue);
-        removeEventListener('touchmove', hideCue);
+        removeEventListener('scroll', hideCue); removeEventListener('wheel', hideCue); removeEventListener('touchmove', hideCue);
         pulse.kill();
         gsap.to(cue, { autoAlpha: 0, duration: 0.4, ease: 'power2.out' });
       };
@@ -426,12 +277,42 @@
     }
   }
 
+  /* --- Fond du hero : 3D (défaut) ou vidéo (config.js → HERO_MODE) --- */
+  var slot = hs && hs.querySelector('[data-hero-slot]');
+  function heroWebGL() {
+    if (!slot || T.reduced) return;                              // mouvement réduit : fond fixe (CSS)
+    var nav = navigator, conn = nav.connection;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+    T.loadScripts(['assets/vendor/three-aura.min.js', 'assets/js/hero3d.js'])
+      .then(function () { if (T.hero3d) T.hero3d.mount(slot); })
+      .catch(function () { /* fond CSS : rien à faire */ });
+  }
+  function heroVideo() {
+    // Vidéo en boucle, muette ; si aucune source n'est lisible (fichiers absents), retour à la 3D
+    var v = document.createElement('video');
+    v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'metadata';
+    v.poster = 'assets/img/hero-3d-poster.webp';
+    v.setAttribute('aria-hidden', 'true');
+    var failed = 0, srcs = [['assets/video/hero-aura.webm', 'video/webm'], ['assets/video/hero-aura.mp4', 'video/mp4']];
+    srcs.forEach(function (x) {
+      var so = document.createElement('source'); so.src = x[0]; so.type = x[1];
+      so.addEventListener('error', function () { if (++failed === srcs.length) { v.remove(); heroWebGL(); } });
+      v.appendChild(so);
+    });
+    v.addEventListener('loadeddata', function () { slot.classList.add('is-ready'); }, { once: true });
+    slot.appendChild(v);
+  }
+  if (slot) {
+    if ((T.config.HERO_MODE || 'webgl') === 'video' && !T.reduced) heroVideo(); else heroWebGL();
+  }
+
   /* ---------- 4.4 Les incontournables (Sélection Aura = parfums « featured ») ---------- */
   var bento = document.getElementById('featured');
   if (bento) {
     // La première tuile occupe quatre cases : c'est la plus grande image de la
     // page après le hero. On la charge sans attendre le défilement.
-    bento.innerHTML = T.parfums().filter(function (p) { return p.featured; }).slice(0, 8)
+    bento.innerHTML = T.parfums().filter(function (p) { return p.featured; }).slice(0, 11)
       .map(function (p, i) { return T.card(p, { eager: i === 0 }); }).join('');
   }
 

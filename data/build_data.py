@@ -154,7 +154,7 @@ PARFUMS = [
     "homme", "Boisé épicé", "Boisé", "Eau de Parfum",
     ["Citron", "Poivre noir", "Chinotto", "Mandarine", "Romarin"], ["Poivre", "Géranium", "Rose"], ["Fève tonka", "Vanille", "Bois de santal", "Cèdre", "Patchouli"],
     [(100, 62500)], 4, 4, ["versace-eros-flame.jpg"],
-    "Le poivre noir et le chinotto sur une vanille boisée. Plus chaud qu'Eros, moins sucré, taillé pour le soir."),
+    "Le poivre noir et le chinotto sur une vanille boisée. Plus chaud qu'Eros, moins sucré, taillé pour le soir.", True),  # ancien temps du hero (2026-12-09)
   P("ysl-libre-le-parfum", "Libre Le Parfum", "Yves Saint Laurent", 2022, "Anne Flipo, Carlos Benaïm",
     "femme", "Floral ambré", "Floral", "Parfum",
     ["Gingembre", "Mandarine", "Bergamote", "Cardamome"], ["Lavande", "Fleur d'oranger", "Safran"], ["Vanille", "Miel", "Fève tonka"],
@@ -164,7 +164,7 @@ PARFUMS = [
     "homme", "Ambré gourmand", "Gourmand", "Eau de Parfum",
     ["Cerise noire", "Cardamome"], ["Lavande", "Rhum"], ["Châtaigne", "Vanille", "Notes boisées"],
     [(100, 75500)], 4, 4, ["armani-swy-powerfully.jpg"],
-    "La cerise noire et le rhum, arrondis de châtaigne. Une gourmandise brune qui reste masculine."),
+    "La cerise noire et le rhum, arrondis de châtaigne. Une gourmandise brune qui reste masculine.", True),  # ancien temps du hero (2026-12-09)
   P("armani-swy-absolutely", "Stronger With You Absolutely", "Emporio Armani", 2021, "Emporio Armani",
     "homme", "Ambré boisé", "Gourmand", "Parfum",
     ["Rhum", "Bergamote"], ["Élémi", "Davana", "Lavande"], ["Châtaigne", "Vanille", "Patchouli", "Cèdre"],
@@ -184,7 +184,7 @@ PARFUMS = [
     "homme", "Aromatique boisé", "Frais", "Eau de Parfum",
     ["Bergamote", "Poivre noir", "Citron"], ["Lavande", "Menthe", "Genévrier"], ["Ambroxan", "Vétiver", "Cèdre"],
     [(105, 26000)], 5, 5, ["armaf-cdn-urban-man-elixir.jpg"],
-    "La bergamote et le poivre noir sur un fond d'ambroxan. Une projection franche pour un prix qui laisse de la marge."),
+    "La bergamote et le poivre noir sur un fond d'ambroxan. Une projection franche pour un prix qui laisse de la marge.", True),  # ancien temps du hero (2026-12-09)
   P("lattafa-asad", "Asad", "Lattafa", 2021, "Lattafa",
     "homme", "Ambré épicé", "Oriental", "Eau de Parfum",
     ["Poivre noir", "Ananas", "Tabac"], ["Café", "Patchouli", "Iris"], ["Vanille", "Ambre", "Benjoin", "Labdanum"],

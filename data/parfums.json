@@ -1525,7 +1525,7 @@
       "img/produits/versace-eros-flame.webp"
     ],
     "description": "Le poivre noir et le chinotto sur une vanille boisée. Plus chaud qu'Eros, moins sucré, taillé pour le soir.",
-    "featured": false,
+    "featured": true,
     "nouveau": false,
     "promo": false,
     "type": "parfum",
@@ -1653,7 +1653,7 @@
       "img/produits/armani-swy-powerfully.webp"
     ],
     "description": "La cerise noire et le rhum, arrondis de châtaigne. Une gourmandise brune qui reste masculine.",
-    "featured": false,
+    "featured": true,
     "nouveau": true,
     "promo": false,
     "type": "parfum",
@@ -1899,7 +1899,7 @@
       "img/produits/armaf-cdn-urban-man-elixir.webp"
     ],
     "description": "La bergamote et le poivre noir sur un fond d'ambroxan. Une projection franche pour un prix qui laisse de la marge.",
-    "featured": false,
+    "featured": true,
     "nouveau": false,
     "promo": false,
     "type": "parfum",

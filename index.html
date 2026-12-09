@@ -10,26 +10,25 @@
 <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <noscript></noscript>
-<script src="assets/js/intro-gate.js?v=20261209q"></script>
-<link rel="preload" as="image" href="img/HERO-IMG/hero-01-nuit-rouge.webp" imagesrcset="img/HERO-IMG/hero-01-nuit-rouge-800.webp 800w, img/HERO-IMG/hero-01-nuit-rouge-1280.webp 1280w, img/HERO-IMG/hero-01-nuit-rouge.webp 1920w" imagesizes="(max-aspect-ratio: 1/1) 180svh, 100vw" fetchpriority="high">
+<script src="assets/js/intro-gate.js?v=20261209r"></script>
 <link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/app.css?v=20261209q">
-<link rel="stylesheet" href="assets/css/fx.css?v=20261209q">
-<link rel="stylesheet" href="assets/css/home.css?v=20261209q">
-<script defer src="assets/vendor/gsap.min.js?v=20261209q"></script>
-<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261209q"></script>
-<script defer src="assets/vendor/lenis.min.js?v=20261209q"></script>
-<script defer src="assets/js/config.js?v=20261209q"></script>
-<script defer src="assets/js/data.js?v=20261209q"></script>
-<script defer src="assets/js/core.js?v=20261209q"></script>
-<script defer src="assets/js/api.js?v=20261209q"></script>
-<script defer src="assets/js/shell.js?v=20261209q"></script>
-<script defer src="assets/js/product.js?v=20261209q"></script>
-<script defer src="assets/js/cart.js?v=20261209q"></script>
-<script defer src="assets/js/motion.js?v=20261209q"></script>
-<script defer src="assets/js/fx.js?v=20261209q"></script>
-<script defer src="assets/js/home.js?v=20261209q"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=20261209r">
+<link rel="stylesheet" href="assets/css/fx.css?v=20261209r">
+<link rel="stylesheet" href="assets/css/home.css?v=20261209r">
+<script defer src="assets/vendor/gsap.min.js?v=20261209r"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261209r"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261209r"></script>
+<script defer src="assets/js/config.js?v=20261209r"></script>
+<script defer src="assets/js/data.js?v=20261209r"></script>
+<script defer src="assets/js/core.js?v=20261209r"></script>
+<script defer src="assets/js/api.js?v=20261209r"></script>
+<script defer src="assets/js/shell.js?v=20261209r"></script>
+<script defer src="assets/js/product.js?v=20261209r"></script>
+<script defer src="assets/js/cart.js?v=20261209r"></script>
+<script defer src="assets/js/motion.js?v=20261209r"></script>
+<script defer src="assets/js/fx.js?v=20261209r"></script>
+<script defer src="assets/js/home.js?v=20261209r"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="home">
@@ -79,40 +78,17 @@
     <button class="intro__skip" type="button" data-intro-skip aria-label="Passer l'introduction">Passer <span aria-hidden="true">→</span></button>
   </div>
 
-  <!-- 4.1 Hero : séquence d'images pilotée au scroll -->
-  <section class="hs" data-hero data-chamber="Entrée" aria-label="Cinq images de la boutique">
-    <div class="hs__slide">
-      <img src="img/HERO-IMG/hero-01-nuit-rouge.webp" srcset="img/HERO-IMG/hero-01-nuit-rouge-800.webp 800w, img/HERO-IMG/hero-01-nuit-rouge-1280.webp 1280w, img/HERO-IMG/hero-01-nuit-rouge.webp 1920w" sizes="(max-aspect-ratio: 1/1) 180svh, 100vw" alt="Flacon sombre posé sur un socle rouge, contre une roche noire, dans une lame de lumière rouge" width="1920" height="1072" fetchpriority="high" decoding="async">
-      <div class="hs__cap"><span class="eyebrow">L'élégance d'une signature olfactive</span>
-        <h2 class="hs__name" data-words><a href="boutique.html">Votre aura, votre signature</a></h2>
-        <p class="hs__line" data-words>Révélez votre identité à travers des parfums qui marquent les esprits.</p></div>
-    </div>
-    <div class="hs__slide">
-      <img data-src="img/HERO-IMG/hero-02-marly-althair.webp" data-srcset="img/HERO-IMG/hero-02-marly-althair-800.webp 800w, img/HERO-IMG/hero-02-marly-althair-1280.webp 1280w, img/HERO-IMG/hero-02-marly-althair.webp 1920w" sizes="(max-aspect-ratio: 1/1) 180svh, 100vw" alt="Flacon Parfums de Marly posé sur un plateau de cannelle, cardamome et vanille, face au couchant" width="1920" height="1072" fetchpriority="low" decoding="async">
-      <div class="hs__cap"><span class="eyebrow">Parfums de Marly</span>
-        <h2 class="hs__name" data-words><a href="boutique.html?maison=Parfums%20de%20Marly">Althaïr</a></h2>
-        <p class="hs__line" data-words>La cannelle et la vanille, au couchant.</p></div>
-    </div>
-    <div class="hs__slide">
-      <img data-src="img/HERO-IMG/hero-03-versace-eros.webp" data-srcset="img/HERO-IMG/hero-03-versace-eros-800.webp 800w, img/HERO-IMG/hero-03-versace-eros-1280.webp 1280w, img/HERO-IMG/hero-03-versace-eros.webp 1920w" sizes="(max-aspect-ratio: 1/1) 180svh, 100vw" alt="Flacon Versace Eros turquoise entouré de menthe, pomme verte, citron vert et gousses de vanille" width="1920" height="1072" fetchpriority="low" decoding="async">
-      <div class="hs__cap"><span class="eyebrow">Versace</span>
-        <h2 class="hs__name" data-words><a href="boutique.html?maison=Versace">Eros</a></h2>
-        <p class="hs__line" data-words>La menthe, la pomme verte, la vanille.</p></div>
-    </div>
-    <div class="hs__slide" data-subject="center">
-      <img data-src="img/HERO-IMG/hero-05-armaf-club-de-nuit.webp" data-srcset="img/HERO-IMG/hero-05-armaf-club-de-nuit-800.webp 800w, img/HERO-IMG/hero-05-armaf-club-de-nuit-1280.webp 1280w, img/HERO-IMG/hero-05-armaf-club-de-nuit.webp 1920w" sizes="(max-aspect-ratio: 1/1) 180svh, 100vw" alt="Flacon Club de Nuit Urban Man Elixir d'Armaf posé sur une pierre, entre deux blocs de roche, sous un ciel gris" width="1920" height="1072" fetchpriority="low" decoding="async">
-      <div class="hs__cap"><span class="eyebrow">Armaf</span>
-        <h2 class="hs__name" data-words><a href="parfum.html?id=armaf-cdn-urban-man-elixir">Club de Nuit</a></h2>
-        <p class="hs__line" data-words>La bergamote, le poivre noir, l'ambroxan.</p></div>
-    </div>
-    <div class="hs__slide" data-subject="center">
-      <img data-src="img/HERO-IMG/hero-04-armani-stronger.webp" data-srcset="img/HERO-IMG/hero-04-armani-stronger-800.webp 800w, img/HERO-IMG/hero-04-armani-stronger-1280.webp 1280w, img/HERO-IMG/hero-04-armani-stronger.webp 1920w" sizes="(max-aspect-ratio: 1/1) 180svh, 100vw" alt="Flacon Emporio Armani Stronger With You posé sur des éclats de caramel aux noix de pécan" width="1920" height="1072" fetchpriority="low" decoding="async">
-      <div class="hs__cap"><span class="eyebrow">Emporio Armani</span>
-        <h2 class="hs__name" data-words><a href="boutique.html?maison=Emporio%20Armani">Stronger With You</a></h2>
-        <p class="hs__line" data-words>Le caramel, la pécan, la châtaigne.</p></div>
-    </div>
+  <!-- 4.1 Hero : une scène unique. Texte à gauche (≤ 48 %), flacon 3D à droite
+       (hero3d.js, three.js local). Sans WebGL / mouvement réduit / sans JS :
+       fond sombre et halo doré en CSS. Mode vidéo possible (config.js → HERO_MODE). -->
+  <section class="hs hs--scene" data-hero data-chamber="Entrée" aria-label="Accueil">
+    <div class="hs__bg" aria-hidden="true"><div class="hs__halo"></div></div>
+    <div class="hs__slot" data-hero-slot aria-hidden="true"></div>
+    <div class="hs__shade" aria-hidden="true"></div>
+    <div class="hs__cap"><span class="eyebrow">L'élégance d'une signature olfactive</span>
+      <h2 class="hs__name"><a href="boutique.html" aria-label="Votre aura, votre signature"><span class="hs__l">Votre aura,</span> <span class="hs__l">votre signature</span></a></h2>
+      <p class="hs__line">Révélez votre identité à travers des parfums qui marquent les esprits.</p></div>
     <a class="hs__cta" href="boutique.html"><span class="hs__cta-label">Voir les parfums</span><span class="hs__cta-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a>
-    <div class="hs__ui" aria-hidden="true"><span data-count>01 / 05</span><span class="hs__bar"><i></i></span></div>
     <div class="hs__cue" aria-hidden="true">Défiler<span class="l"></span></div>
   </section>
 

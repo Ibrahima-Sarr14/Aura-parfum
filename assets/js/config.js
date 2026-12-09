@@ -9,6 +9,12 @@ window.AURA_CONFIG = {
   slogan: 'Révélez votre identité à travers des parfums qui marquent les esprits.',
   tagline: "L'élégance d'une signature olfactive",
 
+  /* Fond du hero de l'accueil :
+     'webgl' (défaut) — flacon 3D en temps réel (assets/js/hero3d.js, three.js local) ;
+     'video' — boucle vidéo assets/video/hero-aura.webm / .mp4 (affiche :
+     assets/img/hero-3d-poster.webp). Si les vidéos manquent, retour à 'webgl'. */
+  HERO_MODE: 'webgl',
+
   /* Supabase — laissez vide pour un fonctionnement 100 % local (localStorage).
      Renseignez l'URL du projet et la clé publique « anon » : la sécurité repose
      sur les règles RLS de supabase/schema.sql, pas sur le secret de cette clé. */

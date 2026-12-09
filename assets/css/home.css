@@ -3,75 +3,66 @@
    ========================================================================= */
 @layer components {
 
-  /* ---------- 4.1 Hero : séquence d'images pilotée au scroll ---------- */
-  .hs { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--black); color: var(--ivory); }
-  /* Fond opaque : en portrait, la photo des temps « flacon centré » n'occupe
-     que le haut de la slide et se fond vers le transparent — sans ce fond,
-     la slide précédente transparaissait sous la légende (Eros sous Club de Nuit). */
-  .hs__slide { position: absolute; inset: 0; background: var(--black); }
-  .hs__slide + .hs__slide { clip-path: inset(0% 0% 0% 100%); } /* sans JS : seule la 1re est visible */
-  .hs__slide img { width: 100%; height: 100%; object-fit: cover; object-position: center; will-change: transform; }
-  /* Deux voiles : un bas (légende + compteur) et un gauche (la légende passe
-     sur des images claires — coucher de soleil, caramel — sans perdre le contraste). */
-  /* Voiles mesurés, pas estimés : sur les six images, le texte blanc de la
-     légende reste au-dessus de 4,5:1 même dans son coin le plus clair, tandis
-     que la moyenne reste à 16–20:1 pour ne pas ternir la photo. */
-  .hs__slide::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
+  /* ---------- 4.1 Hero : une scène, texte à gauche, flacon 3D à droite ----------
+     Couches (bas → haut) : fond + halo (CSS, toujours là : c'est aussi le repli
+     sans WebGL) → emplacement du canvas 3D (.hs__slot) → voile gauche (contraste
+     du texte) → légende, bouton, « Défiler ». Le flacon vit dans .hs__slot, qui
+     ne recouvre jamais la colonne de texte : il ne peut pas passer dessous.
+     --cap-h (hauteur réelle de la légende) est mesurée par home.js. */
+  .hs { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--black); color: var(--ivory);
+        --cta-b: clamp(28px, 5vh, 48px); --cta-h: 52px; --text-w: min(48%, 760px); }
+  .hs__bg {
+    position: absolute; inset: 0;
     background:
-      linear-gradient(180deg, rgba(0,0,0,0.36) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0.12) 44%, rgba(0,0,0,0.38) 70%, rgba(0,0,0,0.84) 100%),
-      linear-gradient(90deg, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0.26) 45%, rgba(0,0,0,0) 78%);
+      radial-gradient(120% 90% at 78% 60%, rgba(var(--bronze-rgb), 0.55) 0%, rgba(var(--bronze-rgb), 0.18) 45%, rgba(var(--black-rgb), 0) 75%),
+      var(--black);
   }
-  /* Image claire (crème, sable) : le texte est blanc, le voile standard ne
-     suffit pas. On l'épaissit là où se pose la légende, et là seulement. */
-  .hs__slide[data-tone="light"]::after {
-    background:
-      linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0.24) 48%, rgba(0,0,0,0.86) 100%),
-      linear-gradient(90deg, rgba(0,0,0,0.70) 0%, rgba(0,0,0,0.32) 42%, rgba(0,0,0,0) 68%);
+  /* L'« aura » : halo doré derrière le flacon */
+  .hs__halo {
+    position: absolute; left: calc(var(--text-w) + (100% - var(--text-w)) / 2); top: 54%;
+    width: min(70vh, 46vw); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(var(--gold-hi-rgb), 0.34) 0%, rgba(var(--gold-rgb), 0.16) 42%, rgba(var(--gold-rgb), 0) 100%);
+    filter: blur(6px); pointer-events: none;
+  }
+  .hs__slot { position: absolute; top: 0; bottom: 0; right: 0; left: var(--text-w); z-index: 1; pointer-events: none; }
+  .hs__slot canvas, .hs__slot video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; object-fit: cover; }
+  .hs__slot canvas { opacity: 0; transition: opacity 1.2s var(--ease-out); }
+  .hs__slot.is-ready canvas { opacity: 1; }
+  /* Le clic sur le flacon (bruine) : seul le canvas capte le pointeur, jamais le texte */
+  .hs__slot.is-interactive { pointer-events: auto; }
+  /* Voile gauche : sous le texte, noir à 92 % → contraste AA garanti quelle que soit la scène */
+  .hs__shade {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(90deg, rgba(var(--black-rgb), 0.92) 0%, rgba(var(--black-rgb), 0.78) 32%, rgba(var(--black-rgb), 0) 58%);
   }
   /* La largeur est en px/vw, jamais en `ch` : `ch` se calcule dans la police
-     de CE bloc (17 px), pas dans celle du titre (~106 px) — la légende tombait
-     alors dans une colonne de 143 px et le nom se brisait mot par mot. */
-  .hs { --cta-b: clamp(28px, 5vh, 48px); --cta-h: 52px; }
-  .hs__cap { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(var(--cta-b) + var(--cta-h) + clamp(24px, 4.5vh, 44px)); z-index: 2; max-width: min(88vw, 860px); text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55); }
-  .hs__cap .wd { display: inline-block; white-space: nowrap; }
-  /* Temps dont le flacon est au centre de la photo (Armaf, Armani).
-     En paysage : l'image est ancrée à gauche — le recadrage se fait à droite,
-     le flacon glisse donc vers la droite — et la légende est resserrée pour
-     que le nom passe sur deux lignes au lieu de traverser le flacon.
-     En portrait, l'ancrage à gauche ferait sortir le flacon du cadre : on
-     recentre, et la légende reprend toute sa largeur. */
-  .hs__slide[data-subject="center"] img { object-position: 0% 50%; }
-  .hs__slide[data-subject="center"] .hs__cap { max-width: min(36vw, 560px); }
-  @media (max-aspect-ratio: 6/5) {
-    /* En portrait, la photo est mise à l'échelle de la hauteur d'écran : plus
-       aucune marge pour la déplacer, et la légende tombait sur l'étiquette
-       du flacon (texte sur texte). La photo occupe donc les 80 % du haut et
-       se fond dans le noir du hero ; la légende se pose sur ce noir. */
-    .hs__slide[data-subject="center"] img {
-      object-position: 50% 50%;
-      /* La photo s'arrête au-dessus de la légende + du bouton (position du
-         bouton + ~250 px de texte) : le flacon ne passe jamais sous le texte. */
-      height: min(78%, calc(100% - var(--cta-b) - 250px));
-      -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
-              mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
-    }
-    .hs__slide[data-subject="center"] .hs__cap { max-width: min(88vw, 860px); }
+     de CE bloc (17 px), pas dans celle du titre. */
+  .hs__cap {
+    position: absolute; left: var(--pad); bottom: calc(var(--cta-b) + var(--cta-h) + clamp(24px, 4.5vh, 44px)); z-index: 3;
+    width: calc(var(--text-w) - var(--pad) - 16px);
   }
   .hs__cap .eyebrow { color: var(--gold-hi); opacity: 0.9; display: block; margin-bottom: 14px; }
-  .hs__name { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.8rem, 7.4vw, 7rem); line-height: 0.96; letter-spacing: -0.025em; }
-  /* Très petits écrans : « Votre aura, votre signature » tient sur deux lignes. */
-  @media (max-width: 359px) { .hs__name { font-size: clamp(2.2rem, 11.5vw, 2.8rem); } }
-  .hs__line { margin-top: 16px; font-size: clamp(16px, 1.6vw, 20px); max-width: 30ch; opacity: 0.92; }
-  .hs__cap a { display: inline-block; }
-  .hs__cap .w { display: inline-block; }
-  .hs__ui { position: absolute; right: var(--pad); bottom: var(--cta-b); min-height: var(--cta-h); z-index: 3; display: flex; align-items: center; gap: 18px; font-size: 12px; letter-spacing: 0.16em; font-variant-numeric: tabular-nums; }
-  .hs__bar { width: 72px; height: 1px; background: rgba(250, 250, 247, 0.35); position: relative; overflow: hidden; }
-  .hs__bar i { position: absolute; inset: 0; background: var(--gold); transform-origin: left; transform: scaleX(0.14); }
+  .hs__name { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 5.6vw, 6.2rem); line-height: 0.98; letter-spacing: -0.025em; }
+  .hs__name a { display: inline-block; }
+  .hs__l { display: block; white-space: nowrap; }             /* « Votre aura, » / « votre signature » */
+  .hs__line { margin-top: 18px; font-size: clamp(16px, 1.5vw, 20px); max-width: 34ch; opacity: 0.92; }
   .hs__cue { position: absolute; left: 50%; bottom: 22px; z-index: 3; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; }
   .hs__cue span.l { width: 1px; height: 40px; background: var(--gold); transform-origin: top; animation: cue 2.2s var(--ease-in-out) infinite; }
   @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
-  @media (max-width: 640px) { .hs__cue { display: none; } .hs__bar { display: none; } }
+  @media (max-width: 640px) { .hs__cue { display: none; } }
+
+  /* Écrans hauts ou étroits (portrait, tablette verticale, téléphone) : le
+     flacon occupe le haut, le texte le bas, sur toute la largeur. Le cadre
+     du flacon s'arrête au-dessus de la légende : jamais de chevauchement. */
+  @media (max-aspect-ratio: 4/5) {
+    .hs { --text-w: 100%; }
+    .hs__slot { left: 0; top: calc(var(--topbar-h, 0px) + 64px); bottom: calc(var(--cta-b) + var(--cta-h) + var(--cap-h, 250px)); }
+    .hs__halo { left: 50%; top: calc((var(--topbar-h, 0px) + 64px + 100% - var(--cta-b) - var(--cta-h) - var(--cap-h, 250px)) / 2); width: min(80vw, 46vh); }
+    .hs__shade { background: linear-gradient(0deg, rgba(var(--black-rgb), 0.94) 0%, rgba(var(--black-rgb), 0.82) 34%, rgba(var(--black-rgb), 0) 52%); }
+    .hs__cap { width: auto; right: var(--pad); }
+    .hs__name { font-size: clamp(2.4rem, 10vw, 4.6rem); }
+  }
+  @media (max-width: 359px) { .hs__name { font-size: clamp(2rem, 10.5vw, 2.6rem); } }
 
   /* Appel à l'action du hero : présent sur les cinq temps. Bouton plein
      couleur papier, texte encre — lisible sur toutes les photos, claires
@@ -124,7 +115,10 @@
   .bento .p-card:first-child .p-card__name { font-size: clamp(28px, 2.6vw, 40px); }
   .bento .p-card:nth-child(6) { grid-column: span 2; }
   .bento .p-card:nth-child(6) .p-card__media { aspect-ratio: 16 / 10; }
-  @media (max-width: 1080px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bento .p-card:nth-child(6) { grid-column: span 1; } .bento .p-card:nth-child(6) .p-card__media { aspect-ratio: 3 / 4; } }
+  /* 11 parfums (4 colonnes) : la dernière tuile s'élargit pour fermer la grille */
+  .bento .p-card:nth-child(11):last-child { grid-column: span 2; }
+  .bento .p-card:nth-child(11):last-child .p-card__media { aspect-ratio: 16 / 10; }
+  @media (max-width: 1080px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bento .p-card:nth-child(6), .bento .p-card:nth-child(11):last-child { grid-column: span 1; } .bento .p-card:nth-child(6) .p-card__media, .bento .p-card:nth-child(11):last-child .p-card__media { aspect-ratio: 3 / 4; } }
   @media (max-width: 600px) { .bento { grid-template-columns: 1fr; } .bento .p-card:first-child { grid-column: auto; grid-row: auto; } .bento .p-card:first-child .p-card__media { min-height: 0; aspect-ratio: 3 / 4; } }
 
   /* ---------- 4.4 Défilé des maisons ---------- */
