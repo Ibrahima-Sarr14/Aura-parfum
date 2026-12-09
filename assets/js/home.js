@@ -140,6 +140,43 @@
       .to([bottle, brand, canvas], { autoAlpha: 0, duration: 0.9 }, 7.3)
       .to({}, { duration: 0.01 }, 9.99);
 
+    /* --- Flacon 3D (bottle3d.js + Three.js), chargé à la demande ----------
+       Le flacon tourne sur lui-même en entrant (trois-quarts face atteint à 4,
+       embout vers la gauche comme le SVG), puis le vaporisateur s'enfonce.
+       Tout échec (pas de WebGL, script bloqué, file://…) laisse le SVG. */
+    var b3 = { turn: -2.2, press: 0 }, b3ctl = null;
+    itl.to(b3, { turn: 0.42, duration: 3, ease: 'power2.out' }, 1)
+      .to(b3, { turn: 0.52, duration: 3.3, ease: 'sine.inOut' }, 4)
+      .to(b3, { press: 1, duration: 0.35, ease: 'power2.in' }, 5.1)
+      .to(b3, { press: 0, duration: 0.5, ease: 'power2.out' }, 7);
+    itl.eventCallback('onUpdate', function () { if (b3ctl) b3ctl.update(b3); });
+    (function load3D() {
+      if (T.config.introBottle) return;                          // photo détourée choisie : pas de 3D
+      var nav = navigator, conn = nav.connection;
+      if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+      if (nav.deviceMemory && nav.deviceMemory < 4) return;
+      var self = document.querySelector('script[src*="assets/js/home.js"]');
+      var v = self && self.src.indexOf('?') > -1 ? self.src.slice(self.src.indexOf('?')) : '';
+      function add(src) {
+        return new Promise(function (ok, ko) {
+          var s = document.createElement('script');
+          s.src = src + v; s.async = false; s.onload = ok; s.onerror = ko;
+          document.head.appendChild(s);
+        });
+      }
+      Promise.all([add('assets/vendor/three-aura.min.js'), add('assets/js/bottle3d.js')])
+        .then(function () {
+          if (finished || !T.bottle3d) throw new Error('trop tard');
+          return T.bottle3d.mount(bottle, { small: small, onLost: function () { b3ctl = null; bottle.classList.remove('is-3d'); } });
+        })
+        .then(function (ctl) {
+          if (finished) { ctl.destroy(); return; }
+          b3ctl = ctl; ctl.update(b3);
+          bottle.classList.add('is-3d');                         // fondu SVG → 3D (CSS)
+        })
+        .catch(function () { /* le flacon SVG reste : rien à faire */ });
+    })();
+
     /* --- Fin : retirer la couche et l'espaceur, sans saut --- */
     var finished = false;
     function finishIntro(skip) {
@@ -170,6 +207,7 @@
       // Le voile se dissipe sur l'accueil, puis la couche disparaît du DOM
       introEl.style.pointerEvents = 'none';
       gsap.to(introEl, { autoAlpha: 0, duration: skip ? 0.5 : 0.9, ease: 'power1.inOut', onComplete: function () {
+        if (b3ctl) { b3ctl.destroy(); b3ctl = null; }           // libère le contexte WebGL
         introEl.remove(); html.classList.remove('intro-on');
       } });
       if (skip) {

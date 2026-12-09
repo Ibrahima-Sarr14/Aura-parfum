@@ -27,6 +27,8 @@
 > 7. **Détails de marque** : « Dalal ak jàmm » dans l'intro, « Jërëjëf » sur la confirmation de commande (**à faire valider par un locuteur**) ; le marqueur du navigateur-labyrinthe devient un losange d'or qui luit.
 >
 > **Budget** : 60 i/s visées. Ordinateur (accueil) 46 volutes / 110 grains, pages intérieures 10 / 45, mobile 18 / 38, DPR plafonné à 2 (1,5 sur mobile). Coût mesuré d'une image : 0,16–0,43 ms. Qualité adaptative : sous 40 i/s les effets diminuent ; sous 26 i/s au minimum, ils s'arrêtent (dégradé statique). Pause quand l'onglet est caché. `prefers-reduced-motion` : aucun canvas, dégradé or statique, filets affichés tracés.
+>
+> **Flacon 3D (intro, Three.js)** : +146 Ko compressés, téléchargés seulement pendant l'intro de la 1re visite, jamais sur les autres pages. Rendu à la demande (≤ 1 image par image d'écran, dans le budget de 16 ms mesuré), verre en transmission sur ordinateur, verre transparent simple sur mobile, DPR ≤ 2,5 (1,5 sur mobile). Secours : flacon SVG.
 
 > **Mise à jour du 2026-12-09 — AURA PARFUM.** La marque devient **AURA PARFUM** (Parcelles Assainies, Dakar). La palette monochrome, le trait de 2 px, Bodoni Moda + Hanken Grotesk et le navigateur-labyrinthe sont **conservés tels quels**. Ce qui change :
 >
