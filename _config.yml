@@ -17,7 +17,9 @@ exclude:
   - projet.md
   - docs/
 
-  # Outils et fichiers de construction (le site utilise assets/js/data.js)
+  # Sources et outils de construction : le site utilise les fichiers générés
+  # (assets/js/config.js, assets/js/data.js), pas ces sources
+  - boutique/
   - data/
   - tools/
   - schema.sql

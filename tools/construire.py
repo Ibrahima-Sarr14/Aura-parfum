@@ -1,0 +1,219 @@
+# -*- coding: utf-8 -*-
+"""
+construire.py — Construit le site à partir du dossier boutique/.
+
+    python tools/construire.py             vérifie puis génère
+    python tools/construire.py --verifier  vérifie seulement, n'écrit rien
+
+Étape actuelle (lot 3) : boutique/boutique.json  ->  assets/js/config.js
+Les étapes suivantes (pages, catalogue, thème) s'ajouteront ici.
+
+Python 3 seul, aucune bibliothèque externe.
+"""
+import base64, io, json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "boutique", "boutique.json")
+OUT_CONFIG = os.path.join(ROOT, "assets", "js", "config.js")
+
+# Champs connus du moteur (les autres déclenchent un avertissement, pas une erreur)
+CONNUS = {
+    "brand", "brandCaps", "slogan", "tagline", "siteUrl", "HERO_MODE", "introBottle",
+    "supabaseUrl", "supabaseAnonKey", "phone", "whatsapp", "phoneDisplay", "email",
+    "address", "area", "hours", "coords", "demoPrices", "claims", "payments", "delivery",
+}
+CLAIMS_CONNUES = {"authenticite"}
+HERO_MODES = {"webgl", "video"}
+
+ENTETE = """/* =========================================================================
+   config.js — FICHIER GÉNÉRÉ, ne pas modifier à la main.
+   Source : boutique/boutique.json (explications : boutique/LISEZMOI.md).
+   Pour le régénérer : python tools/construire.py
+   ========================================================================= */
+"""
+
+
+class Rapport:
+    def __init__(self):
+        self.erreurs, self.avertissements = [], []
+
+    def err(self, champ, msg):
+        self.erreurs.append("%s : %s" % (champ, msg))
+
+    def avert(self, champ, msg):
+        self.avertissements.append("%s : %s" % (champ, msg))
+
+
+def est_texte(v):
+    return isinstance(v, str) and v.strip() != ""
+
+
+def est_entier(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def est_nombre(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def role_jwt(cle):
+    """Rôle inscrit dans une clé Supabase (jeton JWT), ou None."""
+    parts = cle.split(".")
+    if len(parts) != 3:
+        return None
+    try:
+        charge = parts[1] + "=" * (-len(parts[1]) % 4)
+        return json.loads(base64.urlsafe_b64decode(charge).decode("utf-8")).get("role")
+    except Exception:
+        return None
+
+
+def verifier(c, r):
+    for k in ("brand", "brandCaps", "siteUrl", "whatsapp", "phoneDisplay", "address"):
+        if not est_texte(c.get(k)):
+            r.err(k, "obligatoire, texte non vide")
+
+    for k in sorted(c):
+        if not k.startswith("_") and k not in CONNUS:
+            r.avert(k, "champ inconnu du moteur, il sera copié tel quel")
+
+    url = c.get("siteUrl")
+    if est_texte(url) and not re.match(r"^https?://\S+/$", url):
+        r.err("siteUrl", "doit commencer par http:// ou https:// et finir par « / »")
+
+    wa = c.get("whatsapp")
+    if est_texte(wa) and not re.match(r"^\d{8,15}$", wa):
+        r.err("whatsapp", "chiffres seulement, format international sans « + » ni espaces (ex. 221770000000)")
+    tel = c.get("phone")
+    if tel not in (None, "") and not (isinstance(tel, str) and re.match(r"^\d{6,15}$", tel)):
+        r.err("phone", "chiffres seulement, sans espaces")
+    mail = c.get("email")
+    if mail not in (None, "") and not (isinstance(mail, str) and re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", mail)):
+        r.err("email", "adresse e-mail invalide")
+
+    if c.get("HERO_MODE", "webgl") not in HERO_MODES:
+        r.err("HERO_MODE", "valeurs possibles : %s" % ", ".join(sorted(HERO_MODES)))
+
+    co = c.get("coords")
+    if co is not None:
+        if not (isinstance(co, list) and len(co) == 2 and all(est_nombre(x) for x in co)):
+            r.err("coords", "deux nombres attendus : [latitude, longitude]")
+        elif not (-90 <= co[0] <= 90 and -180 <= co[1] <= 180):
+            r.err("coords", "latitude entre -90 et 90, longitude entre -180 et 180")
+
+    if "demoPrices" in c and not isinstance(c["demoPrices"], bool):
+        r.err("demoPrices", "true ou false")
+    cl = c.get("claims", {})
+    if not isinstance(cl, dict):
+        r.err("claims", "objet attendu, ex. { \"authenticite\": false }")
+    else:
+        for k, v in cl.items():
+            if k not in CLAIMS_CONNUES:
+                r.avert("claims." + k, "mention inconnue du moteur, sans effet")
+            if not isinstance(v, bool):
+                r.err("claims." + k, "true ou false")
+
+    su, sk = c.get("supabaseUrl", ""), c.get("supabaseAnonKey", "")
+    if bool(su) != bool(sk):
+        r.err("supabaseUrl / supabaseAnonKey", "remplir les deux, ou laisser les deux vides")
+    if su and not re.match(r"^https://\S+$", su):
+        r.err("supabaseUrl", "adresse https:// attendue")
+    if sk and role_jwt(sk) == "service_role":
+        r.err("supabaseAnonKey", "c'est une clé service_role, secrète : ne jamais la publier. Utilisez la clé « anon ».")
+
+    pay = c.get("payments")
+    if not (isinstance(pay, list) and pay):
+        r.err("payments", "liste d'au moins un moyen de paiement")
+    else:
+        vus = set()
+        for i, p in enumerate(pay, 1):
+            ch = "payments[%d]" % i
+            if not isinstance(p, dict):
+                r.err(ch, "objet attendu"); continue
+            if not est_texte(p.get("id")):
+                r.err(ch + ".id", "obligatoire")
+            elif p["id"] in vus:
+                r.err(ch + ".id", "« %s » est en double" % p["id"])
+            vus.add(p.get("id"))
+            if not est_texte(p.get("label")):
+                r.err(ch + ".label", "obligatoire")
+            if p.get("gateway") is not None:
+                r.avert(ch + ".gateway", "aucun prestataire de paiement n'est branché dans le moteur : sans effet")
+
+    liv = c.get("delivery")
+    if not (isinstance(liv, list) and liv):
+        r.err("delivery", "liste d'au moins une zone de livraison")
+    else:
+        for i, z in enumerate(liv, 1):
+            ch = "delivery[%d]" % i
+            if not isinstance(z, dict):
+                r.err(ch, "objet attendu"); continue
+            if not est_texte(z.get("group")):
+                r.err(ch + ".group", "obligatoire")
+            fee = z.get("fee", "absent")
+            if not (fee is None or (est_entier(fee) and fee >= 0)):
+                r.err(ch + ".fee", "nombre entier de FCFA, 0 (gratuit) ou null (sur devis)")
+            d = z.get("days")
+            if not (isinstance(d, list) and len(d) == 2 and all(est_entier(x) and x >= 0 for x in d) and d[0] <= d[1]):
+                r.err(ch + ".days", "[minimum, maximum] en jours ouvrés, ex. [1, 2]")
+            v = z.get("cities")
+            if not (isinstance(v, list) and v and all(est_texte(x) for x in v)):
+                r.err(ch + ".cities", "liste de villes non vide")
+
+    for k in c.get("_a_confirmer", []) or []:
+        r.avert(k, "à confirmer (listé dans _a_confirmer)")
+
+
+def generer_config(c):
+    publics = {k: v for k, v in c.items() if not k.startswith("_")}
+    return ENTETE + "window.AURA_CONFIG = " + json.dumps(publics, ensure_ascii=False, indent=2) + ";\n"
+
+
+def lire(chemin):
+    with io.open(chemin, encoding="utf-8") as f:
+        return f.read()
+
+
+def ecrire(chemin, texte):
+    with io.open(chemin, "w", encoding="utf-8", newline="\n") as f:
+        f.write(texte)
+
+
+def main(argv):
+    seulement_verifier = "--verifier" in argv
+    try:
+        c = json.loads(lire(SRC))
+    except FileNotFoundError:
+        print("ERREUR : fichier introuvable : boutique/boutique.json"); return 1
+    except json.JSONDecodeError as e:
+        print("ERREUR : boutique/boutique.json n'est pas un JSON valide (ligne %d, colonne %d) : %s"
+              % (e.lineno, e.colno, e.msg)); return 1
+    if not isinstance(c, dict):
+        print("ERREUR : boutique/boutique.json doit contenir un objet { … }"); return 1
+
+    r = Rapport()
+    verifier(c, r)
+    for a in r.avertissements:
+        print("  avertissement  " + a)
+    for e in r.erreurs:
+        print("  ERREUR         " + e)
+    if r.erreurs:
+        print("\n%d erreur(s) : rien n'a été généré." % len(r.erreurs)); return 1
+
+    sortie = generer_config(c)
+    actuel = lire(OUT_CONFIG) if os.path.exists(OUT_CONFIG) else None
+    a_jour = actuel == sortie
+    if seulement_verifier:
+        print("\nRéglages valides. assets/js/config.js est %s."
+              % ("à jour" if a_jour else "À RÉGÉNÉRER (lancez sans --verifier)"))
+        return 0
+    if not a_jour:
+        ecrire(OUT_CONFIG, sortie)
+    print("\nRéglages valides. assets/js/config.js %s." % ("inchangé" if a_jour else "régénéré"))
+    print("Paiements : %d · zones de livraison : %d · prix de démonstration : %s"
+          % (len(c["payments"]), len(c["delivery"]), "oui" if c.get("demoPrices") else "non"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
