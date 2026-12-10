@@ -123,7 +123,7 @@
         '<div class="foot-col"><h2>Naviguer</h2><a href="index.html">Accueil</a><a href="boutique.html">Boutique</a>' + siMod('marques', '<a href="maisons.html">Maisons</a>') + siMod('rituel', '<a href="rituel.html">Le Rituel</a>') + siMod('journal', '<a href="journal.html">Journal</a>') + '</div>' +
         '<div class="foot-col"><h2>' + (COMPTE ? 'Compte' : 'Commande') + '</h2>' + siMod('compte', '<a href="compte.html">Mon compte</a><a href="compte.html#commandes">Mes commandes</a>') + siMod('favoris', '<a href="compte.html#envies">Liste de désirs</a>') + '<a href="panier.html">Panier</a></div>' +
         '<div class="foot-col"><h2>Aide</h2><a href="contact.html">Rendez-vous privé</a><a href="maison.html#engagements">Livraison CEDEAO</a><a href="maison.html#engagements">' + (T.claim('authenticite') ? 'Authenticité' : 'Nos engagements') + '</a><a href="contact.html">Nous écrire</a></div>' +
-        '<div class="foot-col"><h2>Contact</h2><a href="' + T.waLink() + '" rel="noopener">' + T.esc(cfg.phoneDisplay) + '</a><a href="mailto:' + cfg.email + '">' + T.esc(cfg.email) + '</a><a href="contact.html">' + T.esc(cfg.address) + '</a></div>' +
+        '<div class="foot-col"><h2>Contact</h2><a href="' + T.waLink() + '" rel="noopener">' + T.esc(cfg.phoneDisplay) + '</a><a href="mailto:' + T.esc(cfg.email) + '">' + T.esc(cfg.email) + '</a><a href="contact.html">' + T.esc(cfg.address) + '</a></div>' +
       '</div>' +
       '<div class="foot-bottom"><span>© ' + new Date().getFullYear() + ' ' + T.esc(cfg.brandCaps) + ' — ' + T.esc(cfg.city) + ', ' + T.esc(cfg.area) + '</span><span>' + (cfg.demoPrices ? 'Prix de démonstration, en FCFA (XOF)' : 'Prix en FCFA (XOF)') + ' · Français</span></div>' +
     '</div>' + T.mark('foot-mark');

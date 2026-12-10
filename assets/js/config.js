@@ -30,7 +30,7 @@ window.AURA_CONFIG = {
     "authenticite": false
   },
   "modules": {
-    "huiles": true,
+    "huiles": false,
     "marques": true,
     "rituel": true,
     "journal": true,

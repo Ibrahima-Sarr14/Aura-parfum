@@ -48,7 +48,7 @@ Deux profils de catalogue existent, choisis par `catalogue.profil` dans `boutiqu
 
 | Colonne | Rôle |
 |---|---|
-| `id` | Identifiant unique, en minuscules et tirets. Il sert dans l'adresse de la fiche : `parfum.html?id=…`. |
+| `id` | Identifiant unique : lettres minuscules sans accent, chiffres et tirets simples, sans tiret au début ou à la fin, 60 caractères au plus (ex. `lattafa-asad`). Il sert dans l'adresse de la fiche (`parfum.html?id=…`), le panier et les favoris : ne plus le changer après la mise en ligne. Un identifiant invalide ou en double bloque la construction, avec une proposition de correction. |
 | `type` | `parfum` ou `huile`. |
 | `nom`, `marque` | Nom du produit et marque. La marque doit exister dans `marques.csv`, sauf pour une fiche d'exemple. |
 | `concentration`, `genre` | Genre : `homme`, `femme` ou `mixte`. |
@@ -60,7 +60,7 @@ Deux profils de catalogue existent, choisis par `catalogue.profil` dans `boutiqu
 | `description` | Texte de la fiche. |
 | `mise_en_avant` | `oui` : produit mis en avant sur l'accueil. |
 | `nouveau` | `oui` ou `non` pour forcer. Vide : automatique, « nouveau » si `annee` ≥ `catalogue.nouveauDepuis` (dans `boutique.json`). |
-| `exemple` | `oui` : fiche d'exemple, avec un badge « Exemple » ; elle ne peut pas être ajoutée au panier. |
+| `exemple` | `oui` : fiche d'exemple, avec un badge « Exemple » ; elle ne peut pas être ajoutée au panier. Avec `catalogue.exemples` à `false`, elle reste dans le fichier mais n'est pas publiée. |
 | `fond_clair` | `oui` si la photo est un packshot sur fond clair : elle est alors affichée en entier, sans recadrage. Vide : détection automatique si Pillow est installé, sinon `non`. |
 | `histoire`, `caractere` | Textes facultatifs de la fiche. Ne les remplir qu'avec des informations sûres. |
 
@@ -110,7 +110,7 @@ Un module désactivé :
 - sa page, s'il en a une, est remplacée par une courte page « non disponible » qui renvoie vers l'accueil et n'est pas indexée par les moteurs de recherche ;
 - son code reste dans le modèle : on le réactive en remettant `true`.
 
-Désactiver `huiles` ne retire pas les huiles du catalogue : pour cela, retirez leurs lignes de `catalogue.csv`.
+Désactiver `huiles` ne retire pas les huiles du catalogue : pour cela, retirez leurs lignes de `catalogue.csv`, ou, pour des fiches d'exemple, passez `catalogue.exemples` à `false`. À l'inverse, si aucune huile n'est publiée, le rayon Huiles est masqué automatiquement à la construction (un avertissement le signale) ; il réapparaît dès qu'une huile est ajoutée.
 
 ## Textes (`textes.json`)
 
@@ -210,6 +210,7 @@ Ces champs sont la seule source du numéro et de l'adresse : pied de page, page 
 | Champ | Rôle |
 |---|---|
 | `catalogue.nouveauDepuis` | Année à partir de laquelle un produit est marqué « nouveau » automatiquement. Ce réglage sert à la construction ; il n'est pas copié dans le site. |
+| `catalogue.exemples` | `true` (par défaut) : les fiches marquées `exemple` = `oui` sont publiées. `false` : elles restent dans `catalogue.csv` et `variantes.csv` mais ne sont pas publiées (ni boutique, ni recherche, ni fiche). |
 
 ## Paiement
 

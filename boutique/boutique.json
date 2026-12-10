@@ -120,6 +120,7 @@
     }
   ],
   "catalogue": {
-    "nouveauDepuis": 2023
+    "nouveauDepuis": 2023,
+    "exemples": false
   }
 }

@@ -36,7 +36,8 @@
   function pick(name, allowed) { var v = q.get(name) || ''; return allowed.indexOf(v) !== -1 ? v : ''; }
   var state = {
     genre: pick('genre', keys(GENRES)),
-    type: pick('type', keys(TYPES)),
+    // Un ancien lien ?type=huile ne doit pas ouvrir un rayon vide quand aucune huile n'est publiée
+    type: pick('type', keys(TYPES).filter(function (k) { return k !== 'huile' || T.products.some(T.isHuile); })),
     format: pick('format', keys(FORMATS)),
     vue: pick('vue', keys(VUES)),
     famille: pick('famille', FAMILLES),

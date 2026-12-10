@@ -14,7 +14,18 @@ Oui/non : « oui » ou « non ». Cellule vide : valeur absente.
 
 Python 3 seul, aucune bibliothèque externe (Pillow facultatif, voir fond_clair).
 """
-import csv, io, json, os
+import csv, io, json, os, re, unicodedata
+
+# Identifiant de produit : il sert dans l'adresse de la fiche (parfum.html?id=…),
+# dans le panier et les favoris gardés par le navigateur.
+ID_PRODUIT = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+ID_MAX = 60
+
+
+def proposer_id(v):
+    """Forme valide la plus proche d'un identifiant refusé (pour le message d'erreur)."""
+    v = unicodedata.normalize("NFKD", v).encode("ascii", "ignore").decode("ascii").lower()
+    return re.sub(r"[^a-z0-9]+", "-", v).strip("-")[:ID_MAX].strip("-")
 
 # Profils : pour chaque type de produit, les champs produits et leur ordre
 # dans data.js. Le moteur (fiche produit, boutique) n'affiche que les blocs
@@ -72,7 +83,7 @@ def lire_csv(chemin, colonnes, r, nom):
 class Lecteur:
     """Conversion des cellules avec message d'erreur localisé."""
     def __init__(self, r, nom, ligne):
-        self.r, self.ou = r, "%s ligne %d" % (nom, ligne)
+        self.r, self.ou, self.ligne = r, "%s ligne %d" % (nom, ligne), ligne
 
     def err(self, col, msg):
         self.r.err("%s, %s" % (self.ou, col), msg)
@@ -122,6 +133,22 @@ class Lecteur:
         self.err(col, "« oui » ou « non » attendu, lu : « %s »" % d.get(col))
         return defaut
 
+    def identifiant(self, d, col, vus):
+        """Identifiant de produit obligatoire, au bon format et unique (vus : {id: ligne})."""
+        v = self.texte(d, col, True)
+        if not v:
+            return v
+        if len(v) > ID_MAX or not ID_PRODUIT.match(v):
+            p = proposer_id(v)
+            self.err(col, "« %s » n'est pas un identifiant valide : lettres minuscules sans accent, chiffres"
+                     " et tirets simples, sans espace ni tiret au début ou à la fin, %d caractères au plus%s"
+                     % (v, ID_MAX, " (proposition : « %s »)" % p if p else ""))
+        if v in vus:
+            self.err(col, "« %s » est en double (déjà utilisé ligne %d)" % (v, vus[v]))
+        else:
+            vus[v] = self.ligne
+        return v
+
     def liste(self, d, col):
         return [x.strip() for x in d.get(col, "").split("|") if x.strip()]
 
@@ -146,6 +173,10 @@ def construire(root, reglages, r):
     if depuis is not None and not (isinstance(depuis, int) and not isinstance(depuis, bool)):
         r.err("catalogue.nouveauDepuis", "année attendue, ex. 2023")
         depuis = None
+    publier_exemples = opts.get("exemples", True)
+    if not isinstance(publier_exemples, bool):
+        r.err("catalogue.exemples", "true (fiches d'exemple publiées) ou false (gardées dans les sources, non publiées)")
+        publier_exemples = True
 
     # ---- Marques ----
     marques, noms_marques = [], set()
@@ -189,13 +220,10 @@ def construire(root, reglages, r):
             liste.append(s)
 
         # ---- Produits ----
-        produits, ids = [], set()
+        produits, ids = [], {}
         for i, d in lire_csv(os.path.join(b, "catalogue.csv"), COLONNES, r, "catalogue.csv"):
             L = Lecteur(r, "catalogue.csv", i)
-            pid = L.texte(d, "id", True)
-            if pid in ids:
-                L.err("id", "« %s » est en double" % pid)
-            ids.add(pid)
+            pid = L.identifiant(d, "id", ids)
             typ = d.get("type") or "parfum"
             if typ not in ("parfum", "huile"):
                 L.err("type", "valeurs possibles : parfum, huile (autres produits : catalogue.profil = \"general\")")
@@ -265,6 +293,15 @@ def construire(root, reglages, r):
                 if im and not os.path.exists(os.path.join(root, im)):
                     r.err("articles.json, %s" % a.get("id"), "image introuvable : %s" % im)
 
+    # ---- Fiches d'exemple non publiées (catalogue.exemples = false) ----
+    # Elles restent dans les CSV (d'autres boutiques de démonstration peuvent
+    # s'en servir) mais n'entrent ni dans data.js ni dans data/*.json.
+    masquees = [p["id"] for p in produits if p["provisoire"]] if not publier_exemples else []
+    if masquees:
+        produits = [p for p in produits if not p["provisoire"]]
+        r.avert("catalogue.exemples", "%d fiche(s) d'exemple gardée(s) dans les sources mais non publiée(s) : %s"
+                % (len(masquees), ", ".join(masquees)))
+
     # ---- Avertissements utiles au marchand ----
     sans_prix = sum(1 for p in produits for s in p["sizes"] if s["price_xof"] is None)
     if sans_prix:
@@ -297,13 +334,10 @@ def lire_general(root, b, r, noms_marques, depuis):
         if promo is not None:
             s["promo_xof"] = promo
         liste.append(s)
-    produits, ids = [], set()
+    produits, ids = [], {}
     for i, d in lire_csv(os.path.join(b, "catalogue.csv"), COLONNES_GEN, r, "catalogue.csv"):
         L = Lecteur(r, "catalogue.csv", i)
-        pid = L.texte(d, "id", True)
-        if pid in ids:
-            L.err("id", "« %s » est en double" % pid)
-        ids.add(pid)
+        pid = L.identifiant(d, "id", ids)
         exemple = L.oui_non(d, "exemple", False)
         tailles = variantes.get(pid, [])
         if not tailles:

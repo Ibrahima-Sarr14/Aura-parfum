@@ -116,6 +116,7 @@ def page_indisponible(brand, v):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="4; url=index.html">
 <title>Page non disponible — %s</title>

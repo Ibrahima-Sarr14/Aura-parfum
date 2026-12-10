@@ -161,8 +161,8 @@ def verifier(c, r):
     if tel not in (None, "") and not (isinstance(tel, str) and re.match(r"^\d{6,15}$", tel)):
         r.err("phone", "chiffres seulement, sans espaces")
     mail = c.get("email")
-    if mail not in (None, "") and not (isinstance(mail, str) and re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", mail)):
-        r.err("email", "adresse e-mail invalide")
+    if mail not in (None, "") and not (isinstance(mail, str) and re.match(r"^[^\s@\"'<>]+@[^\s@\"'<>]+\.[^\s@\"'<>]+$", mail)):
+        r.err("email", "adresse e-mail invalide (ni espace, ni guillemet, ni < >)")
 
     if c.get("HERO_MODE", "webgl") not in HERO_MODES:
         r.err("HERO_MODE", "valeurs possibles : %s" % ", ".join(sorted(HERO_MODES)))
@@ -374,10 +374,17 @@ def main(argv):
             contexte[k] = v
     mods = modules.actifs(c, r)
     textes = modules.lire_textes(BASE, r)
+    produits, marques, articles = catalogue.construire(BASE, c, r)
+    # Rayon Huiles actif mais aucune huile publiée (par exemple fiches d'exemple
+    # non publiées) : le rayon est masqué, sinon le menu et l'accueil mèneraient
+    # à une liste vide. Il réapparaît dès qu'une huile est ajoutée au catalogue.
+    if mods.get("huiles") and not any(p.get("type") == "huile" for p in produits):
+        mods["huiles"] = False
+        c = dict(c, modules=dict(c.get("modules") or {}, huiles=False))
+        r.avert("modules.huiles", "aucune huile publiée dans le catalogue : rayon Huiles masqué (menu, accueil)")
     # Sans thème lisible, les gabarits signaleraient en cascade les images
     # manquantes : l'erreur du thème suffit.
     pages = generer_pages(contexte, r, mods, textes) if t else {}
-    produits, marques, articles = catalogue.construire(BASE, c, r)
     controler_mise_en_service(c, textes, produits, r)
     for a in r.avertissements:
         print("  avertissement  " + a)
