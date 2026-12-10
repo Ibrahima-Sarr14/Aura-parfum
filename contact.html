@@ -25,22 +25,22 @@
 <noscript></noscript>
 <link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/app.css?v=20261210pg">
-<link rel="stylesheet" href="assets/css/fx.css?v=20261210pg">
-<link rel="stylesheet" href="assets/css/pages.css?v=20261210pg">
-<script defer src="assets/vendor/gsap.min.js?v=20261210pg"></script>
-<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210pg"></script>
-<script defer src="assets/vendor/lenis.min.js?v=20261210pg"></script>
-<script defer src="assets/js/config.js?v=20261210pg"></script>
-<script defer src="assets/js/data.js?v=20261210pg"></script>
-<script defer src="assets/js/core.js?v=20261210pg"></script>
-<script defer src="assets/js/api.js?v=20261210pg"></script>
-<script defer src="assets/js/shell.js?v=20261210pg"></script>
-<script defer src="assets/js/product.js?v=20261210pg"></script>
-<script defer src="assets/js/cart.js?v=20261210pg"></script>
-<script defer src="assets/js/motion.js?v=20261210pg"></script>
-<script defer src="assets/js/fx.js?v=20261210pg"></script>
-<script defer src="assets/js/pages/contact.js?v=20261210pg"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=20261210l1">
+<link rel="stylesheet" href="assets/css/fx.css?v=20261210l1">
+<link rel="stylesheet" href="assets/css/pages.css?v=20261210l1">
+<script defer src="assets/vendor/gsap.min.js?v=20261210l1"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210l1"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261210l1"></script>
+<script defer src="assets/js/config.js?v=20261210l1"></script>
+<script defer src="assets/js/data.js?v=20261210l1"></script>
+<script defer src="assets/js/core.js?v=20261210l1"></script>
+<script defer src="assets/js/api.js?v=20261210l1"></script>
+<script defer src="assets/js/shell.js?v=20261210l1"></script>
+<script defer src="assets/js/product.js?v=20261210l1"></script>
+<script defer src="assets/js/cart.js?v=20261210l1"></script>
+<script defer src="assets/js/motion.js?v=20261210l1"></script>
+<script defer src="assets/js/fx.js?v=20261210l1"></script>
+<script defer src="assets/js/pages/contact.js?v=20261210l1"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="contact">
@@ -101,8 +101,8 @@
           </div>
           <div class="form-row">
             <div class="field">
-              <label for="cEmail">Adresse e-mail</label>
-              <input id="cEmail" name="email" type="email" required autocomplete="email" placeholder="nom@domaine.sn">
+              <label for="cEmail">Adresse e-mail <span class="muted">(facultatif)</span></label>
+              <input id="cEmail" name="email" type="email" autocomplete="email" placeholder="nom@domaine.sn">
               <span class="err" id="errEmail" aria-live="polite"></span>
             </div>
             <div class="field">
@@ -116,9 +116,10 @@
             <textarea id="cMsg" name="message" rows="4" placeholder="Un parfum recherché, un profil, une occasion…"></textarea>
           </div>
           <div style="display:flex;gap:12px;flex-wrap:wrap">
-            <button class="btn" type="submit">Envoyer la demande</button>
-            <a class="btn btn--ghost" id="waBtn" href="#" rel="noopener">Écrire sur WhatsApp</a>
+            <button class="btn btn--wa" type="submit"><i class="bi bi-whatsapp" aria-hidden="true"></i> Envoyer sur WhatsApp</button>
+            <a class="btn btn--ghost" id="mailBtn" href="#">Envoyer par e-mail</a>
           </div>
+          <p class="muted form-note">Votre demande s'ouvre dans WhatsApp, ou dans votre messagerie, déjà rédigée : elle nous parvient quand vous l'envoyez.</p>
           <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
         </form>
       </section>

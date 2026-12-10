@@ -25,21 +25,21 @@
 <noscript></noscript>
 <link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/app.css?v=20261210pg">
-<link rel="stylesheet" href="assets/css/fx.css?v=20261210pg">
-<link rel="stylesheet" href="assets/css/pages.css?v=20261210pg">
-<script defer src="assets/vendor/gsap.min.js?v=20261210pg"></script>
-<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210pg"></script>
-<script defer src="assets/vendor/lenis.min.js?v=20261210pg"></script>
-<script defer src="assets/js/config.js?v=20261210pg"></script>
-<script defer src="assets/js/data.js?v=20261210pg"></script>
-<script defer src="assets/js/core.js?v=20261210pg"></script>
-<script defer src="assets/js/api.js?v=20261210pg"></script>
-<script defer src="assets/js/shell.js?v=20261210pg"></script>
-<script defer src="assets/js/product.js?v=20261210pg"></script>
-<script defer src="assets/js/cart.js?v=20261210pg"></script>
-<script defer src="assets/js/motion.js?v=20261210pg"></script>
-<script defer src="assets/js/fx.js?v=20261210pg"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=20261210l1">
+<link rel="stylesheet" href="assets/css/fx.css?v=20261210l1">
+<link rel="stylesheet" href="assets/css/pages.css?v=20261210l1">
+<script defer src="assets/vendor/gsap.min.js?v=20261210l1"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210l1"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261210l1"></script>
+<script defer src="assets/js/config.js?v=20261210l1"></script>
+<script defer src="assets/js/data.js?v=20261210l1"></script>
+<script defer src="assets/js/core.js?v=20261210l1"></script>
+<script defer src="assets/js/api.js?v=20261210l1"></script>
+<script defer src="assets/js/shell.js?v=20261210l1"></script>
+<script defer src="assets/js/product.js?v=20261210l1"></script>
+<script defer src="assets/js/cart.js?v=20261210l1"></script>
+<script defer src="assets/js/motion.js?v=20261210l1"></script>
+<script defer src="assets/js/fx.js?v=20261210l1"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="maison">
@@ -72,8 +72,9 @@
       </figure>
       <div>
         <p class="eyebrow">Chapitre deux</p>
-        <h2 id="t-choix" data-split>Chaque référence est vérifiée</h2>
-        <p class="muted">Chaque parfum provient de circuits officiels. Ni contrefaçon, ni décant douteux : le flacon d'origine, son coffret, son lot.</p>
+        <h2 id="t-choix" data-split>Chaque référence est choisie</h2>
+        <p class="muted" data-claim="authenticite" hidden>Chaque parfum provient de circuits officiels. Ni contrefaçon, ni décant douteux : le flacon d'origine, son coffret, son lot.</p>
+        <p class="muted" data-claim-sans="authenticite">Chaque parfum entre en rayon après avoir été porté et comparé. Une question sur la provenance d'un flacon : posez-la avant l'achat, nous y répondons.</p>
         <p class="muted">Une maison entre en rayon pour un parfum précis, pas pour son nom. C'est pourquoi le catalogue reste court.</p>
         <a class="link-u mt-3" href="maisons.html">Voir les maisons en rayon <span aria-hidden="true">&rarr;</span></a>
       </div>
@@ -129,9 +130,13 @@
       <p class="eyebrow">Nos engagements</p>
       <h2 class="title mt-2" id="t-eng" data-split>Trois promesses tenues</h2>
       <div class="pledges mt-5">
-        <div>
+        <div data-claim="authenticite" hidden>
           <h3>Authenticité</h3>
           <p>Circuits officiels uniquement. Flacon d'origine, coffret, lot. Reprise immédiate au moindre doute.</p>
+        </div>
+        <div data-claim-sans="authenticite">
+          <h3>Transparence</h3>
+          <p>Une question sur un flacon, son format ou sa provenance : posez-la avant l'achat, par WhatsApp ou en boutique.</p>
         </div>
         <div>
           <h3>Livraison CEDEAO</h3>

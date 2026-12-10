@@ -118,12 +118,23 @@
           '</div></div>' +
         '<div class="foot-col"><h2>Naviguer</h2><a href="index.html">Accueil</a><a href="boutique.html">Boutique</a><a href="maisons.html">Maisons</a><a href="rituel.html">Le Rituel</a><a href="journal.html">Journal</a></div>' +
         '<div class="foot-col"><h2>Compte</h2><a href="compte.html">Mon compte</a><a href="compte.html#commandes">Mes commandes</a><a href="compte.html#envies">Liste de désirs</a><a href="panier.html">Panier</a></div>' +
-        '<div class="foot-col"><h2>Aide</h2><a href="contact.html">Rendez-vous privé</a><a href="maison.html#engagements">Livraison CEDEAO</a><a href="maison.html#engagements">Authenticité</a><a href="contact.html">Nous écrire</a></div>' +
+        '<div class="foot-col"><h2>Aide</h2><a href="contact.html">Rendez-vous privé</a><a href="maison.html#engagements">Livraison CEDEAO</a><a href="maison.html#engagements">' + (T.claim('authenticite') ? 'Authenticité' : 'Nos engagements') + '</a><a href="contact.html">Nous écrire</a></div>' +
         '<div class="foot-col"><h2>Contact</h2><a href="https://wa.me/' + cfg.whatsapp + '" rel="noopener">' + T.esc(cfg.phoneDisplay) + '</a><a href="mailto:' + cfg.email + '">' + T.esc(cfg.email) + '</a><a href="contact.html">' + T.esc(cfg.address) + '</a></div>' +
       '</div>' +
-      '<div class="foot-bottom"><span>© ' + new Date().getFullYear() + ' AURA PARFUM — Dakar, Parcelles Assainies</span><span>Prix en FCFA (XOF) · Français</span></div>' +
+      '<div class="foot-bottom"><span>© ' + new Date().getFullYear() + ' AURA PARFUM — Dakar, Parcelles Assainies</span><span>' + (cfg.demoPrices ? 'Prix de démonstration, en FCFA (XOF)' : 'Prix en FCFA (XOF)') + ' · Français</span></div>' +
     '</div>' + T.mark('foot-mark');
   document.body.appendChild(footer);
+
+  /* ---------- Mentions de confiance (config.js → claims) ----------
+     Les pages portent deux versions : [data-claim] (affirmation, masquée
+     par défaut) et [data-claim-sans] (formulation neutre). On n'affiche
+     l'affirmation que si le marchand l'a activée. */
+  document.querySelectorAll('[data-claim]').forEach(function (el) {
+    el.hidden = !T.claim(el.getAttribute('data-claim'));
+  });
+  document.querySelectorAll('[data-claim-sans]').forEach(function (el) {
+    el.hidden = T.claim(el.getAttribute('data-claim-sans'));
+  });
 
   /* ---------- Écran de chargement (accueil) ---------- */
   /* Affiché à chaque arrivée sur l'accueil (le tracé du monogramme dure

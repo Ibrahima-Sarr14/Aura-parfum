@@ -122,7 +122,8 @@
       '<div><dt>Sous-total</dt><dd class="price">' + T.fmt(t.sub) + '</dd></div>' +
       '<div><dt>Livraison</dt><dd>' + t.feeText + '</dd></div>' +
       '<div class="co-totals__total"><dt>Total' + (t.fee === null ? ' <span class="muted">hors livraison</span>' : '') + '</dt><dd class="price">' + T.fmt(t.total) + '</dd></div>' +
-    '</dl>';
+    '</dl>' +
+    (cfg.demoPrices ? '<p class="co-demo">Prix de démonstration : la boutique vous confirme le prix sur WhatsApp avant tout paiement.</p>' : '');
   }
 
   /* ============================ ÉTAT ============================ */
@@ -319,6 +320,7 @@
     L.push('', 'Sous-total : ' + T.fmt(o.subtotal));
     L.push('Livraison : ' + (o.deliveryFee === null ? 'sur devis' : o.deliveryFee === 0 ? 'offerte' : T.fmt(o.deliveryFee)));
     L.push('Total : ' + T.fmt(o.total) + (o.deliveryFee === null ? ' (hors livraison)' : ''));
+    if (cfg.demoPrices) L.push('(Prix indiqués par le site à titre de démonstration : merci de me confirmer le prix.)');
     L.push('', 'Informations client :', '');
     L.push('Nom : ' + o.delivery.nom);
     L.push('Téléphone : ' + o.delivery.telephone);

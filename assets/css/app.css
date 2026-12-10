@@ -518,6 +518,10 @@ html.lenis, html.lenis body { height: auto; }
   .pd__name { font-size: clamp(2.2rem, 4.2vw, 3.6rem); font-weight: 600; }
   .pd__conc { font-size: 14px; color: var(--gray-50); }
   .pd__price { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--gold-hi); }
+  .pd__demo { margin-top: -6px; font-size: 13px; color: var(--gray-50); }
+  .co-demo { margin-top: 10px; font-size: 13px; color: var(--gray-50); }
+  /* Mentions de confiance réglées dans config.js (claims) : shell.js retire l'une ou l'autre version */
+  [data-claim][hidden], [data-claim-sans][hidden] { display: none !important; }
   .pd__sizes { display: flex; flex-wrap: wrap; gap: 8px; }
   .pd__buy { display: flex; gap: 12px; align-items: stretch; }
   .pd__buy .qty { flex: none; }

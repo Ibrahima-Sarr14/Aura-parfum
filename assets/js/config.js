@@ -36,6 +36,16 @@ window.AURA_CONFIG = {
   hours: 'Lundi – samedi · 10 h – 20 h', // TODO : à confirmer
   coords: [14.76, -17.44],              // TODO : approximatif, à affiner avec l'adresse exacte
 
+  /* Prix de démonstration : true tant que les prix du catalogue ne sont pas
+     les vrais tarifs de la boutique. Affiche « Prix de démonstration » sur la
+     fiche produit, à la commande, dans le message WhatsApp et le pied de page. */
+  demoPrices: true,
+
+  /* Mentions de confiance : à n'activer (true) que si la boutique peut les
+     justifier. authenticite : « flacons authentiques », « circuits officiels »,
+     « qualité garantie ». Désactivée : formulation neutre à la place. */
+  claims: { authenticite: false },
+
   /* Moyens de paiement proposés à la commande. Aucun paiement n'est encaissé
      sur le site : le client choisit, la boutique confirme et envoie la
      demande de paiement. `gateway` est prévu pour brancher plus tard un

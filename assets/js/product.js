@@ -168,6 +168,7 @@
         '<' + H + ' class="pd__name" id="pd-title-' + p.id + '">' + T.esc(p.name) + '</' + H + '>' +
         '<p class="pd__conc">' + T.esc(p.concentration) + ' · ' + T.genderLabel(p.gender) + '</p>' +
         '<p class="pd__price" data-price>' + sizePriceHTML(p, cur) + '</p>' +
+        (T.config.demoPrices && !p.provisoire ? '<p class="pd__demo">Prix de démonstration, à confirmer par la boutique.</p>' : '') +
         (p.provisoire ? '<p class="pd__example"><span class="badge badge--ex">Exemple</span> Fiche provisoire : cette huile sera remplacée par une référence réelle. Elle n\'est pas en vente.</p>' : '') +
         sizes +
         '<div class="pd__buy">' +

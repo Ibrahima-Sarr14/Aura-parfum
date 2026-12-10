@@ -186,6 +186,7 @@
   .map-pin { width: 22px; height: 22px; background: var(--ink); border: 3px solid var(--paper); box-shadow: 0 0 0 1px var(--ink); }
   .form-grid { display: grid; gap: 18px; margin-top: 28px; }
   .form-msg { font-size: 14px; min-height: 22px; }
+  .form-note { font-size: 13px; }
   .form-msg.is-ok { font-family: var(--font-display); font-size: 20px; }
 
   /* ---------- Compte ---------- */

@@ -204,6 +204,7 @@
   .letter .field { flex: 1; text-align: left; }
   .letter__submit { width: 52px; height: 52px; flex: none; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-size: 20px; }
   .letter__done { margin-top: 28px; font-family: var(--font-display); font-size: 22px; }
+  .letter__note { margin-top: 14px; font-size: 13px; color: var(--gray-50); }
 
   /* ---------- 4.0 Intro : flacon + vaporisation (html.intro-on) ----------
      Sans la classe (pas de JS, 2e visite, mouvement réduit) : rien ne s'affiche. */

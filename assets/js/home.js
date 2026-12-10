@@ -461,9 +461,15 @@
         return;
       }
       input.removeAttribute('aria-invalid'); err.textContent = '';
-      T.api.saveNewsletter(v).then(function () {
-        nl.outerHTML = '<p class="letter__done" role="status">C\'est noté. La prochaine édition arrive à ' + T.esc(v) + '.</p>';
-      });
+      /* Pas de serveur : l'inscription part par WhatsApp, rédigée d'avance.
+         Elle n'est reçue que si le visiteur envoie le message. */
+      var link = T.waLink('Bonjour ' + (T.config.brand || '') + ', je souhaite recevoir votre lettre (nouveautés et arrivages) à cette adresse : ' + v);
+      var win = null;
+      try { win = window.open(link, '_blank'); if (win) win.opener = null; } catch (err2) { win = null; }
+      T.api.saveNewsletter(v);   /* copie locale, comme avant (Supabase si configuré) */
+      nl.outerHTML = '<p class="letter__done" role="status">' + (win
+        ? 'Votre inscription est prête dans WhatsApp. Envoyez le message pour la confirmer.'
+        : 'Votre inscription est prête. <a class="link-u" href="' + T.esc(link) + '" rel="noopener" target="_blank">Ouvrez WhatsApp</a> et envoyez le message pour la confirmer.') + '</p>';
     });
   }
 

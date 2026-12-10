@@ -15,11 +15,16 @@
     return 'https://wa.me/' + (T.config.whatsapp || '') + (text ? '?text=' + encodeURIComponent(text) : '');
   };
 
+  /* Mention de confiance activée par le marchand (config.js → claims) */
+  T.claim = function (k) { return !!(T.config.claims && T.config.claims[k] === true); };
+
   /* ---------- Formatage ---------- */
-  /* Prix absent (null, format pas encore tarifé) : jamais « NaN FCFA ». */
+  /* Prix absent (null, format pas encore tarifé) : jamais « NaN FCFA ».
+     Usage français : espace fine insécable entre les milliers
+     (« 259 000 FCFA »), espace insécable avant la devise. */
   T.fmt = function (n) {
     if (typeof n !== 'number' || !isFinite(n)) return 'Prix bientôt';
-    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' FCFA';
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
   };
   T.esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
