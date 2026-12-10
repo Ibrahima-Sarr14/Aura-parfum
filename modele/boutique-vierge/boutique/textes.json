@@ -1,0 +1,116 @@
+{
+  "_lisezmoi": "Textes des pages. Chaque texte peut contenir {{brand}}, {{city}}, {{area}}, {{address}}… Modifier puis lancer : python tools/construire.py. Explications : boutique/LISEZMOI.md (section Textes).",
+  "accueil": {
+    "titre": "{{brand}} — {{tagline}}",
+    "description": "{{brand}} : présentation de la boutique en une phrase (à rédiger).",
+    "heroLigne1": "Votre accroche,",
+    "heroLigne2": "en deux lignes",
+    "heroBouton": "Voir la boutique",
+    "logoLigne1": "VOTRE",
+    "logoLigne2": "BOUTIQUE",
+    "universSurtitre": "Nos univers",
+    "universTitre": "Quatre façons de se révéler",
+    "selectionSurtitre": "Sélection",
+    "selectionTitre": "Nos incontournables",
+    "nouveautesSurtitre": "Nouveautés",
+    "nouveautesTitre": "Les dernières arrivées",
+    "promotionsSurtitre": "Promotions",
+    "promotionsTitre": "Le bon moment",
+    "decouverteSurtitre": "Formats découverte · 10, 20 et 30 ml",
+    "decouverteTitre": "Essayez avant de choisir un grand flacon",
+    "huilesSurtitre": "Huiles parfumées",
+    "huilesTitre": "Au plus près de la peau",
+    "journalSurtitre": "Le journal",
+    "journalTitre": "Lectures",
+    "rituelPhrase": "Trouvez votre signature olfactive en 6 questions.",
+    "rituelBouton": "Commencer le rituel",
+    "visiteSurtitre": "La boutique",
+    "visiteTitre": "Passez nous voir",
+    "visiteHoraires": "À renseigner",
+    "visiteTexte": "Une phrase pour donner envie de venir en boutique (à rédiger).",
+    "visiteBouton": "Nous écrire",
+    "lettreSurtitre": "La lettre",
+    "lettreTitre": "Recevez les nouveautés et les arrivages.",
+    "bandeau": "{{tagline}} · {{address}}"
+  },
+  "commun": {
+    "imagePartageAlt": "Logo de {{brand}}"
+  },
+  "boutique": {
+    "titre": "Boutique — {{brand}}",
+    "description": "Le catalogue de {{brand}} : tous les produits, leurs formats et leurs prix.",
+    "intro": "Tous nos produits. Touchez un produit pour voir ses formats.",
+    "rechercheLabel": "Rechercher un produit ou une catégorie",
+    "recherche": "Produit, catégorie…"
+  },
+  "parfum": {
+    "titre": "Produit — {{brand}}",
+    "description": "Fiche produit de {{brand}} : formats, prix, commande sur WhatsApp.",
+    "filAriane": "Produit",
+    "autres": "Autres produits du catalogue"
+  },
+  "panier": {
+    "titre": "Panier — {{brand}}",
+    "description": "Votre panier : vérifiez vos produits, ajustez les quantités, puis passez commande."
+  },
+  "commande": {
+    "titre": "Commande — {{brand}}",
+    "description": "Finalisez votre commande : coordonnées, livraison, moyen de paiement et confirmation."
+  },
+  "compte": {
+    "titre": "Mon compte — {{brand}}",
+    "description": "Vos commandes, votre liste de désirs et vos coordonnées de livraison."
+  },
+  "contact": {
+    "titre": "Contact — {{brand}}",
+    "description": "Contactez {{brand}} par WhatsApp ou par e-mail.",
+    "messageExemple": "Un produit recherché, une commande, une question…"
+  },
+  "maison": {
+    "titre": "À propos — {{brand}}",
+    "description": "L’histoire et les engagements de {{brand}}."
+  },
+  "maisons": {
+    "titre": "Marques — {{brand}}",
+    "description": "Les marques en rayon chez {{brand}}."
+  },
+  "journal": {
+    "titre": "Journal — {{brand}}",
+    "description": "Conseils et actualités."
+  },
+  "rituel": {
+    "titre": "Questionnaire — {{brand}}",
+    "description": "Trouvez le produit fait pour vous."
+  },
+  "mots": {
+    "_lisezmoi": "Mots et phrases des scripts (fiches, panier, boutique, recherche). {n} et {m} : nombres.",
+    "produit": "produit",
+    "produits": "produits",
+    "typeProduit": "Produit",
+    "activite": "Boutique",
+    "alt": "Photo :",
+    "photos": "Photos du produit",
+    "contenance": "Format",
+    "voir": "Voir le produit",
+    "indisponible": "Ce produit n'est plus disponible.",
+    "maxParProduit": "exemplaires par produit",
+    "panierVide": "{n} produits vous attendent.",
+    "decouvrir": "Découvrir les produits",
+    "ajoutezUn": "Ajoutez un produit pour passer commande.",
+    "recherche": "Produit, catégorie…",
+    "rechercheLabel": "Rechercher un produit ou une catégorie",
+    "rechercheIcone": "Rechercher un produit",
+    "catalogueIntro": "Tous nos produits. Touchez un produit pour voir ses formats.",
+    "promoIntro": "Les produits proposés à prix doux, pour un temps.",
+    "genreIntro": "",
+    "esprit": "En quelques mots",
+    "univers": "Catégorie",
+    "famille": "Catégorie",
+    "filtreFamille": "Catégorie",
+    "marque": "Marque",
+    "maisonsIntro": "{m} marques, {n} produits en rayon.",
+    "consultation": "je souhaite un conseil",
+    "navMaison": "À propos",
+    "selection": "Sélection"
+  }
+}

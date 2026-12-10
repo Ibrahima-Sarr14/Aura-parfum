@@ -291,7 +291,9 @@
           row('Remarque', draft.remarques.trim() || 'Aucune', 'remarques') +
         '</dl>' +
         '<div class="co-confirm">' +
-          '<p class="co-note">En confirmant, votre commande est enregistrée puis envoyée à la boutique sur WhatsApp (' + T.esc(cfg.phoneDisplay) + '). Nous vous rappelons pour la valider et organiser le paiement.</p>' +
+          (cfg.modeDemo
+            ? '<p class="co-note">Démonstration : WhatsApp s’ouvrira avec le message prêt, sans destinataire. Rien n’est envoyé à une boutique ; aucune commande ni aucun paiement réels.</p>'
+            : '<p class="co-note">En confirmant, votre commande est enregistrée puis envoyée à la boutique sur WhatsApp (' + T.esc(cfg.phoneDisplay) + '). Nous vous rappelons pour la valider et organiser le paiement.</p>') +
           '<button class="btn btn--block" type="button" data-confirm>Confirmer la commande</button>' +
           '<button class="link-u" type="button" data-back>Revenir aux informations</button>' +
         '</div>' +
@@ -331,7 +333,7 @@
     L.push('', 'Remarque :', o.remarks || 'Aucune', '', 'Merci.');
     return L.join('\n');
   }
-  function waLink(o) { return 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(whatsappText(o)); }
+  function waLink(o) { return T.waLink(whatsappText(o)); }
 
   function submitOrder(btn, s) {
     if (submitting) return;                 // double clic, double tap

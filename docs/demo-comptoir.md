@@ -53,7 +53,7 @@ Les modules désactivés sont : huiles, marques, rituel, journal, intro, univers
 
 ## Limites connues
 
-- **Numéro WhatsApp.** La démo reprend le numéro WhatsApp d'Aura. Il est listé dans `_a_confirmer` et doit être décidé avant toute mise en ligne de la démo.
+- **Numéro WhatsApp.** Depuis la phase 7, la démo est en mode démonstration (`"modeDemo": true`) : aucun numéro réel, WhatsApp s'ouvre sans destinataire et le visiteur choisit lui-même à qui envoyer le message. Avant, elle reprenait le numéro d'Aura.
 - **Pas de paiement réel.** Comme pour Aura, aucun paiement en ligne n'est actif. La commande est un message WhatsApp que la boutique confirme.
 - **Textes longs.** Certains textes des pages Contact et Panier restent écrits pour une boutique en général. Ils ne parlent pas de parfum, mais ils ne sont pas tous réglables dans `textes.json`.
 - **La démo n'est pas en ligne.** La publier demanderait de valider les fichiers générés ou d'ajouter une étape de construction. Rien n'est fait sans accord.

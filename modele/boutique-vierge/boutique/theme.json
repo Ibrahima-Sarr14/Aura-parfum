@@ -1,0 +1,39 @@
+{
+  "_lisezmoi": "Thème de départ (vert et crème). Couleurs, polices et images : voir boutique/LISEZMOI.md, section Thème.",
+  "couleurs": {
+    "fond": "#14302F",
+    "texte": "#F3ECE0",
+    "accent": "#E9C46A",
+    "accentClair": "#F4D98F",
+    "accentSombre": "#9C7A2E",
+    "surface": "#1A3A38",
+    "fondPhoto": "#F3ECE0",
+    "erreur": "#F07A6E",
+    "gris90": "#E6E0D4",
+    "gris70": "#CFC8BA",
+    "gris50": "#A9B3AA",
+    "gris30": "#8A968D",
+    "gris15": "#3E5553",
+    "gris08": "#284443",
+    "gris05": "#1F3B3A",
+    "gris03": "#183533",
+    "bronze": "#6E4A26",
+    "ambre": "#C77A1E",
+    "rosePoudre": "#D8A39C",
+    "flacon": "#2F5D62",
+    "flaconBouchon": "#E9C46A"
+  },
+  "polices": {
+    "titres": "serif-systeme",
+    "texte": "hanken-grotesk"
+  },
+  "images": {
+    "logoRond": "assets/img/logo-rond.png",
+    "logoComplet": "assets/img/logo-complet.png",
+    "favicon32": "assets/img/favicon-32.png",
+    "favicon64": "assets/img/favicon-64.png",
+    "appleTouch": "assets/img/apple-touch-icon.png",
+    "imagePartage": "assets/img/partage.jpg",
+    "imageAccueil": "assets/img/accueil.jpg"
+  }
+}

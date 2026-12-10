@@ -26,6 +26,8 @@ exclude:
 
   # Boutique de démonstration : ses pages générées ne sont pas dans le dépôt
   - demos/
+  # Boutiques créées par tools/nouvelle_boutique.py : chacune a son propre site
+  - boutiques/
   - schema.sql
 
   # Ancienne configuration Vercel, inutilisée sur GitHub Pages

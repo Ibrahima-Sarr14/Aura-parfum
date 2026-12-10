@@ -18,7 +18,7 @@
   };
   set('cAddress', cfg.address);
   set('cHours', cfg.hours);
-  set('cPhoneLink', cfg.phoneDisplay, 'https://wa.me/' + cfg.whatsapp);
+  set('cPhoneLink', cfg.phoneDisplay, T.waLink());
   set('cMailLink', cfg.email, 'mailto:' + cfg.email);
   if (cfg.coords) {
     var la = cfg.coords[0], lo = cfg.coords[1];

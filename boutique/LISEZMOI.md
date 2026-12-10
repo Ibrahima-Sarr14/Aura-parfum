@@ -32,6 +32,10 @@ python tools/construire.py --boutique demos/comptoir
 
 L'outil lit alors `demos/comptoir/boutique/` (réglages, catalogue, textes, thème) et écrit le site complet dans `demos/comptoir/` : les 11 pages, `config.js`, `data.js`, `theme.css`, plus une copie des scripts, styles et polices communs du modèle. Les images de la boutique (`img/`, `assets/img/`) sont propres à son dossier.
 
+Pour créer une nouvelle boutique à partir du point de départ neutre `modele/boutique-vierge/` : `python tools/nouvelle_boutique.py --id ma-boutique --nom "Ma Boutique"` (mode d'emploi complet : `docs/creer-une-boutique.md`).
+
+**Mode démonstration** (`"modeDemo": true`) : les liens WhatsApp n'ont pas de destinataire et le champ `whatsapp` doit rester vide ; un `bandeau` est obligatoire. Quand `modeDemo` vaut `false`, l'outil refuse les produits `exemple-produit-…`, les textes « à renseigner / à rédiger / à remplacer » et un bandeau « fictive / en préparation ».
+
 Une page peut être remplacée pour cette boutique seulement : un fichier `demos/comptoir/modele/pages/maison.html` est utilisé à la place du gabarit commun. Exemple complet : `demos/comptoir/` (voir `docs/demo-comptoir.md`).
 
 ## Le catalogue (fichiers CSV, ouvrables dans Excel)

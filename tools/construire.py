@@ -78,7 +78,7 @@ CONNUS = {
     "id", "brand", "brandCaps", "slogan", "tagline", "siteUrl", "HERO_MODE", "introBottle",
     "supabaseUrl", "supabaseAnonKey", "phone", "whatsapp", "phoneDisplay", "email",
     "address", "area", "city", "hours", "coords", "demoPrices", "claims", "payments", "delivery",
-    "catalogue", "modules", "bandeau",
+    "catalogue", "modules", "bandeau", "modeDemo",
 }
 # Réglages qui servent seulement à la construction : jamais copiés dans config.js
 CONSTRUCTION = {"catalogue"}
@@ -132,9 +132,19 @@ def verifier(c, r):
     if not (isinstance(c.get("id"), str) and re.match(r"^[a-z0-9][a-z0-9-]{1,30}$", c["id"])):
         r.err("id", "obligatoire : identifiant court en minuscules, chiffres et tirets (ex. « aura »)."
               " Il préfixe le panier et les favoris gardés dans le navigateur : ne plus le changer après la mise en ligne")
+    demo = c.get("modeDemo", False)
+    if not isinstance(demo, bool):
+        r.err("modeDemo", "true ou false")
     for k in ("brand", "brandCaps", "siteUrl", "whatsapp", "phoneDisplay", "address"):
+        if k == "whatsapp" and demo is True:
+            continue
         if not est_texte(c.get(k)):
             r.err(k, "obligatoire, texte non vide")
+    if demo is True and est_texte(c.get("whatsapp")):
+        r.err("whatsapp", "en mode démonstration, laissez ce champ vide : les commandes de test"
+              " ne doivent pas arriver sur le numéro d'une vraie boutique")
+    if demo is True and not est_texte(c.get("bandeau")):
+        r.err("bandeau", "obligatoire en mode démonstration : il annonce aux visiteurs que la boutique est fictive")
 
     for k in sorted(c):
         if not k.startswith("_") and k not in CONNUS:
@@ -298,6 +308,42 @@ def ecrire(chemin, texte):
         f.write(texte)
 
 
+A_REMPLIR = re.compile(r"à renseigner|à rédiger|à remplacer", re.I)
+
+
+def textes_a_remplir(obj, chemin=""):
+    """Chemins des textes encore marqués « à renseigner / à rédiger »."""
+    if isinstance(obj, dict):
+        return [x for k, v in obj.items() if not str(k).startswith("_")
+                for x in textes_a_remplir(v, (chemin + "." if chemin else "") + str(k))]
+    if isinstance(obj, list):
+        return [x for i, v in enumerate(obj) for x in textes_a_remplir(v, "%s[%d]" % (chemin, i))]
+    return [chemin] if isinstance(obj, str) and A_REMPLIR.search(obj) else []
+
+
+def controler_mise_en_service(c, textes, produits, r):
+    """Une boutique créée par tools/nouvelle_boutique.py part avec des exemples.
+    En mode démonstration : simple rappel. En service : bloquant."""
+    restes = textes_a_remplir(c, "boutique.json") + textes_a_remplir(textes or {}, "textes.json")
+    propres = os.path.join(BASE, "modele", "pages")  # pages propres à la boutique
+    if BASE != ROOT and os.path.isdir(propres):
+        for n in sorted(os.listdir(propres)):
+            if n.endswith(".html") and A_REMPLIR.search(lire(os.path.join(propres, n))):
+                restes.append("modele/pages/" + n)
+    exemples = [p["id"] for p in produits if str(p.get("id", "")).startswith("exemple-produit-")]
+    if c.get("modeDemo") is True:
+        if restes or exemples:
+            r.avert("mise en service", "encore %d texte(s) à remplir et %d produit(s) d'exemple"
+                    " (autorisé en mode démonstration)" % (len(restes), len(exemples)))
+        return
+    if re.search(r"fictiv|démonstration|préparation|d.exemple", c.get("bandeau") or "", re.I):
+        r.err("bandeau", "annonce une boutique fictive ou en préparation : retirez-le pour la mise en service")
+    for ch in restes:
+        r.err(ch, "texte encore à remplir (« à renseigner », « à rédiger » ou « à remplacer »)")
+    if exemples:
+        r.err("catalogue.csv", "produits d'exemple du modèle encore présents : " + ", ".join(exemples))
+
+
 def main(argv):
     seulement_verifier = "--verifier" in argv
     if "--boutique" in argv:
@@ -321,15 +367,18 @@ def main(argv):
     if t and c.get("HERO_MODE") == "image" and not t.get("images", {}).get("imageAccueil"):
         r.err("HERO_MODE", "« image » demande une image d'accueil : theme.json → images.imageAccueil")
     contexte = dict(c)
-    if t and not r.erreurs:
+    if t:
         for k, v in theme.champs_gabarits(t).items():
             if k in contexte:
                 r.err("boutique.json " + k, "nom réservé aux images du thème (theme.json)")
             contexte[k] = v
     mods = modules.actifs(c, r)
     textes = modules.lire_textes(BASE, r)
-    pages = generer_pages(contexte, r, mods, textes)
+    # Sans thème lisible, les gabarits signaleraient en cascade les images
+    # manquantes : l'erreur du thème suffit.
+    pages = generer_pages(contexte, r, mods, textes) if t else {}
     produits, marques, articles = catalogue.construire(BASE, c, r)
+    controler_mise_en_service(c, textes, produits, r)
     for a in r.avertissements:
         print("  avertissement  " + a)
     for e in r.erreurs:

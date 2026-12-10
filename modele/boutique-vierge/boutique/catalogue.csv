@@ -1,0 +1,4 @@
+﻿id;nom;marque;categorie;description;images;mise_en_avant;nouveau;exemple;fond_clair;details
+exemple-produit-1;Produit d’exemple 1;Boutique Vierge;Catégorie A;Remplacez ce produit par un des vôtres : nom, description, photo, formats et prix.;img/produits/exemple.svg;oui;oui;non;oui;Matière : à renseigner | Origine : à renseigner
+exemple-produit-2;Produit d’exemple 2;Boutique Vierge;Catégorie A;Un produit vendu en plusieurs formats, dont un en promotion.;img/produits/exemple.svg;oui;non;non;oui;Contenance : à renseigner
+exemple-produit-3;Produit d’exemple 3;Boutique Vierge;Catégorie B;Une autre catégorie : le filtre « Catégorie » de la boutique se remplit tout seul.;img/produits/exemple.svg;oui;non;non;oui;Entretien : à renseigner

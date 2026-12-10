@@ -10,9 +10,13 @@
   T.config = window.AURA_CONFIG || {};
   T.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Lien WhatsApp vers le numéro de config.js, message prérempli */
+  /* Lien WhatsApp vers le numéro de config.js, message prérempli.
+     En mode démonstration (config.js → modeDemo), le lien n'a pas de
+     destinataire : WhatsApp demande au visiteur de choisir un contact,
+     et rien n'est envoyé à une vraie boutique. */
   T.waLink = function (text) {
-    return 'https://wa.me/' + (T.config.whatsapp || '') + (text ? '?text=' + encodeURIComponent(text) : '');
+    var num = T.config.modeDemo ? '' : (T.config.whatsapp || '');
+    return 'https://wa.me/' + num + (text ? '?text=' + encodeURIComponent(text) : '');
   };
 
   /* Mention de confiance activée par le marchand (config.js → claims) */

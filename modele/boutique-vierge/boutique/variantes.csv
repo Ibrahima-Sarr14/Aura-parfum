@@ -1,0 +1,6 @@
+﻿id_produit;format;prix;prix_promo
+exemple-produit-1;Format unique;5000;
+exemple-produit-2;Petit format;3000;
+exemple-produit-2;Grand format;8000;7000
+exemple-produit-3;Taille M;12000;
+exemple-produit-3;Taille L;15000;

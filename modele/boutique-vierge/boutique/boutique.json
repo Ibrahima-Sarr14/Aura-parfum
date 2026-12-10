@@ -1,0 +1,124 @@
+{
+  "_lisezmoi": "Point de départ d'une nouvelle boutique. Ne pas modifier ici : créer la boutique avec  python tools/nouvelle_boutique.py --id ... --nom \"...\"  puis modifier sa copie. Mode d'emploi : docs/creer-une-boutique.md",
+  "modeDemo": true,
+  "id": "boutique-vierge",
+  "brand": "Boutique Vierge",
+  "brandCaps": "BOUTIQUE VIERGE",
+  "slogan": "Votre phrase d’accroche, en une ligne (à rédiger).",
+  "tagline": "Votre activité en quelques mots (à rédiger)",
+  "bandeau": "Boutique en préparation · produits et prix d’exemple",
+  "siteUrl": "https://exemple.invalid/boutique-vierge/",
+  "HERO_MODE": "image",
+  "supabaseUrl": "",
+  "supabaseAnonKey": "",
+  "phone": "",
+  "whatsapp": "",
+  "phoneDisplay": "À renseigner",
+  "email": "",
+  "address": "À renseigner",
+  "area": "À renseigner",
+  "city": "Dakar",
+  "hours": "À renseigner",
+  "coords": [
+    14.76,
+    -17.44
+  ],
+  "demoPrices": true,
+  "claims": {
+    "authenticite": false
+  },
+  "modules": {
+    "huiles": false,
+    "marques": false,
+    "rituel": false,
+    "journal": false,
+    "compte": true,
+    "favoris": true,
+    "newsletter": true,
+    "intro": false,
+    "univers": false,
+    "decouverte": false
+  },
+  "payments": [
+    {
+      "id": "wave",
+      "label": "Wave",
+      "hint": "Demande de paiement envoyée sur votre numéro",
+      "gateway": null
+    },
+    {
+      "id": "orange-money",
+      "label": "Orange Money",
+      "hint": "Demande de paiement envoyée sur votre numéro",
+      "gateway": null
+    },
+    {
+      "id": "livraison",
+      "label": "Paiement à la livraison",
+      "pickupLabel": "Paiement au retrait",
+      "hint": "En espèces ou par Wave, à la réception",
+      "senegalOnly": true,
+      "gateway": null
+    }
+  ],
+  "delivery": [
+    {
+      "group": "Dakar",
+      "fee": 3000,
+      "days": [
+        1,
+        2
+      ],
+      "cities": [
+        "Dakar",
+        "Pikine",
+        "Guédiawaye",
+        "Rufisque",
+        "Keur Massar"
+      ]
+    },
+    {
+      "group": "Sénégal",
+      "fee": 5000,
+      "days": [
+        2,
+        4
+      ],
+      "cities": [
+        "Thiès",
+        "Mbour – Saly",
+        "Saint-Louis",
+        "Touba",
+        "Kaolack",
+        "Ziguinchor"
+      ]
+    },
+    {
+      "group": "CEDEAO",
+      "fee": null,
+      "days": [
+        5,
+        10
+      ],
+      "cities": [
+        "Autre pays de la CEDEAO"
+      ]
+    },
+    {
+      "group": "Boutique",
+      "fee": 0,
+      "days": [
+        0,
+        1
+      ],
+      "cities": [
+        "Retrait en boutique"
+      ],
+      "pickup": true
+    }
+  ],
+  "catalogue": {
+    "profil": "general"
+  },
+  "_a_completer": "Avant la mise en service : remplir whatsapp, phone, phoneDisplay, email, address, area, city, hours, siteUrl, coords, delivery ; remplacer les produits d'exemple ; mettre modeDemo à false et retirer bandeau."
+}

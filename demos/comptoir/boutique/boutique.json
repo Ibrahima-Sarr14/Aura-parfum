@@ -1,8 +1,6 @@
 {
   "_lisezmoi": "Boutique FICTIVE de démonstration du modèle (profil « général »). Produits, prix, adresse et horaires sont inventés. Construire : python tools/construire.py --boutique demos/comptoir",
-  "_a_confirmer": [
-    "whatsapp"
-  ],
+  "modeDemo": true,
   "id": "comptoir-demo",
   "brand": "Comptoir Démo",
   "brandCaps": "COMPTOIR DÉMO",
@@ -13,9 +11,9 @@
   "HERO_MODE": "image",
   "supabaseUrl": "",
   "supabaseAnonKey": "",
-  "phone": "788523526",
-  "whatsapp": "221788523526",
-  "phoneDisplay": "+221 78 852 35 26",
+  "phone": "",
+  "whatsapp": "",
+  "phoneDisplay": "Numéro fictif (démonstration)",
   "email": "demo@example.com",
   "address": "Adresse fictive, Dakar",
   "area": "Quartier fictif",
