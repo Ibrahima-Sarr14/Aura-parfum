@@ -178,7 +178,12 @@
   /* ---------- Compte ---------- */
   .tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--gray-08); margin-bottom: 32px; }
   .tab { flex: none; min-height: 52px; padding: 0 4px; margin-right: 20px; font-size: 13px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: var(--stroke) solid transparent; }
-  .tab[aria-selected="true"] { border-color: var(--ink); }
+  .tab[aria-selected="true"] { border-color: var(--gold); }
+  /* Téléphone : les trois onglets tiennent sur la largeur (« Coordonnées » était coupé au bord) */
+  @media (max-width: 480px) {
+    .tabs { gap: 14px; }
+    .tab { flex: 1 1 auto; margin-right: 0; font-size: 12px; letter-spacing: 0.04em; }
+  }
   .auth { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); max-width: 980px; }
   @media (max-width: 800px) { .auth { grid-template-columns: 1fr; } }
   .order { padding: 20px 0; border-bottom: 1px solid var(--gray-08); display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; }
