@@ -25,6 +25,14 @@
   var PMAX = Math.ceil(Math.max.apply(null, prices) / 500) * 500;
 
   var q = new URLSearchParams(location.search);
+  /* Prix max. lu dans un lien : borné au plus bas et au plus haut prix connus,
+     arrondi au pas du curseur (500), pour que le curseur, le libellé et le
+     filtre disent la même chose. Valeur illisible = tous les prix. */
+  function prixUrl(v) {
+    var n = +v;
+    if (!v || !isFinite(n) || n <= 0) return PMAX;
+    return Math.max(PMIN, Math.min(PMAX, Math.round(n / 500) * 500));
+  }
   function pick(name, allowed) { var v = q.get(name) || ''; return allowed.indexOf(v) !== -1 ? v : ''; }
   var state = {
     genre: pick('genre', keys(GENRES)),
@@ -33,7 +41,7 @@
     vue: pick('vue', keys(VUES)),
     famille: pick('famille', FAMILLES),
     maison: q.get('maison') && T.maison(q.get('maison')) ? q.get('maison') : '',
-    prix: Math.min(PMAX, +q.get('prix') || PMAX),
+    prix: prixUrl(q.get('prix')),
     tri: q.get('tri') || 'selection',
     q: (q.get('q') || '').slice(0, 60)
   };
