@@ -17,6 +17,11 @@
   document.title = p.name + (p.type === 'huile' ? '' : ' — ' + p.maison) + ' · Aura Parfum';
   var meta = document.querySelector('meta[name="description"]');
   if (meta) meta.setAttribute('content', p.name + ' de ' + p.maison + ', ' + p.concentration.toLowerCase() + '. ' + p.description);
+  // Lien canonique propre à chaque parfum (sans ?ml= ni autre paramètre)
+  if (T.config.siteUrl) {
+    var can = document.querySelector('link[rel="canonical"]') || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'canonical' }));
+    can.href = T.config.siteUrl + 'parfum.html?id=' + encodeURIComponent(p.id);
+  }
   document.getElementById('crumb').textContent = p.name;
 
   box.innerHTML = T.detail(p, 'page', { ml: qs.get('ml') });

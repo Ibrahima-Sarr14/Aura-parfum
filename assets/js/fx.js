@@ -123,7 +123,8 @@
   /* --------- Émetteurs de fumée --------- */
   var emitters = [];
   // Accueil : la fumée monte derrière le flacon (centre-droit) et sous la légende
-  if (hero) {
+  // Lot 2 « luxe discret » : plus de fumée dans le hero (le flacon se suffit)
+  if (hero && false) {
     emitters.push({ rate: mobile ? 1.6 : 3.2, acc: 0, live: function () { return heroVisible; },
       at: function () { return { x: W * (mobile ? 0.5 : 0.74) + (Math.random() - 0.5) * W * 0.18, y: H * 0.92 }; } });  // sous le flacon 3D
     emitters.push({ rate: mobile ? 0.5 : 1.1, acc: 0, live: function () { return heroVisible; },
@@ -338,7 +339,8 @@
   function mediaOf(card) { return card.querySelector('.p-card__media'); }
   function auraOn(card) {
     if (card._fxAura) return; card._fxAura = true;
-    var m = mediaOf(card); if (m && T.fx.on) T.fx.attract(m, { ring: 0.5, strength: 0.9, seed: mobile ? 4 : 10 });
+    // Lot 4 : plus de poussière qui se regroupe sur la carte survolée
+    void mediaOf;
   }
   function auraOff(card) {
     if (!card._fxAura) return; card._fxAura = false;
@@ -354,7 +356,8 @@
   document.addEventListener('focusout', function (e) { var c = cardFrom(e); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) auraOff(c); });
 
   // Écrans tactiles (pas de survol) : le halo s'allume sur la carte centrée
-  var centerIO = !window.matchMedia('(hover: hover)').matches && 'IntersectionObserver' in window
+  // Lot 4 : halo de la carte centrée sur mobile désactivé (effet répétitif)
+  var centerIO = false && !window.matchMedia('(hover: hover)').matches && 'IntersectionObserver' in window
     ? new IntersectionObserver(function (es) {
         es.forEach(function (e) {
           e.target.classList.toggle('is-aura', e.isIntersecting);
@@ -370,11 +373,11 @@
     if (dl._fx) return; dl._fx = true;
     if (reduce || !window.gsap || !window.ScrollTrigger) return;
     var rows = dl.querySelectorAll('.pyr__row');
-    gsap.set(rows, { autoAlpha: 0, y: 24, filter: 'blur(8px)' });
-    window.ScrollTrigger.create({ trigger: dl, start: 'top 88%', once: true, onEnter: function () {
+    // Lot 5 : simple fondu montant, sans flou ni poussière (plus sobre, plus léger)
+    gsap.set(rows, { autoAlpha: 0, y: 12 });
+    window.ScrollTrigger.create({ trigger: dl, start: 'top 96%', once: true, onEnter: function () {
       dl.classList.add('is-risen');
-      gsap.to(rows, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.2, ease: 'power2.out', stagger: 0.5, clearProps: 'filter' });
-      if (T.fx.on) T.fx.attract(dl, { ring: 0.55, strength: 0.6, duration: 3, seed: 8 });
+      gsap.to(rows, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.15 });
     } });
   }
   // Le flacon de la fiche : la poussière s'y regroupe une fois, à son arrivée
@@ -393,7 +396,8 @@
     if (centerIO) document.querySelectorAll('.p-card:not([data-fx])').forEach(function (c) { c.setAttribute('data-fx', ''); centerIO.observe(c); });
     document.querySelectorAll('.pyr').forEach(pyramid);
     var main = document.querySelector('.pd__main');
-    if (main) gatherOnce(main, { ring: 0.48, strength: 1, duration: 3.5, seed: mobile ? 10 : 26 });
+    // Lot 5 : plus de poussière qui se regroupe sur le flacon de la fiche
+    void main;
     var star = document.querySelector('#bento .p-card__media, .bento .p-card__media');
     if (star) gatherOnce(star, { ring: 0.5, strength: 0.9, duration: 3, seed: mobile ? 8 : 18 });
   }
@@ -402,7 +406,8 @@
   scan();
 
   // Accueil : à l'arrivée sur le hero, la poussière se rassemble autour du flacon
-  if (home) {
+  // Lot 2 : désactivé avec la poussière du hero
+  if (home && false) {
     var heroGather = function () { if (T.fx.on) T.fx.attract(point(mobile ? 0.5 : 0.74, mobile ? 0.3 : 0.52, 0.22), { ring: 0.6, strength: 1, duration: 3.2, seed: mobile ? 10 : 30 }); };
     document.addEventListener('intro:done', heroGather, { once: true });
     if (!html.classList.contains('intro-on')) document.addEventListener('loader:done', heroGather, { once: true });

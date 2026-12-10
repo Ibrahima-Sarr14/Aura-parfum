@@ -38,6 +38,7 @@ html.lenis, html.lenis body { height: auto; }
 .bi-chat { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='square' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 2.5h13v8h-7l-3 3v-3h-3z'/%3E%3C/svg%3E"); }
 .bi-heart { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23000' viewBox='0 0 16 16'%3E%3Cpath d='m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143q.09.083.176.171a3 3 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15'/%3E%3C/svg%3E"); }
 .bi-heart-fill { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23000' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314'/%3E%3C/svg%3E"); }
+.bi-search { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' viewBox='0 0 16 16'%3E%3Ccircle cx='6.8' cy='6.8' r='4.8'/%3E%3Cpath d='M10.4 10.4 14.5 14.5'/%3E%3C/svg%3E"); }
 .bi-list { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23000' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5'/%3E%3C/svg%3E"); }
 .bi-person { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23000' viewBox='0 0 16 16'%3E%3Cpath d='M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z'/%3E%3C/svg%3E"); }
 .bi-plus { --bi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23000' viewBox='0 0 16 16'%3E%3Cpath d='M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4'/%3E%3C/svg%3E"); }
@@ -134,6 +135,8 @@ html.lenis, html.lenis body { height: auto; }
 /* ============================== BASE ============================== */
 @layer base {
   html { scroll-behavior: smooth; }
+  /* Ancres (contact.html#consultation, boutique.html#recherche…) : la cible ne passe plus sous l'en-tête fixe */
+  [id] { scroll-margin-top: calc(var(--header-h) + 24px); }
   html.is-locked, html.is-locked body { overflow: hidden; }
   /* Le contenu des pages est rendu en JS : sans hauteur réservée, le pied de
      page s'affiche d'abord en haut puis saute plus bas (décalage de mise en page). */
@@ -248,6 +251,15 @@ html.lenis, html.lenis body { height: auto; }
   .cart-count > span { color: var(--paper); }
   .site-header.is-over-hero .cart-count > span { color: var(--black); }
   .burger { display: none; }
+  /* Champ de recherche (boutique, menu) : pilule fine, loupe à gauche */
+  .search { position: relative; display: flex; align-items: center; }
+  .search .bi-search { position: absolute; left: 16px; font-size: 15px; color: var(--gray-50); pointer-events: none; }
+  .search input { width: 100%; min-height: 44px; padding: 0 16px 0 42px; border: 1px solid var(--gray-15); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+  .search input::placeholder { color: var(--gray-50); }
+  .search input:focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .menu__search { max-width: 520px; margin: 4px 0 var(--space-4); }
+  /* Loupe de l'en-tête : ordinateur seulement (le menu mobile a son champ) */
+  @media (max-width: 1080px) { .icon-btn--search { display: none; } }
   @media (max-width: 1080px) { .nav { display: none; } .burger { display: grid; } .site-header .wrap { grid-template-columns: auto 1fr; } }
 
   /* ---------- Menu plein écran ---------- */
@@ -298,13 +310,17 @@ html.lenis, html.lenis body { height: auto; }
 
   /* ---------- Carte produit (la carte EST le lien) ---------- */
   .p-card { position: relative; display: flex; flex-direction: column; background: var(--white); transition: box-shadow var(--t-std) var(--ease-out), transform var(--t-std) var(--ease-out); }
-  .p-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-3px); }
+  /* Lot 4 : la carte ne « saute » plus au survol ; seul un filet or l'entoure (fx.css) */
   .p-card__link { display: flex; flex-direction: column; flex: 1; }
-  .p-card__media { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--surface); }
-  .p-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease-out); }
-  .p-card__media.is-pack { background: var(--white); }
+  /* Cadre photo commun : fond ivoire chaud + fusion « produit » (multiply).
+     Les photos sur fond blanc prennent ce ton ivoire au lieu de faire des
+     rectangles blancs ; les photos sombres ne changent presque pas. Aucun
+     pixel du flacon n'est retouché : c'est un mélange d'affichage. */
+  .p-card__media { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #E9E0D0; }
+  .p-card__media img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transition: transform 700ms var(--ease-out); }
+  .p-card__media.is-pack { background: #E9E0D0; }
   .p-card__media.is-pack img { object-fit: contain; padding: 8%; }
-  .p-card:hover .p-card__media img { transform: scale(1.03); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .p-card:hover .p-card__media img { transform: scale(1.03); } }
   .p-card__cta {
     position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 16px;
     background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
@@ -315,7 +331,8 @@ html.lenis, html.lenis body { height: auto; }
   .p-card__maison { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray-50); }
   .p-card__name { font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.1; }
   .p-card__notes { font-size: 13px; color: var(--gray-50); line-height: 1.45; }
-  .p-card__price { margin-top: auto; padding-top: 12px; font-size: 15px; }
+  .p-card__price { margin-top: auto; padding-top: 12px; font-size: 15px; font-weight: 500; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+  .p-card__price s { font-weight: 400; }
   .p-card__wish {
     position: absolute; top: 8px; right: 8px; z-index: 2; width: 48px; height: 48px;
     display: grid; place-items: center; font-size: 18px; color: var(--ivory);
@@ -491,18 +508,21 @@ html.lenis, html.lenis body { height: auto; }
   .pd__maison:hover { color: var(--ink); }
   .pd__name { font-size: clamp(2.2rem, 4.2vw, 3.6rem); font-weight: 600; }
   .pd__conc { font-size: 14px; color: var(--gray-50); }
-  .pd__price { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pd__price { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--gold-hi); }
   .pd__sizes { display: flex; flex-wrap: wrap; gap: 8px; }
   .pd__buy { display: flex; gap: 12px; align-items: stretch; }
   .pd__buy .qty { flex: none; }
   .pd__buy .qty button { height: 52px; }
   .pd__buy .btn { flex: 1; padding-inline: 16px; white-space: nowrap; }
-  .pd__desc { font-family: var(--font-display); font-size: 20px; line-height: 1.45; }
-  .pd__h { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gray-50); margin-bottom: 10px; font-family: var(--font-sans); }
-  .pyr { display: grid; gap: 14px; }
-  .pyr__row { border-left: var(--stroke) solid var(--ink); padding: 2px 0 2px 16px; }
-  .pyr__row dt { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray-50); }
-  .pyr__row dd { font-family: var(--font-display); font-size: 19px; line-height: 1.35; }
+  /* Lot 5 : la description suit le nom (chapeau), avant le prix et l'achat */
+  .pd__desc { font-family: var(--font-display); font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; max-width: 42ch; opacity: 0.9; }
+  .pd__sec { padding-top: 12px; }
+  .pd__h { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gray-50); margin-bottom: 12px; font-family: var(--font-sans); }
+  /* Pyramide : trois étages, intitulé à gauche, notes à droite, filets or fins */
+  .pyr { display: grid; gap: 0; border-top: 1px solid rgba(var(--gold-rgb), 0.28); }
+  .pyr__row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(var(--gold-rgb), 0.28); }
+  .pyr__row dt { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gray-50); }
+  .pyr__row dd { font-family: var(--font-display); font-size: 19px; line-height: 1.4; }
   .specs { width: 100%; border-collapse: collapse; font-size: 14px; }
   .specs th, .specs td { padding: 11px 0; border-bottom: var(--line); text-align: left; vertical-align: middle; }
   .specs th { width: 34%; font-weight: 400; color: var(--gray-50); }
@@ -612,6 +632,10 @@ html.lenis, html.lenis body { height: auto; }
   .btn--wa .bi { font-size: 1.15em; }
   .btn--xl { min-height: 60px; padding-inline: 36px; font-size: 14px; }
   .pd__info .btn--wa { width: 100%; }
+  /* Lot 7 : livraison et retrait sous les boutons (données de config.js) */
+  .pd__trust { display: grid; gap: 8px; padding: 14px 0 2px; border-top: 1px solid rgba(var(--gold-rgb), 0.22); font-size: 13px; line-height: 1.45; color: var(--gray-60); }
+  .pd__trust li { display: flex; align-items: flex-start; gap: 10px; }
+  .pd__trust .bi { flex: none; margin-top: 2px; font-size: 15px; color: var(--gold-hi); }
 
 }
 

@@ -17,11 +17,11 @@
       radial-gradient(120% 90% at 78% 60%, rgba(var(--bronze-rgb), 0.55) 0%, rgba(var(--bronze-rgb), 0.18) 45%, rgba(var(--black-rgb), 0) 75%),
       var(--black);
   }
-  /* L'« aura » : halo doré derrière le flacon */
+  /* L'« aura » : lueur dorée très douce derrière le flacon (fixe) */
   .hs__halo {
     position: absolute; left: calc(var(--text-w) + (100% - var(--text-w)) / 2); top: 54%;
     width: min(70vh, 46vw); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(var(--gold-hi-rgb), 0.34) 0%, rgba(var(--gold-rgb), 0.16) 42%, rgba(var(--gold-rgb), 0) 100%);
+    background: radial-gradient(closest-side, rgba(var(--gold-hi-rgb), 0.16) 0%, rgba(var(--gold-rgb), 0.07) 45%, rgba(var(--gold-rgb), 0) 100%);   /* lot 2 : lueur adoucie (0.34 → 0.16) */
     filter: blur(6px); pointer-events: none;
   }
   .hs__slot { position: absolute; top: 0; bottom: 0; right: 0; left: var(--text-w); z-index: 1; pointer-events: none; }
@@ -35,21 +35,6 @@
   .hs__slot.is-ready canvas { opacity: 1; }
   /* Le clic sur le flacon (bruine) : seul le canvas capte le pointeur, jamais le texte */
   .hs__slot.is-interactive { pointer-events: auto; }
-  /* Ombres de feuillage : branches floues qui passent sur la scène, comme sous
-     un arbre au soleil (soft-light : elles assombrissent sans salir l'or).
-     Seul transform est animé (compositeur) ; aucun mouvement si réduit. */
-  .hs__leaves {
-    position: absolute; z-index: 1; pointer-events: none; top: -8%; right: -6%;
-    width: min(62vw, 110vh); aspect-ratio: 1;
-    background: url("../img/hero-foliage.svg") no-repeat right top / contain;
-    mix-blend-mode: soft-light; opacity: 0.85; transform-origin: 100% 0;
-    animation: hs-leaves 14s ease-in-out infinite alternate;
-  }
-  @keyframes hs-leaves {
-    from { transform: rotate(-1.6deg) translate3d(0, 0, 0); }
-    to   { transform: rotate(1.8deg) translate3d(-1.5%, 1%, 0); }
-  }
-  @media (prefers-reduced-motion: reduce) { .hs__leaves { animation: none; } }
 
   /* Voile gauche : sous le texte, noir à 92 % → contraste AA garanti quelle que soit la scène */
   .hs__shade {
@@ -64,7 +49,6 @@
   }
   .hs__cap .eyebrow { color: var(--gold-hi); opacity: 0.9; display: block; margin-bottom: 14px; }
   .hs__name { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 5.6vw, 6.2rem); line-height: 0.98; letter-spacing: -0.025em; }
-  .hs__name a { display: inline-block; }
   .hs__l { display: block; white-space: nowrap; }             /* « Votre aura, » / « votre signature » */
   .hs__line { margin-top: 18px; font-size: clamp(16px, 1.5vw, 20px); max-width: 34ch; opacity: 0.92; }
   .hs__cue { position: absolute; left: 50%; bottom: 22px; z-index: 3; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; }
@@ -278,31 +262,44 @@
   /* Pendant l'intro : le labyrinthe reste là, discret, au-dessus de la couche */
   .intro-playing .labyrinth { opacity: 0.35; z-index: 145; }
 
-  /* ---------- 4.3 Nos univers ---------- */
-  .univers__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--stroke) solid var(--ink); }
+  /* ---------- 4.3 Nos univers ----------
+     Quatre cartes photo : flacon du catalogue en fond, voile noir en bas pour
+     le texte (contraste AA sur ivoire), cadre fin or champagne au survol.
+     Mobile : une colonne, cartes paysage (le flacon reste au centre). */
+  .univers__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
   .univers__item {
-    position: relative; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 240px;
-    padding: 28px 24px 32px; border-right: 1px solid var(--gray-08);
-    transition: background var(--t-std) var(--ease-out), color var(--t-std) var(--ease-out);
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; height: 100%;
+    aspect-ratio: 3 / 4; padding: clamp(20px, 2vw, 28px);
+    color: var(--ivory); background: var(--black);
+    outline: 1px solid rgba(var(--gold-rgb), 0); outline-offset: -1px;
+    transition: outline-color var(--t-std) var(--ease-out);
   }
-  .univers__list li:last-child .univers__item { border-right: 0; }
-  .univers__num { font-size: 12px; font-weight: 500; letter-spacing: 0.2em; color: var(--gray-50); font-variant-numeric: tabular-nums; }
-  .univers__name { font-family: var(--font-display); font-size: clamp(1.8rem, 2.6vw, 2.6rem); line-height: 1.05; margin-top: auto; }
-  .univers__line { font-size: 14px; line-height: 1.5; color: var(--gray-60); max-width: 30ch; }
-  .univers__go { position: absolute; top: 24px; right: 24px; font-size: 20px; transition: transform var(--t-hover) var(--ease-out); }
-  .univers__item:hover, .univers__item:focus-visible { background: var(--ink); color: var(--paper); }
-  .univers__item:hover .univers__line, .univers__item:hover .univers__num,
-  .univers__item:focus-visible .univers__line, .univers__item:focus-visible .univers__num { color: var(--gray-30); }
-  .univers__item:hover .univers__go { transform: translateX(6px); }
+  .univers__media { position: absolute; inset: 0; z-index: -2; }
+  .univers__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; transition: transform 900ms var(--ease-out); }
+  .univers__item::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(0deg, rgba(var(--black-rgb), 0.92) 0%, rgba(var(--black-rgb), 0.62) 34%, rgba(var(--black-rgb), 0.08) 64%, rgba(var(--black-rgb), 0) 100%);
+  }
+  .univers__num { position: absolute; top: clamp(18px, 1.8vw, 24px); left: clamp(20px, 2vw, 28px); font-size: 12px; font-weight: 500; letter-spacing: 0.2em; color: var(--gold-hi); font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(var(--black-rgb), 0.6); }
+  .univers__name { font-family: var(--font-display); font-size: clamp(1.7rem, 2.3vw, 2.4rem); line-height: 1.05; }
+  .univers__line { font-size: 14px; line-height: 1.5; color: rgba(244, 239, 230, 0.82); max-width: 30ch; }
+  .univers__go { position: absolute; top: clamp(14px, 1.6vw, 20px); right: clamp(16px, 1.8vw, 22px); display: grid; place-items: center; width: 36px; height: 36px; font-size: 18px; color: var(--gold-hi); transition: transform var(--t-hover) var(--ease-out); }
+  .univers__item:hover, .univers__item:focus-visible { outline-color: rgba(var(--gold-rgb), 0.7); }
+  .univers__item:hover .univers__go { transform: translateX(4px); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .univers__item:hover .univers__media img { transform: scale(1.04); }
+  }
+  .univers__item:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
   @media (max-width: 1080px) {
     .univers__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .univers__list li:nth-child(2) .univers__item { border-right: 0; }
-    .univers__list li:nth-child(-n+2) .univers__item { border-bottom: 1px solid var(--gray-08); }
+    .univers__item { aspect-ratio: 4 / 5; }
   }
   @media (max-width: 560px) {
-    .univers__list { grid-template-columns: 1fr; }
-    .univers__item { min-height: 0; border-right: 0; border-bottom: 1px solid var(--gray-08); }
-    .univers__name { margin-top: 8px; }
+    .univers__list { grid-template-columns: 1fr; gap: 12px; }
+    .univers__item { aspect-ratio: 16 / 11; padding: 18px 20px; }
+    .univers__media img { object-position: 50% 40%; }
+    .univers__line { font-size: 13px; }
   }
 
   /* ---------- 4.6–4.8 Grilles : promotions, découverte, huiles ---------- */
@@ -315,10 +312,11 @@
   /* ---------- 4.9 Réassurance ---------- */
   .reassure { border-top: 1px solid var(--gray-08); }
   .reassure__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
-  .reassure__list li { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: var(--stroke) solid var(--ink); }
-  .reassure__list .bi { font-size: 28px; }
+  .reassure__list li { display: flex; flex-direction: column; gap: 10px; padding-top: 22px; border-top: 1px solid rgba(var(--gold-rgb), 0.45); }
+  .reassure__list .bi { font-size: 26px; color: var(--gold-hi); }
   .reassure__list h3 { font-family: var(--font-display); font-size: 22px; line-height: 1.15; }
   .reassure__list p { font-size: 14px; line-height: 1.55; color: var(--gray-50); }
+  .reassure__list p .link-u { display: table; margin-top: 10px; }
   .reassure__cta { margin-top: clamp(40px, 6vw, 72px); text-align: center; }
   @media (max-width: 1080px) { .reassure__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 480px) { .reassure__list { grid-template-columns: 1fr; } .reassure__cta .btn { width: 100%; } }

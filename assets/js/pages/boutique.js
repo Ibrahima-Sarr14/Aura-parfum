@@ -1,7 +1,8 @@
 /* boutique.js — Catalogue AURA PARFUM : pastilles Genre / Type / Format /
    Rubrique / Famille / Maison, prix max, tri, compteur.
    L'état des filtres est reflété dans l'URL (lien partageable) :
-   ?genre=femme&type=huile&format=10&vue=nouveautes&famille=Boisé&maison=…&prix=…&tri=… */
+   ?genre=femme&type=huile&format=10&vue=nouveautes&famille=Boisé&maison=…&prix=…&tri=…&q=…
+   q : recherche texte (nom, maison, famille, notes, concentration), sans accents. */
 (function () {
   'use strict';
   var T = window.AURA;
@@ -27,15 +28,30 @@
     famille: pick('famille', FAMILLES),
     maison: q.get('maison') && T.maison(q.get('maison')) ? q.get('maison') : '',
     prix: Math.min(PMAX, +q.get('prix') || PMAX),
-    tri: q.get('tri') || 'selection'
+    tri: q.get('tri') || 'selection',
+    q: (q.get('q') || '').slice(0, 60)
   };
-  var FILTERS = ['genre', 'type', 'format', 'vue', 'famille', 'maison'];
+  var FILTERS = ['genre', 'type', 'format', 'vue', 'famille', 'maison', 'q'];
+
+  /* Recherche : chaque mot doit apparaître dans la fiche (accents et casse ignorés) */
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  var HAY = {};
+  T.products.forEach(function (p) {
+    HAY[p.id] = norm([p.name, p.maison, p.family, p.famille, p.concentration, p.type === 'huile' ? 'huile' : 'parfum']
+      .concat(p.notes.top, p.notes.heart, p.notes.base).join(' '));
+  });
+  function matches(p, text) {
+    var words = norm(text).split(/[^a-z0-9]+/).filter(Boolean);
+    return words.every(function (w) { return HAY[p.id].indexOf(w) !== -1; });
+  }
 
   var row = document.getElementById('pillRow');
   var grid = document.getElementById('catalog');
   var range = document.getElementById('price');
   var out = document.getElementById('priceOut');
   var sort = document.getElementById('sort');
+  var search = document.getElementById('recherche');
+  search.value = state.q;
   range.min = PMIN; range.max = PMAX; range.value = state.prix;
   if (!sort.querySelector('option[value="' + state.tri + '"]')) state.tri = 'selection';
   sort.value = state.tri;
@@ -86,6 +102,7 @@
         inVue(p, state.vue) &&
         (!state.famille || p.famille === state.famille) &&
         (!state.maison || p.maison === state.maison) &&
+        (!state.q || matches(p, state.q)) &&
         (state.prix >= PMAX || (pf !== null && pf <= state.prix));
     });
     var by = {
@@ -109,6 +126,7 @@
   }
 
   function heading() {
+    if (state.q.trim()) return ['Recherche', 'Résultats pour « ' + state.q.trim() + ' ». Effacez le champ pour revoir tout le catalogue.'];
     var m = state.maison && T.maison(state.maison);
     if (m) return [m.name, m.phrase + ' ' + T.productsOf(m.name).length + ' parfum' + (T.productsOf(m.name).length > 1 ? 's' : '') + ' en rayon.'];
     if (state.type === 'huile') return ['Huiles parfumées', 'Posées à même la peau, elles restent au plus près de vous. Les fiches marquées « Exemple » sont provisoires.'];
@@ -131,7 +149,7 @@
     document.getElementById('shopIntro').textContent = h[1];
     var disc = ['10', '20', '30'].indexOf(state.format) !== -1;
     grid.innerHTML = l.length ? l.map(function (p) { return T.card(p, { discovery: disc }); }).join('')
-      : '<div class="catalog-empty"><p>' + (state.vue === 'promotions' ? 'Aucune promotion en cours pour le moment.' : 'Aucun produit ne correspond à ces critères. Essayez d\'élargir votre recherche.') + '</p>' +
+      : '<div class="catalog-empty"><p>' + (state.vue === 'promotions' ? 'Aucune promotion en cours pour le moment.' : (state.q ? 'Aucun produit ne correspond à « ' + T.esc(state.q) + ' ». Essayez un autre mot, ou demandez-nous conseil sur WhatsApp.' : 'Aucun produit ne correspond à ces critères. Essayez d\'élargir votre recherche.')) + '</p>' +
         '<button class="btn btn--ghost" type="button" data-reset>Retirer tous les filtres</button></div>';
     var discSec = document.getElementById('shopDisc');
     if (discSec) discSec.hidden = state.type === 'huile' || disc;
@@ -142,7 +160,7 @@
 
   function reset() {
     FILTERS.forEach(function (k) { state[k] = ''; });
-    state.prix = PMAX; range.value = PMAX;
+    state.prix = PMAX; range.value = PMAX; search.value = '';
   }
   row.addEventListener('click', function (e) {
     var b = e.target.closest('.pill'); if (!b) return;
@@ -160,6 +178,13 @@
   });
   range.addEventListener('input', function () { state.prix = +range.value; render(); });
   sort.addEventListener('change', function () { state.tri = sort.value; render(); });
+  var st;
+  search.addEventListener('input', function () {
+    clearTimeout(st);
+    st = setTimeout(function () { state.q = search.value.slice(0, 60); render(); }, 160);
+  });
+  // Arrivée depuis la loupe de l'en-tête (boutique.html#recherche) : le champ prend le focus
+  if (location.hash === '#recherche') setTimeout(function () { search.focus(); }, 300);
 
   /* Section « Découverte » sous le catalogue */
   var discGrid = document.getElementById('shopDiscGrid');

@@ -78,6 +78,19 @@
     return same.concat(rest).slice(0, n || 4);
   };
 
+  /* ---------- Livraison : lignes tirées de config.js (delivery), la même
+     table que le checkout. Rien n'est écrit en dur : changer un tarif ou un
+     délai dans config.js met à jour l'accueil et les fiches. */
+  T.deliveryLines = function () {
+    var NAMES = { 'Dakar': 'Dakar et banlieue', 'Sénégal': 'Partout au Sénégal' };
+    return ((T.config && T.config.delivery) || []).map(function (z) {
+      if (z.pickup) return z.fee === 0 ? 'Retrait gratuit en boutique, ' + T.esc(T.config.area || '') : '';
+      if (!NAMES[z.group]) return '';
+      var d = z.days && z.days.length === 2 ? z.days[0] + ' à ' + z.days[1] + ' jours ouvrés' : '';
+      return NAMES[z.group] + ' : ' + d + (z.fee != null ? ' · ' + T.fmt(z.fee) : '');
+    }).filter(Boolean);
+  };
+
   /* ---------- Fiche complète ----------
      opts.ml : format présélectionné (lien depuis une carte découverte). */
   T.detail = function (p, ctx, opts) {
@@ -94,6 +107,7 @@
     var canBuy = T.buyable(p, cur);
     var addLabel = p.provisoire ? 'Produit d\'exemple' : (canBuy ? 'Ajouter au panier' : 'Prix bientôt');
     var hasDisc = p.sizes.some(function (s) { return s.decouverte; });
+    var trust = p.provisoire ? [] : T.deliveryLines();
     var thumbs = p.images.length > 1
       ? '<div class="pd__thumbs" role="group" aria-label="Photos du flacon">' + p.images.map(function (src, i) {
           return '<button class="pd__thumb" type="button" data-thumb="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="Photo ' + (i + 1) + '">' +
@@ -124,7 +138,8 @@
             (logo ? '<img src="' + T.esc(logo) + '" alt="" width="40" height="40" decoding="async" onerror="this.remove()">' : '') + T.esc(p.maison) + '</a>') +
         '<' + H + ' class="pd__name" id="pd-title-' + p.id + '">' + T.esc(p.name) + '</' + H + '>' +
         (p.provisoire ? '<p class="pd__example"><span class="badge badge--ex">Exemple</span> Fiche provisoire : cette huile sera remplacée par une référence réelle. Elle n\'est pas en vente.</p>' : '') +
-        '<p class="pd__conc">' + T.esc(p.concentration) + ' · ' + T.genderLabel(p.gender) + '</p>' +
+        '<p class="pd__conc">' + T.esc(p.concentration) + ' · ' + T.genderLabel(p.gender) + ' · ' + T.esc(p.family) + '</p>' +
+        '<p class="pd__desc">' + T.esc(p.description) + '</p>' +
         (huile ? '<p class="pd__hold">Tenue sur la peau : ' + (p.skin_hold ? T.meter(p.skin_hold) : '—') + '</p>' : '') +
         '<p class="pd__price" data-price>' + sizePriceHTML(p, cur) + '</p>' +
         sizes +
@@ -137,15 +152,17 @@
           '<button class="btn" type="button" data-add' + (canBuy ? '' : ' disabled') + '>' + addLabel + '</button>' +
         '</div>' +
         (p.provisoire ? '' : '<a class="btn btn--ghost btn--wa" data-wa-order href="#" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> Commander sur WhatsApp</a>') +
+        (trust.length ? '<ul class="pd__trust" aria-label="Livraison et retrait">' + trust.map(function (l) {
+          return '<li><i class="bi ' + (/^Retrait/.test(l) ? 'bi-bag' : 'bi-truck') + '" aria-hidden="true"></i>' + l + '</li>';
+        }).join('') + '</ul>' : '') +
         '<button class="link-u" type="button" data-wish="' + p.id + '" aria-pressed="' + on + '">' + wishIcon(on) +
           '<span data-wish-label>' + (on ? 'Dans ma liste de désirs' : 'Ajouter à ma liste de désirs') + '</span></button>' +
-        '<p class="pd__desc">' + T.esc(p.description) + '</p>' +
-        '<section><h3 class="pd__h">Pyramide olfactive</h3><dl class="pyr">' +
-          '<div class="pyr__row"><dt>Notes de tête</dt><dd>' + T.esc(p.notes.top.join(' · ')) + '</dd></div>' +
-          '<div class="pyr__row"><dt>Notes de cœur</dt><dd>' + T.esc(p.notes.heart.join(' · ')) + '</dd></div>' +
-          '<div class="pyr__row"><dt>Notes de fond</dt><dd>' + T.esc(p.notes.base.join(' · ')) + '</dd></div>' +
+        '<section class="pd__sec"><h3 class="pd__h">Pyramide olfactive</h3><dl class="pyr">' +
+          '<div class="pyr__row"><dt>Tête</dt><dd>' + T.esc(p.notes.top.join(' · ')) + '</dd></div>' +
+          '<div class="pyr__row"><dt>Cœur</dt><dd>' + T.esc(p.notes.heart.join(' · ')) + '</dd></div>' +
+          '<div class="pyr__row"><dt>Fond</dt><dd>' + T.esc(p.notes.base.join(' · ')) + '</dd></div>' +
         '</dl></section>' +
-        '<section><h3 class="pd__h">Caractéristiques</h3><table class="specs"><tbody>' +
+        '<section class="pd__sec"><h3 class="pd__h">Caractéristiques</h3><table class="specs"><tbody>' +
           '<tr><th scope="row">Type</th><td>' + T.typeLabel(p) + '</td></tr>' +
           '<tr><th scope="row">Famille</th><td>' + T.esc(p.family) + '</td></tr>' +
           featuredMeter +

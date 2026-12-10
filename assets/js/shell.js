@@ -40,6 +40,7 @@
         NAV.map(function (n) { return '<a href="' + n[0] + '"' + cur(n[0]) + '>' + n[1] + '</a>'; }).join('') +
       '</nav>' +
       '<div class="header-actions">' +
+        '<a class="icon-btn icon-btn--search" href="boutique.html#recherche" aria-label="Rechercher un parfum"><i class="bi bi-search" aria-hidden="true"></i></a>' +
         '<a class="icon-btn" href="compte.html" aria-label="Mon compte"' + cur('compte.html') + '><i class="bi bi-person" aria-hidden="true"></i></a>' +
         '<button class="icon-btn" type="button" id="cartBtn" aria-label="Ouvrir le panier, vide" aria-haspopup="dialog">' +
           '<i class="bi bi-bag" aria-hidden="true"></i><span class="cart-count" id="cartCount" hidden><span>0</span></span></button>' +
@@ -54,6 +55,11 @@
   menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-modal', 'true'); menu.setAttribute('aria-label', 'Menu');
   menu.innerHTML =
     '<button class="icon-btn menu__close" type="button" aria-label="Fermer le menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button>' +
+    '<form class="search menu__search" role="search" action="boutique.html" method="get">' +
+      '<label class="visually-hidden" for="menuSearch">Rechercher un parfum, une maison ou une note</label>' +
+      '<i class="bi bi-search" aria-hidden="true"></i>' +
+      '<input type="search" id="menuSearch" name="q" placeholder="Parfum, maison, note…" autocomplete="off" enterkeyhint="search" maxlength="60">' +
+    '</form>' +
     '<ul class="menu__links">' + NAV.map(function (n) {
       return '<li><a href="' + n[0] + '"' + cur(n[0]) + '><span>' + n[1] + '</span></a></li>';
     }).join('') + '</ul>' +
