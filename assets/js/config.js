@@ -28,6 +28,15 @@ window.AURA_CONFIG = {
   "claims": {
     "authenticite": false
   },
+  "modules": {
+    "huiles": true,
+    "marques": true,
+    "rituel": true,
+    "journal": true,
+    "compte": true,
+    "favoris": true,
+    "newsletter": true
+  },
   "payments": [
     {
       "id": "wave",

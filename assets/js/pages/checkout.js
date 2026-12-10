@@ -391,7 +391,7 @@
         '<div><dt>Paiement</dt><dd>' + T.esc(o.payment.label) + '</dd></div>' +
         '<div><dt>Total</dt><dd class="price">' + T.fmt(o.total) + (o.deliveryFee === null ? ' + livraison' : '') + '</dd></div>' +
       '</dl>' +
-      '<p class="co-done__more"><a class="link-u" href="boutique.html">Continuer mes achats</a> <span aria-hidden="true">·</span> <a class="link-u" href="compte.html#commandes">Mes commandes</a></p>' +
+      '<p class="co-done__more"><a class="link-u" href="boutique.html">Continuer mes achats</a>' + (T.module('compte') ? ' <span aria-hidden="true">·</span> <a class="link-u" href="compte.html#commandes">Mes commandes</a>' : '') + '</p>' +
     '</section>';
     var d = root.querySelector('.co-done'); d.focus({ preventScroll: true }); scrollTop();
   }

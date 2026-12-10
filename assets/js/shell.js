@@ -17,9 +17,13 @@
   };
 
   var NAV = [
-    ['index.html', 'Accueil'], ['boutique.html', 'Boutique'], ['boutique.html?type=huile', 'Huiles'], ['maisons.html', 'Maisons'],
-    ['rituel.html', 'Le Rituel'], ['journal.html', 'Journal'], ['maison.html', 'La Maison'], ['contact.html', 'Contact']
-  ];
+    ['index.html', 'Accueil'], ['boutique.html', 'Boutique'], ['boutique.html?type=huile', 'Huiles', 'huiles'], ['maisons.html', 'Maisons', 'marques'],
+    ['rituel.html', 'Le Rituel', 'rituel'], ['journal.html', 'Journal', 'journal'], ['maison.html', 'La Maison'], ['contact.html', 'Contact']
+  ].filter(function (n) { return !n[2] || T.module(n[2]); });
+  var COMPTE = T.module('compte');
+  /* Lien affiché seulement si son module est actif */
+  function siMod(k, html) { return T.module(k) ? html : ''; }
+  if (!T.module('favoris')) document.documentElement.classList.add('sans-favoris');
   var page = location.pathname.split('/').pop() || 'index.html';
   if (page.indexOf('.html') === -1) page = 'index.html';
   if (page === 'parfum.html') page = 'boutique.html';
@@ -41,7 +45,7 @@
       '</nav>' +
       '<div class="header-actions">' +
         '<a class="icon-btn icon-btn--search" href="boutique.html#recherche" aria-label="Rechercher un parfum"><i class="bi bi-search" aria-hidden="true"></i></a>' +
-        '<a class="icon-btn" href="compte.html" aria-label="Mon compte"' + cur('compte.html') + '><i class="bi bi-person" aria-hidden="true"></i></a>' +
+        (COMPTE ? '<a class="icon-btn" href="compte.html" aria-label="Mon compte"' + cur('compte.html') + '><i class="bi bi-person" aria-hidden="true"></i></a>' : '') +
         '<button class="icon-btn" type="button" id="cartBtn" aria-label="Ouvrir le panier, vide" aria-haspopup="dialog">' +
           '<i class="bi bi-bag" aria-hidden="true"></i><span class="cart-count" id="cartCount" hidden><span>0</span></span></button>' +
         '<button class="icon-btn burger" type="button" id="menuBtn" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><i class="bi bi-list" aria-hidden="true"></i></button>' +
@@ -64,7 +68,7 @@
       return '<li><a href="' + n[0] + '"' + cur(n[0]) + '><span>' + n[1] + '</span></a></li>';
     }).join('') + '</ul>' +
     '<div class="menu__meta"><span>' + T.esc(cfg.address) + '</span><span>' + T.esc(cfg.hours) + '</span>' +
-    '<a href="compte.html">Mon compte</a></div>';
+    (COMPTE ? '<a href="compte.html">Mon compte</a>' : '') + '</div>';
   document.body.appendChild(menu);
 
   var menuBtn = header.querySelector('#menuBtn');
@@ -116,8 +120,8 @@
           '<div class="foot-social">' +
             '<a class="icon-btn" href="https://wa.me/' + cfg.whatsapp + '" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>' +
           '</div></div>' +
-        '<div class="foot-col"><h2>Naviguer</h2><a href="index.html">Accueil</a><a href="boutique.html">Boutique</a><a href="maisons.html">Maisons</a><a href="rituel.html">Le Rituel</a><a href="journal.html">Journal</a></div>' +
-        '<div class="foot-col"><h2>Compte</h2><a href="compte.html">Mon compte</a><a href="compte.html#commandes">Mes commandes</a><a href="compte.html#envies">Liste de désirs</a><a href="panier.html">Panier</a></div>' +
+        '<div class="foot-col"><h2>Naviguer</h2><a href="index.html">Accueil</a><a href="boutique.html">Boutique</a>' + siMod('marques', '<a href="maisons.html">Maisons</a>') + siMod('rituel', '<a href="rituel.html">Le Rituel</a>') + siMod('journal', '<a href="journal.html">Journal</a>') + '</div>' +
+        '<div class="foot-col"><h2>' + (COMPTE ? 'Compte' : 'Commande') + '</h2>' + siMod('compte', '<a href="compte.html">Mon compte</a><a href="compte.html#commandes">Mes commandes</a>') + siMod('favoris', '<a href="compte.html#envies">Liste de désirs</a>') + '<a href="panier.html">Panier</a></div>' +
         '<div class="foot-col"><h2>Aide</h2><a href="contact.html">Rendez-vous privé</a><a href="maison.html#engagements">Livraison CEDEAO</a><a href="maison.html#engagements">' + (T.claim('authenticite') ? 'Authenticité' : 'Nos engagements') + '</a><a href="contact.html">Nous écrire</a></div>' +
         '<div class="foot-col"><h2>Contact</h2><a href="https://wa.me/' + cfg.whatsapp + '" rel="noopener">' + T.esc(cfg.phoneDisplay) + '</a><a href="mailto:' + cfg.email + '">' + T.esc(cfg.email) + '</a><a href="contact.html">' + T.esc(cfg.address) + '</a></div>' +
       '</div>' +

@@ -11,7 +11,7 @@
     ['commandes', 'Commandes'],
     ['envies', 'Liste de désirs'],
     ['profil', 'Coordonnées']
-  ];
+  ].filter(function (t) { return t[0] !== 'envies' || T.module('favoris'); });
   function fromHash() {
     var h = (location.hash || '').replace('#', '');
     return TABS.some(function (t) { return t[0] === h; }) ? h : 'commandes';

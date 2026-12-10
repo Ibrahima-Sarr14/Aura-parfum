@@ -1,0 +1,78 @@
+{
+  "_lisezmoi": "Textes des pages. Chaque texte peut contenir {{brand}}, {{city}}, {{area}}, {{address}}… Modifier puis lancer : python tools/construire.py. Explications : boutique/LISEZMOI.md (section Textes).",
+  "accueil": {
+    "titre": "{{brand}} — Révélez votre identité · Parfumerie à {{city}}",
+    "description": "Parfumerie aux {{address}} : Kurkdjian, Tom Ford, Creed, Parfums de Marly, Lattafa… Formats découverte, huiles, livraison au Sénégal, commande WhatsApp.",
+    "heroLigne1": "Votre aura,",
+    "heroLigne2": "votre signature",
+    "heroBouton": "Découvrir la collection",
+    "logoLigne1": "AURA",
+    "logoLigne2": "PARFUM",
+    "universSurtitre": "Nos univers",
+    "universTitre": "Quatre façons de se révéler",
+    "selectionSurtitre": "Sélection Aura",
+    "selectionTitre": "Les incontournables",
+    "nouveautesSurtitre": "Nouveautés",
+    "nouveautesTitre": "Les dernières arrivées",
+    "promotionsSurtitre": "Promotions",
+    "promotionsTitre": "Le bon moment",
+    "decouverteSurtitre": "Formats découverte · 10, 20 et 30 ml",
+    "decouverteTitre": "Essayez avant de choisir un grand flacon",
+    "huilesSurtitre": "Huiles parfumées",
+    "huilesTitre": "Au plus près de la peau",
+    "journalSurtitre": "Le journal",
+    "journalTitre": "Lectures",
+    "rituelPhrase": "Trouvez votre signature olfactive en 6 questions.",
+    "rituelBouton": "Commencer le rituel",
+    "visiteSurtitre": "La boutique",
+    "visiteTitre": "Votre aura, votre signature",
+    "visiteHoraires": "Lundi – samedi, 10 h – 20 h",
+    "visiteTexte": "Essayez sur votre peau, prenez le temps, repartez avec votre signature.",
+    "visiteBouton": "Réserver une consultation privée",
+    "lettreSurtitre": "La lettre",
+    "lettreTitre": "Recevez nos éditions confidentielles."
+  },
+  "commun": {
+    "imagePartageAlt": "Logo {{brand}} : « Votre aura, votre signature. »"
+  },
+  "boutique": {
+    "titre": "Boutique — {{brand}}, parfumerie à {{city}}",
+    "description": "Parfums et huiles parfumées à {{city}} : recherche, filtres par genre, famille, maison, prix et formats découverte. Livraison partout au Sénégal, commande WhatsApp."
+  },
+  "parfum": {
+    "titre": "Parfum — {{brand}}, parfumerie à {{city}}",
+    "description": "Pyramide olfactive, sillage, tenue, parfumeur et prix en FCFA. Ajoutez au panier ou réservez un essai en boutique à {{city}}."
+  },
+  "panier": {
+    "titre": "Panier — {{brand}}, parfumerie à {{city}}",
+    "description": "Votre panier {{brand}} : vérifiez vos parfums, ajustez les quantités, puis passez commande."
+  },
+  "commande": {
+    "titre": "Commande — {{brand}}, parfumerie à {{city}}",
+    "description": "Finalisez votre commande {{brand}} : coordonnées, livraison à {{city}}, au Sénégal ou en retrait, moyen de paiement et confirmation."
+  },
+  "compte": {
+    "titre": "Mon compte — {{brand}}, parfumerie à {{city}}",
+    "description": "Votre espace {{brand}} : commandes, liste de désirs et coordonnées de livraison."
+  },
+  "contact": {
+    "titre": "Contact — {{brand}}, parfumerie à {{city}}",
+    "description": "Contactez {{brand}}, aux {{area}} à {{city}} : adresse, horaires, téléphone et WhatsApp. Réservez une consultation olfactive privée."
+  },
+  "maison": {
+    "titre": "La Maison — {{brand}}, parfumerie à {{city}}",
+    "description": "L'histoire d'{{brand}}, parfumerie des {{area}}, à {{city}} : le sens du nom, le choix des maisons, la tenue sous notre climat, le temps du conseil."
+  },
+  "maisons": {
+    "titre": "Maisons — {{brand}}, parfumerie à {{city}}",
+    "description": "Les maisons en rayon chez {{brand}} à {{city}} : Maison Francis Kurkdjian, Parfums de Marly, Creed, Tom Ford, Byredo, Chanel, Dior, Lattafa, Al Haramain et d'autres."
+  },
+  "journal": {
+    "titre": "Journal — {{brand}}, parfumerie à {{city}}",
+    "description": "Matières, conseils et culture du parfum, écrits depuis {{city}} : l'oud, la rose, la garde-robe olfactive, le sillage sous la chaleur."
+  },
+  "rituel": {
+    "titre": "Le Rituel — Votre signature en 6 questions · {{brand}}",
+    "description": "Six questions sur vos moments, vos souvenirs et vos matières préférées. Nous proposons trois parfums de la boutique faits pour vous."
+  }
+}

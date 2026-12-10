@@ -11,6 +11,7 @@ construire.py — Construit le site à partir du dossier boutique/.
   boutique/catalogue.csv, variantes.csv,
   marques.csv, articles.json           ->  assets/js/data.js (+ data/*.json)
   boutique/theme.json                  ->  assets/css/theme.css (+ logos, favicons)
+  boutique/textes.json, "modules"      ->  textes et modules activables des pages
 Détails : tools/catalogue.py, tools/theme.py.
 
 Les pages de la racine sont GÉNÉRÉES : modifiez les gabarits de
@@ -25,6 +26,7 @@ import base64, io, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import catalogue  # noqa: E402  (tools/catalogue.py)
 import theme  # noqa: E402  (tools/theme.py)
+import modules  # noqa: E402  (tools/modules.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "boutique", "boutique.json")
@@ -40,7 +42,7 @@ CONNUS = {
     "brand", "brandCaps", "slogan", "tagline", "siteUrl", "HERO_MODE", "introBottle",
     "supabaseUrl", "supabaseAnonKey", "phone", "whatsapp", "phoneDisplay", "email",
     "address", "area", "city", "hours", "coords", "demoPrices", "claims", "payments", "delivery",
-    "catalogue",
+    "catalogue", "modules",
 }
 # Réglages qui servent seulement à la construction : jamais copiés dans config.js
 CONSTRUCTION = {"catalogue"}
@@ -199,9 +201,11 @@ def echapper(v):
             .replace(">", "&gt;").replace('"', "&quot;"))
 
 
-def generer_pages(c, r):
+def generer_pages(c, r, mods=None, textes=None):
     """{nom: contenu} pour chaque gabarit ; les erreurs vont dans le rapport."""
     pages = {}
+    mods = mods if mods is not None else {k: True for k in modules.MODULES}
+    eteintes = {p for k, (_, p) in modules.MODULES.items() if p and not mods[k]}
     if not os.path.isdir(GABARITS):
         r.err("modele/pages", "dossier des gabarits introuvable")
         return pages
@@ -209,6 +213,11 @@ def generer_pages(c, r):
         if not nom.endswith(".html") or nom.startswith("."):
             continue
         texte = lire(os.path.join(GABARITS, nom))
+        if nom in eteintes:
+            v = re.search(r"\?v=([A-Za-z0-9]+)", texte)
+            pages[nom] = modules.page_indisponible(echapper(c.get("brand", "")), v.group(1) if v else "")
+            continue
+        texte = modules.appliquer(nom, texte, mods, textes or {}, echapper, r)
 
         def remplacer(m, nom=nom):
             k = m.group(1)
@@ -256,7 +265,9 @@ def main(argv):
             if k in contexte:
                 r.err("boutique.json " + k, "nom réservé aux images du thème (theme.json)")
             contexte[k] = v
-    pages = generer_pages(contexte, r)
+    mods = modules.actifs(c, r)
+    textes = modules.lire_textes(ROOT, r)
+    pages = generer_pages(contexte, r, mods, textes)
     produits, marques, articles = catalogue.construire(ROOT, c, r)
     for a in r.avertissements:
         print("  avertissement  " + a)
@@ -285,6 +296,7 @@ def main(argv):
           % (len(sorties), "tous inchangés" if not a_changer else "régénérés : " + noms))
     print("Paiements : %d · zones de livraison : %d · prix de démonstration : %s"
           % (len(c["payments"]), len(c["delivery"]), "oui" if c.get("demoPrices") else "non"))
+    print("Modules : %s" % ", ".join(k + ("" if v else " (désactivé)") for k, v in mods.items()))
     print("Catalogue : %d produits · %d formats · %d marques · %d articles"
           % (len(produits), sum(len(p["sizes"]) for p in produits), len(marques), len(articles)))
     return 0

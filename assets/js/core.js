@@ -17,6 +17,8 @@
 
   /* Mention de confiance activée par le marchand (config.js → claims) */
   T.claim = function (k) { return !!(T.config.claims && T.config.claims[k] === true); };
+  /* Modules activables (boutique.json → modules) : absent = actif. */
+  T.module = function (k) { return !(T.config.modules && T.config.modules[k] === false); };
 
   /* ---------- Formatage ---------- */
   /* Prix absent (null, format pas encore tarifé) : jamais « NaN FCFA ».

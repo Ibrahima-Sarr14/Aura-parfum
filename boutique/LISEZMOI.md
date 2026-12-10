@@ -64,6 +64,38 @@ Séparateur « ; », encodage UTF-8. Dans une cellule, les listes (notes, images
 
 L'outil vérifie chaque ligne : identifiants en double, prix non numériques, promotion supérieure au prix, format en double, image introuvable, marque absente, etc. Les messages donnent le fichier, la ligne et la colonne.
 
+## Modules (`boutique.json` → `modules`)
+
+Chaque module vaut `true` (actif) ou `false`. S'il est absent, il est actif.
+
+| Module | Ce qu'il contrôle |
+|---|---|
+| `huiles` | Lien « Huiles » du menu et section Huiles de l'accueil. |
+| `marques` | Page Maisons (`maisons.html`) et ses liens. |
+| `rituel` | Questionnaire Le Rituel (`rituel.html`), son lien et sa section sur l'accueil. |
+| `journal` | Journal (`journal.html`), son lien et sa section sur l'accueil. |
+| `compte` | Espace client (`compte.html`) : icône de l'en-tête, liens « Mon compte » et « Mes commandes ». |
+| `favoris` | Cœurs « liste de désirs » sur les produits et onglet du compte. Nécessite `compte`. |
+| `newsletter` | Inscription à la lettre en bas de l'accueil. |
+
+Un module désactivé :
+- ses liens disparaissent du menu, du pied de page et des pages ;
+- sa page, s'il en a une, est remplacée par une courte page « non disponible » qui renvoie vers l'accueil et n'est pas indexée par les moteurs de recherche ;
+- son code reste dans le modèle : on le réactive en remettant `true`.
+
+Désactiver `huiles` ne retire pas les huiles du catalogue : pour cela, retirez leurs lignes de `catalogue.csv`.
+
+## Textes (`textes.json`)
+
+Les textes de présentation se règlent dans `boutique/textes.json`, rangés par page :
+- titre et description de chaque page (onglet, résultats de recherche, partage sur WhatsApp ou Facebook) ;
+- sous `accueil`, les titres et surtitres des sections, les boutons, le texte de la carte « La boutique » et les deux lignes du logo dessiné ;
+- sous `commun`, le texte alternatif de l'image de partage.
+
+Un texte peut contenir des champs de `boutique.json` : `{{brand}}`, `{{city}}`, `{{area}}`, `{{address}}`… Le surtitre et la phrase de l'accueil viennent de `tagline` et `slogan`.
+
+Les textes longs des pages La Maison, Contact et Le Rituel restent dans les gabarits (`modele/pages/`).
+
 ## Thème (`theme.json`)
 
 L'apparence (couleurs, polices, logos) se règle dans `boutique/theme.json`. L'outil en tire `assets/css/theme.css`, chargé après les autres feuilles de style.

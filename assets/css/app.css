@@ -343,6 +343,7 @@ html.lenis, html.lenis body { height: auto; }
   .p-card__notes { font-size: 13px; color: var(--gray-50); line-height: 1.45; }
   .p-card__price { margin-top: auto; padding-top: 12px; font-size: 15px; font-weight: 500; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
   .p-card__price s { font-weight: 400; }
+  .sans-favoris .p-card__wish, .sans-favoris .pd__wish { display: none; }
   .p-card__wish {
     position: absolute; top: 8px; right: 8px; z-index: 2; width: 48px; height: 48px;
     display: grid; place-items: center; font-size: 18px; color: var(--ivory);
