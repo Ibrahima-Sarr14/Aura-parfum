@@ -12,6 +12,12 @@
   T.mark = function (cls) {
     return '<img class="logo-mark' + (cls ? ' ' + cls : '') + '" src="' + T.esc(cfg.logoMark || 'assets/img/logo-aura-rond.webp') + '" alt="" width="512" height="512" decoding="async">';
   };
+  /* Logo horizontal de l'en-tête (theme.json → logoHorizontal, facultatif).
+     Sans lui : médaillon + nom en texte, comme avant. Le médaillon reste dans
+     l'en-tête pour les très petits écrans (CSS : .brand--logo). */
+  T.logoHorizontal = function () {
+    return '<img class="logo-horiz" src="' + T.esc(cfg.logoHorizontal) + '" alt="" width="414" height="100" decoding="async" fetchpriority="high">';
+  };
   T.logoFull = function () {
     return '<img class="logo-full" src="' + T.esc(cfg.logoFull || 'assets/img/logo-aura.webp') + '" alt="" width="700" height="560" loading="lazy" decoding="async">';
   };
@@ -39,7 +45,8 @@
   header.innerHTML =
     '<p class="topbar">' + (cfg.bandeau ? '<strong class="tb-demo">' + T.esc(cfg.bandeau) + '</strong>' : '<span class="tb-long">Livraison partout au Sénégal</span><span class="tb-short">Livraison au Sénégal</span>') + '<span class="sep" aria-hidden="true">·</span><a href="' + T.waLink('Bonjour ' + cfg.brand + ', je souhaite passer commande.') + '" rel="noopener"><span class="tb-long">Commandez directement sur WhatsApp</span><span class="tb-short">Commander sur WhatsApp</span></a></p>' +
     '<div class="wrap">' +
-      '<a class="brand" href="index.html" aria-label="' + T.esc(cfg.brand) + ', retour à l\'accueil">' + T.mark() + '<span class="brand__name">' + T.esc(cfg.brand) + '</span></a>' +
+      '<a class="brand' + (cfg.logoHorizontal ? ' brand--logo' : '') + '" href="index.html" aria-label="' + T.esc(cfg.brand) + ', retour à l\'accueil">' + T.mark() +
+        (cfg.logoHorizontal ? T.logoHorizontal() : '<span class="brand__name">' + T.esc(cfg.brand) + '</span>') + '</a>' +
       '<nav class="nav" aria-label="Navigation principale">' +
         NAV.map(function (n) { return '<a href="' + n[0] + '"' + cur(n[0]) + '>' + n[1] + '</a>'; }).join('') +
       '</nav>' +

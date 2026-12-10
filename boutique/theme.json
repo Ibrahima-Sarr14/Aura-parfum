@@ -28,11 +28,12 @@
     "texte": "hanken-grotesk"
   },
   "images": {
-    "logoRond": "assets/img/logo-aura-rond.webp",
-    "logoComplet": "assets/img/logo-aura.webp",
-    "favicon32": "assets/img/favicon-32.png",
-    "favicon64": "assets/img/favicon-64.png",
-    "appleTouch": "assets/img/apple-touch-icon.png",
-    "imagePartage": "assets/img/og-aura.jpg"
+    "logoRond": "assets/img/marque/logo-aura-medaillon.svg",
+    "logoComplet": "assets/img/marque/logo-aura-vertical.svg",
+    "logoHorizontal": "assets/img/marque/logo-aura-horizontal.svg",
+    "favicon32": "assets/img/marque/favicon-aura-32.png",
+    "favicon64": "assets/img/marque/favicon-aura-64.png",
+    "appleTouch": "assets/img/marque/apple-touch-icon-aura.png",
+    "imagePartage": "assets/img/marque/og-aura-ap.jpg"
   }
 }

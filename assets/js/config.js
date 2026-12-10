@@ -119,8 +119,9 @@ window.AURA_CONFIG = {
       "pickup": true
     }
   ],
-  "logoMark": "assets/img/logo-aura-rond.webp",
-  "logoFull": "assets/img/logo-aura.webp",
+  "logoMark": "assets/img/marque/logo-aura-medaillon.svg",
+  "logoFull": "assets/img/marque/logo-aura-vertical.svg",
+  "logoHorizontal": "assets/img/marque/logo-aura-horizontal.svg",
   "mots": {
     "produit": "parfum",
     "produits": "parfums",

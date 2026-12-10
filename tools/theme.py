@@ -38,7 +38,8 @@ POLICES = {
 }
 # Image du thème -> champ disponible dans les gabarits ({{favicon32}}…) et config.js
 IMAGES = ["logoRond", "logoComplet", "favicon32", "favicon64", "appleTouch", "imagePartage"]
-IMAGES_FACULTATIVES = ["imageAccueil"]  # image fixe de l'accueil (HERO_MODE « image »)
+IMAGES_FACULTATIVES = ["imageAccueil",    # image fixe de l'accueil (HERO_MODE « image »)
+                       "logoHorizontal"]  # logo horizontal de l'en-tête (sinon médaillon + nom)
 
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 # Dossier du modèle : les polices y sont, et sont copiées dans une autre boutique

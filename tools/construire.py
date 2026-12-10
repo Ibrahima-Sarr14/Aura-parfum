@@ -248,6 +248,8 @@ def generer_config(c, t=None, textes=None):
         publics["logoFull"] = t["images"]["logoComplet"]
         if t["images"].get("imageAccueil"):  # HERO_MODE « image »
             publics["imageAccueil"] = t["images"]["imageAccueil"]
+        if t["images"].get("logoHorizontal"):  # en-tête : logo horizontal (emblème + nom)
+            publics["logoHorizontal"] = t["images"]["logoHorizontal"]
     mots = (textes or {}).get("mots")
     if isinstance(mots, dict):  # vocabulaire des scripts (core.js : T.mot)
         publics["mots"] = {k: v for k, v in mots.items() if not k.startswith("_")}
