@@ -31,6 +31,10 @@
     nouvelle: 'Reçue — en attente de confirmation', confirmee: 'Confirmée', payee: 'Payée',
     expediee: 'Expédiée', livree: 'Livrée', annulee: 'Annulée'
   };
+  /* Ancien libellé local, trop affirmatif : le site ne sait pas si le message est parti. */
+  var OLD_STATUS = 'Envoyée sur WhatsApp — en attente de confirmation';
+  function statusOf(o) { return o.status === OLD_STATUS ? 'À envoyer sur WhatsApp' : (o.status || 'En attente'); }
+  function waOf(o) { return typeof o.whatsapp === 'string' && /^https:\/\/wa\.me\//.test(o.whatsapp) ? o.whatsapp : ''; }
   function fromRemote(r) {
     return { id: r.order_ref, at: r.created_at, items: r.items || [], total: r.total_xof,
       status: STATUS[r.status] || r.status, delivery: r.delivery_address || {} };
@@ -63,7 +67,9 @@
           '<div class="order__thumbs">' + thumbs + '</div></div>' +
         '<div style="text-align:right">' +
           '<p class="price">' + T.fmt(o.total) + '</p>' +
-          '<p class="order__meta">' + T.esc(o.status || 'En attente') + '</p></div>' +
+          '<p class="order__meta">' + T.esc(statusOf(o)) + '</p>' +
+          (waOf(o) ? '<p class="order__meta"><a class="link-u" href="' + T.esc(waOf(o)) + '" target="_blank" rel="noopener">Envoyer sur WhatsApp</a></p>' : '') +
+        '</div>' +
       '</article>';
     }).join('');
   }

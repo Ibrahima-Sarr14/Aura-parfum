@@ -128,6 +128,15 @@
 
   /* ============================ ÉTAT ============================ */
   var draft = T.ls.get(DRAFT, {}) || {};
+  /* Coordonnées enregistrées dans « Mon compte » : elles complètent les champs
+     que le brouillon laisse vides (la saisie en cours reste prioritaire). */
+  (function () {
+    var p = T.ls.get(T.cle('profile'), null);
+    if (!p || typeof p !== 'object') return;
+    [['nom', 'full_name'], ['telephone', 'phone'], ['adresse', 'address']].forEach(function (c) {
+      if (!draft[c[0]] && typeof p[c[1]] === 'string' && p[c[1]].trim()) draft[c[0]] = p[c[1]].trim();
+    });
+  })();
   var form = null, sumEl = null, submitting = false;
 
   function saveDraft() {
@@ -340,7 +349,7 @@
     if (!T.cart.count()) { renderEmpty(); return; }
     submitting = true;
     btn.disabled = true; btn.classList.add('is-busy');
-    btn.innerHTML = '<span class="spin" aria-hidden="true"></span>Envoi de la commande…';
+    btn.innerHTML = '<span class="spin" aria-hidden="true"></span>Ouverture de WhatsApp…';
 
     var lines = T.cart.lines();
     var order = {
@@ -352,19 +361,20 @@
         adresse: s.address, quartier: s.zone && s.zone.pickup ? '' : draft.quartier.trim(), ville: s.ville },
       payment: { method: s.pay.id, label: payLabel(s.pay, s.zone), phone: draft.telephone.trim() },
       remarks: draft.remarques.trim(),
-      status: 'Envoyée sur WhatsApp — en attente de confirmation'
+      /* Le site ne sait pas si le message a été envoyé : statut neutre. */
+      status: 'Prête — à envoyer sur WhatsApp'
     };
 
     /* WhatsApp s'ouvre dans le geste de l'utilisateur (sinon le navigateur
        bloque la fenêtre). Si c'est bloqué, l'écran suivant propose le lien. */
     var link = waLink(order);
+    order.whatsapp = link;                  // conservé avec la commande, pour la renvoyer depuis « Mon compte »
     var win = null;
     try { win = window.open(link, '_blank'); if (win) win.opener = null; } catch (err) { win = null; }
 
     Promise.resolve(T.api && T.api.saveOrder ? T.api.saveOrder(order) : null)
       .catch(function () { /* l'envoi WhatsApp reste la voie principale */ })
       .then(function () {
-        order.whatsapp = link;
         try { sessionStorage.setItem(LAST, JSON.stringify(order)); } catch (err) { /* navigation privée */ }
         T.cart.clear();
         try { localStorage.removeItem(DRAFT); } catch (err) { /* idem */ }
