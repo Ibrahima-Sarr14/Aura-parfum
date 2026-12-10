@@ -105,5 +105,8 @@
       ],
       "pickup": true
     }
-  ]
+  ],
+  "catalogue": {
+    "nouveauDepuis": 2023
+  }
 }

@@ -24,6 +24,46 @@ Dans un gabarit, `{{brand}}`, `{{city}}`, `{{siteUrl}}`, etc. sont remplacés pa
 
 Les textes éditoriaux (histoire de la maison, accroches, « Sélection Aura ») sont encore écrits dans les gabarits. Ils seront déplacés dans un fichier de textes lors d'un prochain lot.
 
+## Le catalogue (fichiers CSV, ouvrables dans Excel)
+
+Séparateur « ; », encodage UTF-8. Dans une cellule, les listes (notes, images) sont séparées par « | ». Les cases oui/non s'écrivent `oui` ou `non`. Une cellule vide veut dire « absent ».
+
+**`catalogue.csv`** : un produit par ligne.
+
+| Colonne | Rôle |
+|---|---|
+| `id` | Identifiant unique, en minuscules et tirets. Il sert dans l'adresse de la fiche : `parfum.html?id=…`. |
+| `type` | `parfum` ou `huile`. |
+| `nom`, `marque` | Nom du produit et marque. La marque doit exister dans `marques.csv`, sauf pour une fiche d'exemple. |
+| `concentration`, `genre` | Genre : `homme`, `femme` ou `mixte`. |
+| `annee`, `parfumeur` | Facultatifs. |
+| `famille_detail`, `famille` | Famille détaillée (« Ambré floral ») et grande famille (« Oriental »), qui sert aux filtres. |
+| `notes_tete`, `notes_coeur`, `notes_fond` | Notes olfactives, séparées par « \| ». |
+| `sillage`, `tenue`, `tenue_peau` | Notes de 1 à 5, par demi-points (« 4,5 » accepté). `tenue_peau` concerne les huiles. |
+| `images` | Chemins des photos (ex. `img/produits/x.webp`), séparés par « \| ». La première est la photo principale. |
+| `description` | Texte de la fiche. |
+| `mise_en_avant` | `oui` : produit mis en avant sur l'accueil. |
+| `nouveau` | `oui` ou `non` pour forcer. Vide : automatique, « nouveau » si `annee` ≥ `catalogue.nouveauDepuis` (dans `boutique.json`). |
+| `exemple` | `oui` : fiche d'exemple, avec un badge « Exemple » ; elle ne peut pas être ajoutée au panier. |
+| `fond_clair` | `oui` si la photo est un packshot sur fond clair : elle est alors affichée en entier, sans recadrage. Vide : détection automatique si Pillow est installé, sinon `non`. |
+| `histoire`, `caractere` | Textes facultatifs de la fiche. Ne les remplir qu'avec des informations sûres. |
+
+**`variantes.csv`** : un format par ligne (contenance et prix).
+
+| Colonne | Rôle |
+|---|---|
+| `id_produit` | L'`id` du produit dans `catalogue.csv`. |
+| `ml` | Contenance, nombre entier. |
+| `prix` | En FCFA, nombre entier (`259000`, ou `259 000`). **Vide : « Prix bientôt », et le format ne peut pas être acheté.** |
+| `prix_promo` | Facultatif ; doit être inférieur au prix. Il allume le badge promotion. |
+| `decouverte` | `oui` pour un format découverte (10, 20, 30 ml…). |
+
+**`marques.csv`** : `nom`, `pays`, `annee`, `phrase`, `logo`, `logo2` (chemins d'images) et `sur_commande` (`oui` : marque sans référence en rayon, commandée à la demande).
+
+**`articles.json`** : les articles du journal. Chaque article contient `id`, `kicker`, `title`, `date` (AAAA-MM-JJ), `reading` (minutes), `image`, `alt`, `excerpt`, `body` (liste de paragraphes) et, si besoin, `inline` (image dans l'article).
+
+L'outil vérifie chaque ligne : identifiants en double, prix non numériques, promotion supérieure au prix, format en double, image introuvable, marque absente, etc. Les messages donnent le fichier, la ligne et la colonne.
+
 ## Identité
 
 | Champ | Rôle |
@@ -71,6 +111,12 @@ Ces champs sont la seule source du numéro et de l'adresse : pied de page, page 
 |---|---|
 | `demoPrices` | `true` tant que les prix du catalogue ne sont pas les vrais tarifs. La mention « Prix de démonstration » apparaît alors sur la fiche produit, à la commande, dans le message WhatsApp et dans le pied de page. |
 | `claims.authenticite` | À passer à `true` **seulement** si la boutique peut justifier « flacons authentiques », « circuits officiels » et « qualité garantie ». Avec `false`, une formulation neutre s'affiche à la place. |
+
+## Catalogue
+
+| Champ | Rôle |
+|---|---|
+| `catalogue.nouveauDepuis` | Année à partir de laquelle un produit est marqué « nouveau » automatiquement. Ce réglage sert à la construction ; il n'est pas copié dans le site. |
 
 ## Paiement
 

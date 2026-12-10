@@ -1,0 +1,67 @@
+[
+  {
+    "id": "oud-langage-dakar",
+    "kicker": "Matières",
+    "title": "L'oud, une présence avant la parole",
+    "date": "2026-09-02",
+    "reading": 6,
+    "image": "img/produits/alharamain-amber-oud-dubai-night.webp",
+    "alt": "Flacon Amber Oud d'Al Haramain posé sur des copeaux de bois d'oud, fumée et safran",
+    "excerpt": "Brûlé en copeaux pour les grands jours, porté en extrait au quotidien : l'oud annonce quelqu'un avant qu'il n'entre.",
+    "inline": {
+      "image": "img/HERO-SECTION/calligraphie-oud.webp",
+      "alt": "Calligraphie arabe dorée : « parfum d'oud »",
+      "caption": "عطر العود — « parfum d'oud », en calligraphie arabe."
+    },
+    "body": [
+      "À Dakar, l'oud était là bien avant les flacons. On le brûlait pour les baptêmes, les mariages, la prière du vendredi. C'est d'abord un bois : l'aquilaria, blessé par un champignon, qui fabrique pour se défendre une résine sombre et précieuse.",
+      "Les parfumeurs l'ont ensuite taillé chacun à leur main. Tom Ford le polit à la cardamome dans Oud Wood. Initio le garde brut et safrané dans Oud for Greatness. Lattafa l'ouvre à tous avec Bade'e Al Oud, à moins de vingt mille francs.",
+      "Commencez par un oud adouci, puis allez vers les versions plus franches. La peau s'y fait vite, et ceux qui l'adoptent en font rarement autre chose qu'une signature."
+    ]
+  },
+  {
+    "id": "garde-robe-olfactive",
+    "kicker": "Le Rituel",
+    "title": "Trois flacons pour une identité",
+    "date": "2026-08-18",
+    "reading": 5,
+    "image": "img/produits/lattafa-fakhar.webp",
+    "alt": "Quatre flacons Fakhar de Lattafa sur des socles orange",
+    "excerpt": "Un parfum pour le jour, un pour le soir, et celui qu'on ne quitte plus. Trois choix suffisent, s'ils sont justes.",
+    "body": [
+      "Trois flacons tiennent une année entière : un parfum de jour, net et mesuré ; un parfum de soir, plus dense, plus lent ; et une signature, celle que la main reprend sans y penser.",
+      "Le jour aime les agrumes, le vétiver, les notes marines. Le soir appelle l'ambre, le tabac, l'oud. La signature, elle, ne se choisit pas sur une mouillette : elle se révèle sur votre peau, au bout de quelques heures.",
+      "Commencez par les formats découverte : dix millilitres suffisent pour vivre un parfum une semaine entière, avant de lui confier un grand flacon."
+    ]
+  },
+  {
+    "id": "sillage-chaleur",
+    "kicker": "Conseils",
+    "title": "Faire durer son sillage sous la chaleur",
+    "date": "2026-07-30",
+    "reading": 4,
+    "image": "img/HERO-SECTION/flacon-serpent-or.webp",
+    "alt": "Flacon doré entouré d'un serpent en métal, devant son étui blanc texturé",
+    "excerpt": "Sous le soleil de Dakar, un parfum s'exprime plus fort puis s'efface plus vite. Quatre gestes pour qu'il reste.",
+    "body": [
+      "La chaleur amplifie un parfum la première heure, puis l'épuise. Un extrait ou une eau de parfum tiennent mieux qu'une eau de toilette ; une huile parfumée, posée à même la peau, reste plus près de vous encore.",
+      "Appliquez sur une peau hydratée, avec une crème sans parfum : le gras retient les molécules. Visez les points chauds, le cou, l'intérieur des poignets, le creux des coudes, sans frotter.",
+      "Une vaporisation sur les vêtements prolonge le sillage d'une demi-journée. Et gardez vos flacons à l'ombre, loin de la voiture : la lumière abîme le jus en quelques semaines."
+    ]
+  },
+  {
+    "id": "rose-mille-visages",
+    "kicker": "Matières",
+    "title": "La rose, mille façons de s'affirmer",
+    "date": "2026-07-08",
+    "reading": 7,
+    "image": "img/produits/pdm-delina-exclusif-2.webp",
+    "alt": "Flacon rose Delina Exclusif de Parfums de Marly entouré de diamants",
+    "excerpt": "Litchi chez Delina, oud chez Oud Satin Mood, premier rôle chez Amethyst : trois roses que tout oppose.",
+    "body": [
+      "Une rose compte plusieurs centaines de molécules. Chaque parfumeur en éclaire quelques-unes, et la fleur change de caractère : tendre ici, impérieuse là.",
+      "Chez Parfums de Marly, Delina Exclusif l'associe au litchi et à l'encens. Chez Maison Francis Kurkdjian, Oud Satin Mood la couche sur un oud vanillé. Chez Lattafa, Bade'e Al Oud Amethyst la place devant l'oud plutôt que derrière.",
+      "Portez-les l'une après l'autre, un jour chacune : après cette semaine-là, on ne dit plus « je n'aime pas la rose »."
+    ]
+  }
+]

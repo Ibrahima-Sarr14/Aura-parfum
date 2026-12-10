@@ -8,7 +8,9 @@ construire.py — Construit le site à partir du dossier boutique/.
 Étapes :
   boutique/boutique.json               ->  assets/js/config.js
   modele/pages/*.html + boutique.json  ->  les pages *.html à la racine
-Les étapes suivantes (catalogue, thème) s'ajouteront ici.
+  boutique/catalogue.csv, variantes.csv,
+  marques.csv, articles.json           ->  assets/js/data.js (+ data/*.json)
+L'étape suivante (thème) s'ajoutera ici. Détail du catalogue : tools/catalogue.py.
 
 Les pages de la racine sont GÉNÉRÉES : modifiez les gabarits de
 modele/pages/, jamais les pages de la racine (elles seraient écrasées).
@@ -19,9 +21,14 @@ Python 3 seul, aucune bibliothèque externe.
 """
 import base64, io, json, os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import catalogue  # noqa: E402  (tools/catalogue.py)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "boutique", "boutique.json")
 OUT_CONFIG = os.path.join(ROOT, "assets", "js", "config.js")
+OUT_DATA = os.path.join(ROOT, "assets", "js", "data.js")
+OUT_JSON = os.path.join(ROOT, "data")
 GABARITS = os.path.join(ROOT, "modele", "pages")
 REPERE = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 
@@ -30,7 +37,10 @@ CONNUS = {
     "brand", "brandCaps", "slogan", "tagline", "siteUrl", "HERO_MODE", "introBottle",
     "supabaseUrl", "supabaseAnonKey", "phone", "whatsapp", "phoneDisplay", "email",
     "address", "area", "city", "hours", "coords", "demoPrices", "claims", "payments", "delivery",
+    "catalogue",
 }
+# Réglages qui servent seulement à la construction : jamais copiés dans config.js
+CONSTRUCTION = {"catalogue"}
 CLAIMS_CONNUES = {"authenticite"}
 HERO_MODES = {"webgl", "video"}
 
@@ -174,7 +184,7 @@ def verifier(c, r):
 
 
 def generer_config(c):
-    publics = {k: v for k, v in c.items() if not k.startswith("_")}
+    publics = {k: v for k, v in c.items() if not k.startswith("_") and k not in CONSTRUCTION}
     return ENTETE + "window.AURA_CONFIG = " + json.dumps(publics, ensure_ascii=False, indent=2) + ";\n"
 
 
@@ -234,6 +244,7 @@ def main(argv):
     r = Rapport()
     verifier(c, r)
     pages = generer_pages(c, r)
+    produits, marques, articles = catalogue.construire(ROOT, c, r)
     for a in r.avertissements:
         print("  avertissement  " + a)
     for e in r.erreurs:
@@ -244,6 +255,10 @@ def main(argv):
     sorties = {OUT_CONFIG: generer_config(c)}
     for nom, texte in pages.items():
         sorties[os.path.join(ROOT, nom)] = texte
+    sorties[OUT_DATA] = catalogue.data_js(produits, marques, articles)
+    sorties[os.path.join(OUT_JSON, "parfums.json")] = catalogue.json_texte(produits)
+    sorties[os.path.join(OUT_JSON, "maisons.json")] = catalogue.json_texte(marques)
+    sorties[os.path.join(OUT_JSON, "articles.json")] = catalogue.json_texte(articles)
     a_changer = [ch for ch, t in sorties.items() if not os.path.exists(ch) or lire(ch) != t]
     noms = ", ".join(os.path.relpath(ch, ROOT).replace(os.sep, "/") for ch in a_changer)
     if seulement_verifier:
@@ -257,6 +272,8 @@ def main(argv):
           % (len(sorties), "tous inchangés" if not a_changer else "régénérés : " + noms))
     print("Paiements : %d · zones de livraison : %d · prix de démonstration : %s"
           % (len(c["payments"]), len(c["delivery"]), "oui" if c.get("demoPrices") else "non"))
+    print("Catalogue : %d produits · %d formats · %d marques · %d articles"
+          % (len(produits), sum(len(p["sizes"]) for p in produits), len(marques), len(articles)))
     return 0
 
 
