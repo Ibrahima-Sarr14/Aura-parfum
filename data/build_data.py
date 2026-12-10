@@ -307,6 +307,18 @@ for p in PARFUMS:
     p["type"] = "parfum"
     p["provisoire"] = False
 
+# Textes éditoriaux optionnels des fiches, vides par défaut : rien ne s'affiche
+# tant qu'ils ne sont pas remplis. Ne les remplir qu'avec des informations sûres.
+#   "histoire"  : présentation du parfum (affichée sous « L'esprit du parfum »)
+#   "caractere" : son caractère, son style
+TEXTES = {
+    # "creed-aventus": {"histoire": "…", "caractere": "…"},
+}
+for p in PARFUMS:
+    for k, v in TEXTES.get(p["id"], {}).items():
+        if k in ("histoire", "caractere") and v:
+            p[k] = v
+
 def M(name, pays, annee, phrase, logo=None, logo2=None, on_order=False):
     return {"name": name, "pays": pays, "annee": annee, "phrase": phrase,
             "logo": ("img/maisons/" + webp(logo)) if logo else None,

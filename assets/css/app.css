@@ -170,6 +170,10 @@ html.lenis, html.lenis body { height: auto; }
   /* Transitions de page (Chrome/Edge 126+) ; ailleurs, fondu CSS */
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 400ms; }
+  /* Carte -> fiche : la photo cliquée glisse jusqu'à sa place dans la fiche
+     (et revient au retour). Même cadrage que la page, sans étirement. */
+  ::view-transition-group(pd-photo) { animation-duration: 560ms; animation-timing-function: cubic-bezier(0.22, 0.8, 0.2, 1); }
+  ::view-transition-old(pd-photo), ::view-transition-new(pd-photo) { height: 100%; object-fit: cover; animation-duration: 420ms; }
   @supports not (view-transition-name: none) {
     body { animation: page-in 400ms var(--ease-out) both; }
   }
@@ -327,6 +331,11 @@ html.lenis, html.lenis body { height: auto; }
     transform: translateY(101%); transition: transform var(--t-std) var(--ease-out);
   }
   .p-card:hover .p-card__cta, .p-card__link:focus-visible .p-card__cta { transform: none; }
+  .p-card__media.is-vt .p-card__cta { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .p-card__media { transition: transform 160ms var(--ease-out); }
+    .p-card__link:active .p-card__media { transform: scale(0.985); }
+  }
   .p-card__body { padding: 18px 18px 22px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
   .p-card__maison { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray-50); }
   .p-card__name { font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.1; }
@@ -520,7 +529,7 @@ html.lenis, html.lenis body { height: auto; }
   .pd__h { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gray-50); margin-bottom: 12px; font-family: var(--font-sans); }
   /* Pyramide : trois étages, intitulé à gauche, notes à droite, filets or fins */
   .pyr { display: grid; gap: 0; border-top: 1px solid rgba(var(--gold-rgb), 0.28); }
-  .pyr__row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(var(--gold-rgb), 0.28); }
+  .pyr__row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(var(--gold-rgb), 0.28); }
   .pyr__row dt { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gray-50); }
   .pyr__row dd { font-family: var(--font-display); font-size: 19px; line-height: 1.4; }
   .specs { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -528,16 +537,64 @@ html.lenis, html.lenis body { height: auto; }
   .specs th { width: 34%; font-weight: 400; color: var(--gray-50); }
   .meter { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 10px; }
   .meter i { width: 16px; height: 6px; background: var(--gray-08); }
-  .meter i.on { background: var(--ink); }
-  .meter i.half { background: linear-gradient(90deg, var(--ink) 50%, var(--gray-08) 50%); }
+  .meter i.on { background: var(--gold); }
+  .meter i.half { background: linear-gradient(90deg, var(--gold) 50%, var(--gray-08) 50%); }
   .pd__sticky { display: none; }
+
+  /* ---------- Fiche : favori à côté de WhatsApp ---------- */
+  .pd__actions { display: flex; gap: 12px; align-items: stretch; }
+  .pd__actions .btn--wa { flex: 1; width: auto; }
+  .pd__wish { flex: none; display: grid; place-items: center; width: 52px; min-height: 52px; border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold-hi); font-size: 18px; transition: border-color var(--t-hover), background var(--t-hover); }
+  .pd__wish:hover { border-color: var(--gold); }
+  .pd__wish[aria-pressed="true"] { background: rgba(var(--gold-rgb), 0.12); border-color: var(--gold); }
+  .pd__wish [data-wish-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pd__actions .pd__wish:only-child { width: auto; padding-inline: 18px; }
+
+  /* ---------- Fiche : en-tête (retour + fil d'Ariane) ---------- */
+  .pd-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; margin-bottom: 12px; }
+  .pd-top .crumbs { margin-bottom: 0; }
+  .pd-back { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-hi); }
+  .pd-back:hover span { transform: translateX(-3px); }
+  .pd-back span { transition: transform var(--t-hover); }
+  /* Téléphone : « Retour » suffit, le fil d'Ariane prenait deux lignes au-dessus de la photo */
+  @media (max-width: 640px) { .pd-top .crumbs { display: none; } .pd-top { margin: -8px 0 8px; } }
+
+  /* ---------- Fiche : lecture (esprit, pyramide, caractéristiques) ---------- */
+  .pd-more { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(48px, 6vw, 96px) clamp(40px, 6vw, 112px); padding-block: clamp(56px, 8vw, 120px) clamp(24px, 4vw, 48px); margin-top: clamp(24px, 4vw, 56px); border-top: 1px solid rgba(var(--gold-rgb), 0.22); }
+  .pd-more__h { font-family: var(--font-sans); font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-hi); margin-bottom: 20px; }
+  .pd-esprit { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 112px); align-items: start; }
+  .pd-esprit__quote p { font-family: var(--font-display); font-size: clamp(1.6rem, 2.9vw, 2.5rem); line-height: 1.22; font-weight: 400; max-width: 24ch; text-wrap: balance; }
+  .pd-esprit__body { display: grid; gap: 22px; padding-top: 4px; }
+  .pd-esprit__text { font-size: 16px; line-height: 1.7; color: var(--gray-60); max-width: 52ch; }
+  .pd-traits { display: grid; border-top: 1px solid rgba(var(--gold-rgb), 0.28); }
+  .pd-trait { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid rgba(var(--gold-rgb), 0.28); }
+  .pd-trait dt { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gray-50); }
+  .pd-trait dd { font-family: var(--font-display); font-size: 19px; line-height: 1.4; }
+  .pd-trait dd small { display: block; margin-top: 4px; font-family: var(--font-sans); font-size: 13px; color: var(--gray-50); }
+  .pd-trait__m { display: flex; align-items: center; gap: 12px; font-family: var(--font-sans); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .pd-trait__m + .pd-trait__m { margin-top: 8px; }
+  .pd-trait__m > span:first-child { width: 4.5rem; color: var(--gray-60); }
+  .pd-trait__m .meter { margin-right: 4px; }
+  .pyr__row dd { text-wrap: pretty; }
+  @media (max-width: 860px) {
+    .pd-more { grid-template-columns: minmax(0, 1fr); }
+    .pd-esprit { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .pd-trait, .pyr__row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .pd-trait__m > span:first-child { width: 4.2rem; }
+  }
   @media (max-width: 860px) {
     /* minmax(0, 1fr) : la colonne ne s'élargit plus au contenu (débordait de 27 px à 360 px) */
     .pd { grid-template-columns: minmax(0, 1fr); }
     .pd__gallery { position: relative; top: 0; padding: 0; }
     .page-top .pd__gallery { top: 0; padding: 0; }
-    .pd__main { aspect-ratio: 1 / 1; }
-    .pd__thumbs { padding: 0 16px; }
+    /* Téléphone : 6/7, compromis entre le recadrage des photos verticales
+       et le nom du parfum visible dès l'ouverture */
+    .pd__main { aspect-ratio: 6 / 7; }
+    /* Miniatures posées sur la photo : elles ne repoussent plus le nom */
+    .pd__thumbs { position: absolute; left: 12px; bottom: 12px; z-index: 2; gap: 8px; padding: 0; }
+    .pd__thumb { width: 48px; height: 60px; border-color: rgba(var(--gold-rgb), 0.35); }
     .pd__sticky { display: flex; position: sticky; bottom: 0; z-index: 3; gap: 12px; align-items: center; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--paper); border-top: var(--line);
                   transform: translateY(100%); visibility: hidden; transition: transform 350ms var(--ease-out), visibility 0s 350ms; }
     .pd__sticky.is-on { transform: none; visibility: visible; transition: transform 350ms var(--ease-out), visibility 0s; }
@@ -651,6 +708,7 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms; animation-iteration-count: 1; transition-duration: 0.01ms; scroll-behavior: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .site-header.is-scrolled { background: var(--paper); backdrop-filter: none; }
