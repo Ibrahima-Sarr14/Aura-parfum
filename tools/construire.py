@@ -120,6 +120,10 @@ def verifier(c, r):
 
     if c.get("HERO_MODE", "webgl") not in HERO_MODES:
         r.err("HERO_MODE", "valeurs possibles : %s" % ", ".join(sorted(HERO_MODES)))
+    elif c.get("HERO_MODE") == "video" and not any(
+            os.path.exists(os.path.join(ROOT, "assets", "video", "hero-aura." + x)) for x in ("webm", "mp4")):
+        r.avert("HERO_MODE", "« video » choisi mais assets/video/hero-aura.webm et .mp4 sont absents :"
+                " l'accueil affichera l'animation 3D à la place")
 
     co = c.get("coords")
     if co is not None:
