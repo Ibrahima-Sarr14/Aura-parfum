@@ -38,8 +38,11 @@ POLICES = {
 }
 # Image du thème -> champ disponible dans les gabarits ({{favicon32}}…) et config.js
 IMAGES = ["logoRond", "logoComplet", "favicon32", "favicon64", "appleTouch", "imagePartage"]
+IMAGES_FACULTATIVES = ["imageAccueil"]  # image fixe de l'accueil (HERO_MODE « image »)
 
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+# Dossier du modèle : les polices y sont, et sont copiées dans une autre boutique
+MODELE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def rgb(h):
@@ -82,7 +85,7 @@ def lire(root, r):
     for k in ("titres", "texte"):
         if pol.get(k) not in POLICES:
             r.err("theme.json polices.%s" % k, "valeurs possibles : %s" % ", ".join(sorted(POLICES)))
-        elif POLICES[pol[k]][1] and not os.path.exists(os.path.join(root, POLICES[pol[k]][1])):
+        elif POLICES[pol[k]][1] and not os.path.exists(os.path.join(MODELE, POLICES[pol[k]][1])):
             r.err("theme.json polices.%s" % k, "fichier de police absent : %s" % POLICES[pol[k]][1])
     im = t.get("images") or {}
     for k in IMAGES:
@@ -90,6 +93,10 @@ def lire(root, r):
         if not (isinstance(v, str) and v):
             r.err("theme.json images.%s" % k, "chemin d'image obligatoire")
         elif not os.path.exists(os.path.join(root, v)):
+            r.err("theme.json images.%s" % k, "image introuvable : %s" % v)
+    for k in IMAGES_FACULTATIVES:
+        v = im.get(k)
+        if v and not os.path.exists(os.path.join(root, v)):
             r.err("theme.json images.%s" % k, "image introuvable : %s" % v)
     # Lisibilité (avertissements, seuils WCAG)
     if all(isinstance(coul.get(k), str) and HEX.match(coul[k]) for k in ("fond", "texte", "accent", "gris50")):

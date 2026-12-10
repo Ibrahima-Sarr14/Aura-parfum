@@ -113,7 +113,7 @@
       return '<li class="co-line">' +
         '<img src="' + T.esc(l.image) + '" alt="" width="56" height="70" loading="lazy" decoding="async" class="' + (l.pack ? 'is-pack' : '') + '" onerror="this.onerror=null;this.removeAttribute(\'src\')">' +
         '<div class="co-line__info"><p class="co-line__name">' + T.esc(l.name) + '</p>' +
-          '<p class="co-line__meta">' + l.ml + ' ml' + (l.decouverte ? ' (découverte)' : '') + ' · ' + l.qty + ' × ' + T.fmt(l.price) + '</p></div>' +
+          '<p class="co-line__meta">' + T.esc(T.taille(l)) + (l.decouverte ? ' (découverte)' : '') + ' · ' + l.qty + ' × ' + T.fmt(l.price) + '</p></div>' +
         '<p class="price">' + T.fmt(l.total) + '</p></li>';
     }).join('') + '</ul>';
   }
@@ -147,8 +147,8 @@
     setStep(0);
     root.innerHTML = '<div class="cart-empty">' +
       '<p class="eyebrow">Commande</p><p class="cart-empty__title">Votre panier est vide.</p>' +
-      '<p class="cart-empty__text">Ajoutez un parfum pour passer commande.</p>' +
-      '<a class="btn" href="boutique.html">Découvrir les parfums</a></div>';
+      '<p class="cart-empty__text">' + T.esc(T.mot('ajoutezUn')) + '</p>' +
+      '<a class="btn" href="boutique.html">' + T.esc(T.mot('decouvrir')) + '</a></div>';
   }
 
   function paintSummary() {
@@ -314,7 +314,7 @@
   function whatsappText(o) {
     var L = ['Bonjour ' + cfg.brand + ',', '', 'Je souhaite passer la commande suivante (réf. ' + o.id + ') :', ''];
     o.items.forEach(function (i) {
-      L.push('- ' + i.name + ' (' + i.maison + ', ' + i.ml + ' ml' + (i.decouverte ? ', format découverte' : '') + ') x ' + i.qty);
+      L.push('- ' + i.name + ' (' + i.maison + ', ' + T.taille(i) + (i.decouverte ? ', format découverte' : '') + ') x ' + i.qty);
       L.push('  Prix : ' + T.fmt(i.price) + (i.qty > 1 ? ' l\'unité, ' + T.fmt(i.price * i.qty) + ' au total' : ''));
     });
     L.push('', 'Sous-total : ' + T.fmt(o.subtotal));
@@ -342,9 +342,9 @@
 
     var lines = T.cart.lines();
     var order = {
-      id: 'AUR-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase(),
+      id: (cfg.id || 'aura').replace(/[^a-z0-9]/gi, '').slice(0, 3).toUpperCase() + '-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase(),
       at: new Date().toISOString(),
-      items: lines.map(function (l) { return { id: l.id, name: l.name, maison: l.maison, ml: l.ml, decouverte: l.decouverte, qty: l.qty, price: l.price, image: l.image }; }),
+      items: lines.map(function (l) { return { id: l.id, name: l.name, maison: l.maison, ml: l.ml, label: l.label, decouverte: l.decouverte, qty: l.qty, price: l.price, image: l.image }; }),
       subtotal: s.t.sub, deliveryFee: s.t.fee === undefined ? null : s.t.fee, total: s.t.total,
       delivery: { nom: draft.nom.trim(), telephone: draft.telephone.trim(), email: (draft.email || '').trim(),
         adresse: s.address, quartier: s.zone && s.zone.pickup ? '' : draft.quartier.trim(), ville: s.ville },

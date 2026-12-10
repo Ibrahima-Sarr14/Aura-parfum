@@ -6,7 +6,7 @@
     .sort(function (a, b) { return T.productsOf(b.name).length - T.productsOf(a.name).length || a.name.localeCompare(b.name, 'fr'); });
 
   document.getElementById('maisonsIntro').textContent =
-    inStock.length + ' maisons, ' + T.parfums().length + ' parfums en rayon. Touchez une maison pour voir ses flacons.';
+    T.mot('maisonsIntro', { m: inStock.length, n: T.parfums().length });
 
   document.getElementById('maisonsGrid').innerHTML = inStock.map(function (m) {
     var list = T.productsOf(m.name);
@@ -20,7 +20,7 @@
     return '<a class="m-card" href="boutique.html?maison=' + encodeURIComponent(m.name) + '">' + img +
       '<div class="m-card__body"><h2 class="m-card__name">' + T.esc(m.name) + '</h2>' +
       '<p class="m-card__phrase">' + T.esc(m.pays) + ' · ' + m.annee + '. ' + T.esc(m.phrase) + '</p>' +
-      '<p class="m-card__count">' + n + ' parfum' + (n > 1 ? 's' : '') + ' <span aria-hidden="true">→</span></p></div></a>';
+      '<p class="m-card__count">' + n + ' ' + (n > 1 ? T.mot('produits') : T.mot('produit')) + ' <span aria-hidden="true">→</span></p></div></a>';
   }).join('');
 
   document.getElementById('onOrder').innerHTML = T.maisons.filter(function (m) { return m.on_order; }).map(function (m) {

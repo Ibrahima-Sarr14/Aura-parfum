@@ -14,7 +14,7 @@
     return;
   }
 
-  document.title = p.name + (p.type === 'huile' ? '' : ' — ' + p.maison) + ' · ' + T.config.brand;
+  document.title = p.name + (p.type === 'huile' || p.maison === T.config.brand ? '' : ' — ' + p.maison) + ' · ' + T.config.brand;
   var meta = document.querySelector('meta[name="description"]');
   if (meta) meta.setAttribute('content', p.name + ' de ' + p.maison + ', ' + p.concentration.toLowerCase() + '. ' + p.description);
   // Lien canonique propre à chaque parfum (sans ?ml= ni autre paramètre)

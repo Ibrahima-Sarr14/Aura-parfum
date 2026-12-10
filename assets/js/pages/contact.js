@@ -31,7 +31,7 @@
      Le message de confirmation le dit, sans prétendre à un envoi. */
   function text() {
     var f = form.elements;
-    var L = ['Bonjour ' + (cfg.brand || '') + ', je souhaite une consultation privée.'];
+    var L = ['Bonjour ' + (cfg.brand || '') + ', ' + T.mot('consultation') + '.'];
     if (f.name.value.trim()) L.push('Nom : ' + f.name.value.trim());
     if (f.phone.value.trim()) L.push('Téléphone : ' + f.phone.value.trim());
     if (f.email.value.trim()) L.push('E-mail : ' + f.email.value.trim());

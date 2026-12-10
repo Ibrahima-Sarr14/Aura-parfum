@@ -1,0 +1,10 @@
+﻿id;nom;marque;categorie;description;images;mise_en_avant;nouveau;exemple;fond_clair;details
+miel-mangrove;Miel de mangrove;Comptoir Démo;Épicerie;Un miel ambré au goût boisé, à déguster sur du pain ou dans une infusion.;img/produits/miel-mangrove.svg;oui;non;non;oui;Conservation : à température ambiante | Exemple de produit : fiche fictive
+confiture-bissap;Confiture de bissap;Comptoir Démo;Épicerie;Des fleurs d'hibiscus cuites doucement : une confiture acidulée, d'un rouge profond.;img/produits/confiture-bissap.svg;oui;oui;non;oui;Conservation : au frais après ouverture
+infusion-kinkeliba;Infusion de kinkéliba;Comptoir Démo;Boissons;Les feuilles séchées du kinkéliba, pour une infusion douce et légèrement amère.;img/produits/infusion-kinkeliba.svg;oui;non;non;oui;Préparation : 5 minutes dans une eau frémissante
+cafe-touba;Café Touba moulu;Comptoir Démo;Boissons;Un café torréfié avec du poivre de Guinée, moulu et prêt à infuser.;img/produits/cafe-touba.svg;non;non;non;oui;Préparation : au filtre ou à la chaussette
+beurre-karite;Beurre de karité;Comptoir Démo;Soin;Un beurre fondant pour la peau et les cheveux, à chauffer entre les mains.;img/produits/beurre-karite.svg;oui;non;non;oui;Usage : peau et cheveux | Conservation : à l’abri de la chaleur
+savon-baobab;Savon à l'huile de baobab;Comptoir Démo;Soin;Un savon doux, fabriqué en petites séries, pour le visage et le corps.;img/produits/savon-baobab.svg;non;oui;non;oui;Usage : visage et corps
+huile-baobab;Huile de baobab;Comptoir Démo;Soin;Une huile sèche et légère, qui pénètre vite sans laisser de film gras.;img/produits/huile-baobab.svg;oui;non;non;oui;Usage : peau, cheveux, ongles
+panier-tresse;Panier tressé;Comptoir Démo;Maison;Un panier tressé à la main, pour le marché ou pour ranger la maison.;img/produits/panier-tresse.svg;oui;non;non;oui;Matière : fibres végétales | Entretien : dépoussiérer à sec
+coffret-degustation;Coffret dégustation;Comptoir Démo;Coffrets;Un coffret à offrir : miel, confiture de bissap et infusion de kinkéliba.;img/produits/coffret-degustation.svg;oui;oui;non;oui;Contenu : 3 produits de la boutique | Idéal pour : un cadeau

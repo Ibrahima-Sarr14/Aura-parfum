@@ -30,18 +30,24 @@
     "visiteTexte": "Essayez sur votre peau, prenez le temps, repartez avec votre signature.",
     "visiteBouton": "Réserver une consultation privée",
     "lettreSurtitre": "La lettre",
-    "lettreTitre": "Recevez nos éditions confidentielles."
+    "lettreTitre": "Recevez nos éditions confidentielles.",
+    "bandeau": "Parfumerie de niche et de prestige, {{address}}"
   },
   "commun": {
     "imagePartageAlt": "Logo {{brand}} : « Votre aura, votre signature. »"
   },
   "boutique": {
     "titre": "Boutique — {{brand}}, parfumerie à {{city}}",
-    "description": "Parfums et huiles parfumées à {{city}} : recherche, filtres par genre, famille, maison, prix et formats découverte. Livraison partout au Sénégal, commande WhatsApp."
+    "description": "Parfums et huiles parfumées à {{city}} : recherche, filtres par genre, famille, maison, prix et formats découverte. Livraison partout au Sénégal, commande WhatsApp.",
+    "intro": "Tous nos parfums et huiles. Touchez un flacon pour lire sa pyramide, ses notes et son sillage.",
+    "rechercheLabel": "Rechercher un parfum, une maison ou une note",
+    "recherche": "Parfum, maison, note…"
   },
   "parfum": {
     "titre": "Parfum — {{brand}}, parfumerie à {{city}}",
-    "description": "Pyramide olfactive, sillage, tenue, parfumeur et prix en FCFA. Ajoutez au panier ou réservez un essai en boutique à {{city}}."
+    "description": "Pyramide olfactive, sillage, tenue, parfumeur et prix en FCFA. Ajoutez au panier ou réservez un essai en boutique à {{city}}.",
+    "filAriane": "Parfum",
+    "autres": "Autres parfums du catalogue"
   },
   "panier": {
     "titre": "Panier — {{brand}}, parfumerie à {{city}}",
@@ -57,7 +63,8 @@
   },
   "contact": {
     "titre": "Contact — {{brand}}, parfumerie à {{city}}",
-    "description": "Contactez {{brand}}, aux {{area}} à {{city}} : adresse, horaires, téléphone et WhatsApp. Réservez une consultation olfactive privée."
+    "description": "Contactez {{brand}}, aux {{area}} à {{city}} : adresse, horaires, téléphone et WhatsApp. Réservez une consultation olfactive privée.",
+    "messageExemple": "Un parfum recherché, un profil, une occasion…"
   },
   "maison": {
     "titre": "La Maison — {{brand}}, parfumerie à {{city}}",
@@ -74,5 +81,36 @@
   "rituel": {
     "titre": "Le Rituel — Votre signature en 6 questions · {{brand}}",
     "description": "Six questions sur vos moments, vos souvenirs et vos matières préférées. Nous proposons trois parfums de la boutique faits pour vous."
+  },
+  "mots": {
+    "_lisezmoi": "Mots et phrases des scripts (fiches, panier, boutique, recherche). {n} et {m} : nombres.",
+    "produit": "parfum",
+    "produits": "parfums",
+    "typeProduit": "Parfum",
+    "activite": "Parfumerie",
+    "alt": "Flacon",
+    "photos": "Photos du flacon",
+    "contenance": "Contenance",
+    "voir": "Voir le parfum",
+    "indisponible": "Ce parfum n'est plus disponible.",
+    "maxParProduit": "exemplaires par parfum",
+    "panierVide": "{n} parfums vous attendent, choisis un par un.",
+    "decouvrir": "Découvrir les parfums",
+    "ajoutezUn": "Ajoutez un parfum pour passer commande.",
+    "recherche": "Parfum, maison, note…",
+    "rechercheLabel": "Rechercher un parfum, une maison ou une note",
+    "rechercheIcone": "Rechercher un parfum",
+    "catalogueIntro": "Tous nos parfums et huiles. Touchez un flacon pour lire sa pyramide, ses notes et son sillage.",
+    "promoIntro": "Les flacons proposés à prix doux, pour un temps.",
+    "genreIntro": "Révélez votre identité à travers des parfums qui marquent les esprits.",
+    "esprit": "L'esprit du parfum",
+    "univers": "Univers",
+    "famille": "Famille olfactive",
+    "filtreFamille": "Famille",
+    "marque": "Maison",
+    "maisonsIntro": "{m} maisons, {n} parfums en rayon. Touchez une maison pour voir ses flacons.",
+    "consultation": "je souhaite une consultation privée",
+    "navMaison": "La Maison",
+    "selection": "Sélection Aura"
   }
 }

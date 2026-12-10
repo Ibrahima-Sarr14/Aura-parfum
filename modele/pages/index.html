@@ -23,26 +23,26 @@
 <link rel="icon" href="{{favicon32}}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{{appleTouch}}">
 <noscript><style>.hs__slot::before{content:"";position:absolute;inset:4% 6%;background:url("assets/img/hero-3d-poster.webp") center/contain no-repeat}</style></noscript>
-<script src="assets/js/intro-gate.js?v=20261210l8"></script>
+<!--si:intro--><script src="assets/js/intro-gate.js?v=20261210p6"></script><!--/si:intro-->
 <link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/app.css?v=20261210l8">
-<link rel="stylesheet" href="assets/css/fx.css?v=20261210l8">
-<link rel="stylesheet" href="assets/css/home.css?v=20261210l8">
-<link rel="stylesheet" href="assets/css/theme.css?v=20261210l8">
-<script defer src="assets/vendor/gsap.min.js?v=20261210l8"></script>
-<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210l8"></script>
-<script defer src="assets/vendor/lenis.min.js?v=20261210l8"></script>
-<script defer src="assets/js/config.js?v=20261210l8"></script>
-<script defer src="assets/js/data.js?v=20261210l8"></script>
-<script defer src="assets/js/core.js?v=20261210l8"></script>
-<script defer src="assets/js/api.js?v=20261210l8"></script>
-<script defer src="assets/js/shell.js?v=20261210l8"></script>
-<script defer src="assets/js/product.js?v=20261210l8"></script>
-<script defer src="assets/js/cart.js?v=20261210l8"></script>
-<script defer src="assets/js/motion.js?v=20261210l8"></script>
-<script defer src="assets/js/fx.js?v=20261210l8"></script>
-<script defer src="assets/js/home.js?v=20261210l8"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=20261210p6">
+<link rel="stylesheet" href="assets/css/fx.css?v=20261210p6">
+<link rel="stylesheet" href="assets/css/home.css?v=20261210p6">
+<link rel="stylesheet" href="assets/css/theme.css?v=20261210p6">
+<script defer src="assets/vendor/gsap.min.js?v=20261210p6"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210p6"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261210p6"></script>
+<script defer src="assets/js/config.js?v=20261210p6"></script>
+<script defer src="assets/js/data.js?v=20261210p6"></script>
+<script defer src="assets/js/core.js?v=20261210p6"></script>
+<script defer src="assets/js/api.js?v=20261210p6"></script>
+<script defer src="assets/js/shell.js?v=20261210p6"></script>
+<script defer src="assets/js/product.js?v=20261210p6"></script>
+<script defer src="assets/js/cart.js?v=20261210p6"></script>
+<script defer src="assets/js/motion.js?v=20261210p6"></script>
+<script defer src="assets/js/fx.js?v=20261210p6"></script>
+<script defer src="assets/js/home.js?v=20261210p6"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="home">
@@ -52,6 +52,7 @@
 
 <main id="main">
 
+  <!--si:intro-->
   <!-- 4.0 Intro : un flacon entre, se presse et vaporise vers l'écran.
        Couche fixe au-dessus de l'accueil, pilotée par le défilement de
        .intro-spacer (≈ 250 vh, 150 vh sur mobile). Affichée seulement si
@@ -91,6 +92,7 @@
     <button class="intro__skip" type="button" data-intro-skip aria-label="Passer l'introduction">Passer <span aria-hidden="true">→</span></button>
   </div>
 
+  <!--/si:intro-->
   <!-- 4.1 Hero : une scène unique. Texte à gauche (≤ 48 %), flacon 3D à droite
        (hero3d.js, three.js local). Sans WebGL / mouvement réduit / sans JS :
        fond sombre et halo doré en CSS. Mode vidéo possible (config.js → HERO_MODE). -->
@@ -106,8 +108,9 @@
   </section>
 
   <!-- 4.2 Bandeau de marque -->
-  <div class="brandbar"><strong>{{brandCaps}}</strong><span>Parfumerie de niche et de prestige, {{address}}</span></div>
+  <div class="brandbar"><strong>{{brandCaps}}</strong><span>{{textes.accueil.bandeau}}</span></div>
 
+  <!--si:univers-->
   <!-- 4.3 Nos univers : quatre entrées vers la boutique filtrée, chacune illustrée par un
        flacon réellement vendu (photo du catalogue, fond sombre) -->
   <section class="section univers" data-chamber="Univers" aria-labelledby="t-univers">
@@ -124,6 +127,7 @@
     </div>
   </section>
 
+  <!--/si:univers-->
   <!-- 4.4 Les incontournables -->
   <section class="section" data-chamber="Incontournables" aria-labelledby="t-selection">
     <div class="wrap">
@@ -135,10 +139,12 @@
     </div>
   </section>
 
+  <!--si:marques-->
   <!-- 4.4 Maisons -->
   <section data-chamber="Maisons" aria-label="Les maisons en boutique">
     <div class="marquee" data-marquee><div class="marquee__track" id="maisonsTrack"></div></div>
   </section>
+  <!--/si:marques-->
 
   <!-- 4.5 Nouveautés -->
   <section class="section" data-chamber="Nouveautés" aria-labelledby="t-news">
@@ -165,6 +171,7 @@
     </div>
   </section>
 
+  <!--si:decouverte-->
   <!-- 4.7 Découverte : formats 10, 20 et 30 ml -->
   <section class="section decouverte" data-chamber="Découverte" aria-labelledby="t-disc">
     <div class="wrap">
@@ -176,6 +183,7 @@
     </div>
   </section>
 
+  <!--/si:decouverte-->
   <!--si:huiles-->
   <!-- 4.8 Huiles parfumées -->
   <section class="section huiles" data-chamber="Huiles" aria-labelledby="t-oils">

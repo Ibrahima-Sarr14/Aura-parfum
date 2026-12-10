@@ -18,7 +18,7 @@
 
   var NAV = [
     ['index.html', 'Accueil'], ['boutique.html', 'Boutique'], ['boutique.html?type=huile', 'Huiles', 'huiles'], ['maisons.html', 'Maisons', 'marques'],
-    ['rituel.html', 'Le Rituel', 'rituel'], ['journal.html', 'Journal', 'journal'], ['maison.html', 'La Maison'], ['contact.html', 'Contact']
+    ['rituel.html', 'Le Rituel', 'rituel'], ['journal.html', 'Journal', 'journal'], ['maison.html', T.mot('navMaison')], ['contact.html', 'Contact']
   ].filter(function (n) { return !n[2] || T.module(n[2]); });
   var COMPTE = T.module('compte');
   /* Lien affiché seulement si son module est actif */
@@ -37,14 +37,14 @@
   var header = document.createElement('header');
   header.className = 'site-header';
   header.innerHTML =
-    '<p class="topbar"><span class="tb-long">Livraison partout au Sénégal</span><span class="tb-short">Livraison au Sénégal</span><span class="sep" aria-hidden="true">·</span><a href="' + T.waLink('Bonjour ' + cfg.brand + ', je souhaite passer commande.') + '" rel="noopener"><span class="tb-long">Commandez directement sur WhatsApp</span><span class="tb-short">Commander sur WhatsApp</span></a></p>' +
+    '<p class="topbar">' + (cfg.bandeau ? '<strong class="tb-demo">' + T.esc(cfg.bandeau) + '</strong>' : '<span class="tb-long">Livraison partout au Sénégal</span><span class="tb-short">Livraison au Sénégal</span>') + '<span class="sep" aria-hidden="true">·</span><a href="' + T.waLink('Bonjour ' + cfg.brand + ', je souhaite passer commande.') + '" rel="noopener"><span class="tb-long">Commandez directement sur WhatsApp</span><span class="tb-short">Commander sur WhatsApp</span></a></p>' +
     '<div class="wrap">' +
       '<a class="brand" href="index.html" aria-label="' + T.esc(cfg.brand) + ', retour à l\'accueil">' + T.mark() + '<span class="brand__name">' + T.esc(cfg.brand) + '</span></a>' +
       '<nav class="nav" aria-label="Navigation principale">' +
         NAV.map(function (n) { return '<a href="' + n[0] + '"' + cur(n[0]) + '>' + n[1] + '</a>'; }).join('') +
       '</nav>' +
       '<div class="header-actions">' +
-        '<a class="icon-btn icon-btn--search" href="boutique.html#recherche" aria-label="Rechercher un parfum"><i class="bi bi-search" aria-hidden="true"></i></a>' +
+        '<a class="icon-btn icon-btn--search" href="boutique.html#recherche" aria-label="' + T.esc(T.mot('rechercheIcone')) + '"><i class="bi bi-search" aria-hidden="true"></i></a>' +
         (COMPTE ? '<a class="icon-btn" href="compte.html" aria-label="Mon compte"' + cur('compte.html') + '><i class="bi bi-person" aria-hidden="true"></i></a>' : '') +
         '<button class="icon-btn" type="button" id="cartBtn" aria-label="Ouvrir le panier, vide" aria-haspopup="dialog">' +
           '<i class="bi bi-bag" aria-hidden="true"></i><span class="cart-count" id="cartCount" hidden><span>0</span></span></button>' +
@@ -60,9 +60,9 @@
   menu.innerHTML =
     '<button class="icon-btn menu__close" type="button" aria-label="Fermer le menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button>' +
     '<form class="search menu__search" role="search" action="boutique.html" method="get">' +
-      '<label class="visually-hidden" for="menuSearch">Rechercher un parfum, une maison ou une note</label>' +
+      '<label class="visually-hidden" for="menuSearch">' + T.esc(T.mot('rechercheLabel')) + '</label>' +
       '<i class="bi bi-search" aria-hidden="true"></i>' +
-      '<input type="search" id="menuSearch" name="q" placeholder="Parfum, maison, note…" autocomplete="off" enterkeyhint="search" maxlength="60">' +
+      '<input type="search" id="menuSearch" name="q" placeholder="' + T.esc(T.mot('recherche')) + '" autocomplete="off" enterkeyhint="search" maxlength="60">' +
     '</form>' +
     '<ul class="menu__links">' + NAV.map(function (n) {
       return '<li><a href="' + n[0] + '"' + cur(n[0]) + '><span>' + n[1] + '</span></a></li>';
@@ -116,7 +116,7 @@
       '<div class="foot-grid">' +
         '<div class="foot-lede">' +
           '<a class="foot-logo" href="index.html" aria-label="' + T.esc(cfg.brand) + ', retour à l\'accueil">' + T.logoFull() + '</a>' +
-          '<p>' + T.esc(cfg.tagline) + '. Parfumerie à ' + T.esc(cfg.address) + '.</p>' +
+          '<p>' + T.esc(cfg.tagline) + '. ' + T.esc(T.mot('activite')) + ' à ' + T.esc(cfg.address) + '.</p>' +
           '<div class="foot-social">' +
             '<a class="icon-btn" href="https://wa.me/' + cfg.whatsapp + '" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>' +
           '</div></div>' +

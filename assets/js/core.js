@@ -33,8 +33,37 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
+  /* ---------- Vocabulaire ----------
+     Mots et phrases des scripts qui dépendent du métier de la boutique.
+     Valeurs par défaut : celles d'Aura (parfumerie). Une autre boutique les
+     remplace dans boutique/textes.json → « mots » (copiés dans config.js).
+     {n} et {m} sont remplacés par des nombres. */
+  T.MOTS = {
+    produit: 'parfum', produits: 'parfums', typeProduit: 'Parfum', activite: 'Parfumerie',
+    alt: 'Flacon', photos: 'Photos du flacon', contenance: 'Contenance', voir: 'Voir le parfum',
+    indisponible: 'Ce parfum n\'est plus disponible.', maxParProduit: 'exemplaires par parfum',
+    panierVide: '{n} parfums vous attendent, choisis un par un.', decouvrir: 'Découvrir les parfums',
+    ajoutezUn: 'Ajoutez un parfum pour passer commande.',
+    recherche: 'Parfum, maison, note…', rechercheLabel: 'Rechercher un parfum, une maison ou une note',
+    rechercheIcone: 'Rechercher un parfum',
+    catalogueIntro: 'Tous nos parfums et huiles. Touchez un flacon pour lire sa pyramide, ses notes et son sillage.',
+    promoIntro: 'Les flacons proposés à prix doux, pour un temps.',
+    genreIntro: 'Révélez votre identité à travers des parfums qui marquent les esprits.',
+    esprit: 'L\'esprit du parfum', univers: 'Univers', famille: 'Famille olfactive', filtreFamille: 'Famille',
+    marque: 'Maison', maisonsIntro: '{m} maisons, {n} parfums en rayon. Touchez une maison pour voir ses flacons.',
+    consultation: 'je souhaite une consultation privée', navMaison: 'La Maison', selection: 'Sélection Aura'
+  };
+  T.mot = function (k, vars) {
+    var m = (T.config.mots && T.config.mots[k] != null) ? T.config.mots[k] : T.MOTS[k];
+    if (vars) Object.keys(vars).forEach(function (v) { m = m.split('{' + v + '}').join(vars[v]); });
+    return m;
+  };
+  /* Libellé d'un format : « 100 ml » (parfum) ou son libellé libre (« 250 g », « Lot de 3 ») */
+  T.taille = function (s) { return s.label || (s.ml + ' ml'); };
+  T.hasNotes = function (p) { return !!(p.notes && (p.notes.top.length || p.notes.heart.length || p.notes.base.length)); };
+
   T.genderLabel = function (g) { return { homme: 'Pour Lui', femme: 'Pour Elle', mixte: 'Unisexe' }[g] || g; };
-  T.typeLabel = function (p) { return p && p.type === 'huile' ? 'Huile parfumée' : 'Parfum'; };
+  T.typeLabel = function (p) { return p && p.type === 'huile' ? 'Huile parfumée' : T.mot('typeProduit'); };
 
   /* ---------- Données ---------- */
   T.products = D.parfums || [];

@@ -29,6 +29,9 @@ MODULES = {
     "compte": ("espace client : compte, commandes", "compte.html"),
     "favoris": ("liste de désirs (cœurs sur les produits)", None),
     "newsletter": ("inscription à la lettre (accueil)", None),
+    "intro": ("animation d'entrée de l'accueil (flacon vaporisé)", None),
+    "univers": ("section « Nos univers » de l'accueil (Pour Elle, Pour Lui…)", None),
+    "decouverte": ("mises en avant des formats découverte (accueil, boutique)", None),
 }
 # Un module qui en exige un autre
 DEPEND = {"favoris": "compte"}
@@ -78,7 +81,7 @@ def lire_textes(root, r):
             r.err("textes.json %s" % page, "objet { \"clé\": \"texte\" } attendu")
             continue
         for k, v in d.items():
-            if not k.startswith("_") and not (isinstance(v, str) and v.strip()):
+            if not k.startswith("_") and not (isinstance(v, str) and (v.strip() or page == "mots")):
                 r.err("textes.json %s.%s" % (page, k), "texte non vide attendu")
     return t
 

@@ -319,8 +319,17 @@
     v.addEventListener('loadeddata', function () { slot.classList.add('is-ready'); }, { once: true });
     slot.appendChild(v);
   }
+  /* Image fixe (HERO_MODE « image » : theme.json → images.imageAccueil) */
+  function heroImage() {
+    var im = document.createElement('img');
+    im.className = 'hs__img'; im.alt = ''; im.decoding = 'async'; im.src = T.config.imageAccueil;
+    im.addEventListener('load', function () { slot.classList.add('is-ready'); }, { once: true });
+    slot.appendChild(im);
+  }
   if (slot) {
-    if ((T.config.HERO_MODE || 'webgl') === 'video' && !T.reduced) heroVideo(); else heroWebGL();
+    var mode = T.config.HERO_MODE || 'webgl';
+    if (mode === 'image' && T.config.imageAccueil) heroImage();
+    else if (mode === 'video' && !T.reduced) heroVideo(); else heroWebGL();
   }
 
   /* ---------- 4.4 Les incontournables (Sélection Aura = parfums « featured ») ---------- */

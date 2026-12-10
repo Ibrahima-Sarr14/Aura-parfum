@@ -25,23 +25,23 @@
 <noscript></noscript>
 <link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/app.css?v=20261210l8">
-<link rel="stylesheet" href="assets/css/fx.css?v=20261210l8">
-<link rel="stylesheet" href="assets/css/pages.css?v=20261210l8">
-<link rel="stylesheet" href="assets/css/theme.css?v=20261210l8">
-<script defer src="assets/vendor/gsap.min.js?v=20261210l8"></script>
-<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210l8"></script>
-<script defer src="assets/vendor/lenis.min.js?v=20261210l8"></script>
-<script defer src="assets/js/config.js?v=20261210l8"></script>
-<script defer src="assets/js/data.js?v=20261210l8"></script>
-<script defer src="assets/js/core.js?v=20261210l8"></script>
-<script defer src="assets/js/api.js?v=20261210l8"></script>
-<script defer src="assets/js/shell.js?v=20261210l8"></script>
-<script defer src="assets/js/product.js?v=20261210l8"></script>
-<script defer src="assets/js/cart.js?v=20261210l8"></script>
-<script defer src="assets/js/motion.js?v=20261210l8"></script>
-<script defer src="assets/js/fx.js?v=20261210l8"></script>
-<script defer src="assets/js/pages/boutique.js?v=20261210l8" blocking="render"></script>
+<link rel="stylesheet" href="assets/css/app.css?v=20261210p6">
+<link rel="stylesheet" href="assets/css/fx.css?v=20261210p6">
+<link rel="stylesheet" href="assets/css/pages.css?v=20261210p6">
+<link rel="stylesheet" href="assets/css/theme.css?v=20261210p6">
+<script defer src="assets/vendor/gsap.min.js?v=20261210p6"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210p6"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261210p6"></script>
+<script defer src="assets/js/config.js?v=20261210p6"></script>
+<script defer src="assets/js/data.js?v=20261210p6"></script>
+<script defer src="assets/js/core.js?v=20261210p6"></script>
+<script defer src="assets/js/api.js?v=20261210p6"></script>
+<script defer src="assets/js/shell.js?v=20261210p6"></script>
+<script defer src="assets/js/product.js?v=20261210p6"></script>
+<script defer src="assets/js/cart.js?v=20261210p6"></script>
+<script defer src="assets/js/motion.js?v=20261210p6"></script>
+<script defer src="assets/js/fx.js?v=20261210p6"></script>
+<script defer src="assets/js/pages/boutique.js?v=20261210p6" blocking="render"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="boutique">
@@ -50,16 +50,16 @@
   <header class="page-head wrap">
     <p class="eyebrow">La boutique</p>
     <h1 class="mt-2" id="shopTitle">Le catalogue</h1>
-    <p id="shopIntro">Tous nos parfums et huiles. Touchez un flacon pour lire sa pyramide, ses notes et son sillage.</p>
+    <p id="shopIntro">{{textes.boutique.intro}}</p>
   </header>
 
   <div class="filters" role="region" aria-label="Filtres du catalogue">
     <div class="filters__row" id="pillRow"></div>
     <div class="filters__tools">
       <form class="search" role="search" action="boutique.html" onsubmit="return false">
-        <label class="visually-hidden" for="recherche">Rechercher un parfum, une maison ou une note</label>
+        <label class="visually-hidden" for="recherche">{{textes.boutique.rechercheLabel}}</label>
         <i class="bi bi-search" aria-hidden="true"></i>
-        <input type="search" id="recherche" name="q" placeholder="Parfum, maison, note…" autocomplete="off" enterkeyhint="search" maxlength="60">
+        <input type="search" id="recherche" name="q" placeholder="{{textes.boutique.recherche}}" autocomplete="off" enterkeyhint="search" maxlength="60">
       </form>
       <span class="count" aria-live="polite"><b id="count">0</b><span id="countLabel">produits</span></span>
       <div class="range">
@@ -82,6 +82,7 @@
 
   <div class="wrap"><div class="catalog" id="catalog" tabindex="-1"></div></div>
 
+  <!--si:decouverte-->
   <section class="section shop-disc" id="shopDisc" aria-labelledby="t-shop-disc">
     <div class="wrap">
       <div class="sec-head">
@@ -91,6 +92,7 @@
       <div class="catalog" id="shopDiscGrid"></div>
     </div>
   </section>
+  <!--/si:decouverte-->
 </main>
 </body>
 </html>

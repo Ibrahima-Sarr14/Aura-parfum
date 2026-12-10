@@ -1,0 +1,125 @@
+{
+  "_lisezmoi": "Boutique FICTIVE de démonstration du modèle (profil « général »). Produits, prix, adresse et horaires sont inventés. Construire : python tools/construire.py --boutique demos/comptoir",
+  "_a_confirmer": [
+    "whatsapp"
+  ],
+  "id": "comptoir-demo",
+  "brand": "Comptoir Démo",
+  "brandCaps": "COMPTOIR DÉMO",
+  "slogan": "Des produits du terroir et des soins du quotidien, livrés chez vous.",
+  "tagline": "Épicerie fine et soins, boutique de démonstration",
+  "bandeau": "Boutique fictive de démonstration · produits et prix inventés",
+  "siteUrl": "https://exemple.invalid/comptoir-demo/",
+  "HERO_MODE": "image",
+  "supabaseUrl": "",
+  "supabaseAnonKey": "",
+  "phone": "788523526",
+  "whatsapp": "221788523526",
+  "phoneDisplay": "+221 78 852 35 26",
+  "email": "demo@example.com",
+  "address": "Adresse fictive, Dakar",
+  "area": "Quartier fictif",
+  "city": "Dakar",
+  "hours": "Lundi – samedi · 9 h – 19 h (horaires fictifs)",
+  "coords": [
+    14.76,
+    -17.44
+  ],
+  "demoPrices": true,
+  "claims": {
+    "authenticite": false
+  },
+  "modules": {
+    "huiles": false,
+    "marques": false,
+    "rituel": false,
+    "journal": false,
+    "compte": true,
+    "favoris": true,
+    "newsletter": true,
+    "intro": false,
+    "univers": false,
+    "decouverte": false
+  },
+  "payments": [
+    {
+      "id": "wave",
+      "label": "Wave",
+      "hint": "Demande de paiement envoyée sur votre numéro",
+      "gateway": null
+    },
+    {
+      "id": "orange-money",
+      "label": "Orange Money",
+      "hint": "Demande de paiement envoyée sur votre numéro",
+      "gateway": null
+    },
+    {
+      "id": "livraison",
+      "label": "Paiement à la livraison",
+      "pickupLabel": "Paiement au retrait",
+      "hint": "En espèces ou par Wave, à la réception",
+      "senegalOnly": true,
+      "gateway": null
+    }
+  ],
+  "delivery": [
+    {
+      "group": "Dakar",
+      "fee": 3000,
+      "days": [
+        1,
+        2
+      ],
+      "cities": [
+        "Dakar",
+        "Pikine",
+        "Guédiawaye",
+        "Rufisque",
+        "Keur Massar"
+      ]
+    },
+    {
+      "group": "Sénégal",
+      "fee": 5000,
+      "days": [
+        2,
+        4
+      ],
+      "cities": [
+        "Thiès",
+        "Mbour – Saly",
+        "Saint-Louis",
+        "Touba",
+        "Kaolack",
+        "Ziguinchor"
+      ]
+    },
+    {
+      "group": "CEDEAO",
+      "fee": null,
+      "days": [
+        5,
+        10
+      ],
+      "cities": [
+        "Autre pays de la CEDEAO"
+      ]
+    },
+    {
+      "group": "Boutique",
+      "fee": 0,
+      "days": [
+        0,
+        1
+      ],
+      "cities": [
+        "Retrait en boutique — Quartier fictif"
+      ],
+      "pickup": true
+    }
+  ],
+  "catalogue": {
+    "profil": "general"
+  }
+}

@@ -23,6 +23,9 @@ exclude:
   - modele/
   - data/
   - tools/
+
+  # Boutique de démonstration : ses pages générées ne sont pas dans le dépôt
+  - demos/
   - schema.sql
 
   # Ancienne configuration Vercel, inutilisée sur GitHub Pages

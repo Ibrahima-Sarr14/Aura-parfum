@@ -30,6 +30,7 @@
      home.js pose .hs--static ; sans JS, la même règle est dans le <noscript>
      d'index.html. Posée en fond : rien ne s'affiche si le fichier manque, et
      elle n'est jamais téléchargée quand la scène 3D tourne. */
+  .hs__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hs--static .hs__slot::before { content: ""; position: absolute; inset: 4% 6%; background: url("../img/hero-3d-poster.webp") center / contain no-repeat; }
   .hs__slot canvas { opacity: 0; transition: opacity 1.2s var(--ease-out); }
   .hs__slot.is-ready canvas { opacity: 1; }

@@ -1,0 +1,6 @@
+# Fichiers générés par : python tools/construire.py --boutique demos/comptoir
+/*.html
+/assets/css/
+/assets/js/
+/assets/fonts/
+/assets/vendor/

@@ -36,7 +36,10 @@ window.AURA_CONFIG = {
     "journal": true,
     "compte": true,
     "favoris": true,
-    "newsletter": true
+    "newsletter": true,
+    "intro": true,
+    "univers": true,
+    "decouverte": true
   },
   "payments": [
     {
@@ -117,5 +120,35 @@ window.AURA_CONFIG = {
     }
   ],
   "logoMark": "assets/img/logo-aura-rond.webp",
-  "logoFull": "assets/img/logo-aura.webp"
+  "logoFull": "assets/img/logo-aura.webp",
+  "mots": {
+    "produit": "parfum",
+    "produits": "parfums",
+    "typeProduit": "Parfum",
+    "activite": "Parfumerie",
+    "alt": "Flacon",
+    "photos": "Photos du flacon",
+    "contenance": "Contenance",
+    "voir": "Voir le parfum",
+    "indisponible": "Ce parfum n'est plus disponible.",
+    "maxParProduit": "exemplaires par parfum",
+    "panierVide": "{n} parfums vous attendent, choisis un par un.",
+    "decouvrir": "Découvrir les parfums",
+    "ajoutezUn": "Ajoutez un parfum pour passer commande.",
+    "recherche": "Parfum, maison, note…",
+    "rechercheLabel": "Rechercher un parfum, une maison ou une note",
+    "rechercheIcone": "Rechercher un parfum",
+    "catalogueIntro": "Tous nos parfums et huiles. Touchez un flacon pour lire sa pyramide, ses notes et son sillage.",
+    "promoIntro": "Les flacons proposés à prix doux, pour un temps.",
+    "genreIntro": "Révélez votre identité à travers des parfums qui marquent les esprits.",
+    "esprit": "L'esprit du parfum",
+    "univers": "Univers",
+    "famille": "Famille olfactive",
+    "filtreFamille": "Famille",
+    "marque": "Maison",
+    "maisonsIntro": "{m} maisons, {n} parfums en rayon. Touchez une maison pour voir ses flacons.",
+    "consultation": "je souhaite une consultation privée",
+    "navMaison": "La Maison",
+    "selection": "Sélection Aura"
+  }
 };

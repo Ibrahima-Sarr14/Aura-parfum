@@ -4,6 +4,10 @@ construire.py — Construit le site à partir du dossier boutique/.
 
     python tools/construire.py             vérifie puis génère
     python tools/construire.py --verifier  vérifie seulement, n'écrit rien
+    python tools/construire.py --boutique demos/comptoir
+                                           construit la boutique d'un autre dossier
+                                           (ses sources dans demos/comptoir/boutique/,
+                                           ses pages personnalisées dans demos/comptoir/modele/pages/)
 
 Étapes :
   boutique/boutique.json               ->  assets/js/config.js
@@ -21,7 +25,7 @@ boutique.json (texte ou nombre), échappée pour le HTML.
 
 Python 3 seul, aucune bibliothèque externe.
 """
-import base64, io, json, os, re, sys
+import base64, io, json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import catalogue  # noqa: E402  (tools/catalogue.py)
@@ -35,6 +39,38 @@ OUT_DATA = os.path.join(ROOT, "assets", "js", "data.js")
 OUT_THEME = os.path.join(ROOT, "assets", "css", "theme.css")
 OUT_JSON = os.path.join(ROOT, "data")
 GABARITS = os.path.join(ROOT, "modele", "pages")
+BASE = ROOT  # dossier de la boutique construite (--boutique DOSSIER pour une autre)
+
+# Fichiers communs du modèle, copiés dans le dossier d'une autre boutique
+COMMUNS = [os.path.join("assets", d) for d in ("css", "js", "fonts", "vendor")]
+GENERES = {os.path.join("assets", "css", "theme.css"), os.path.join("assets", "js", "config.js"),
+           os.path.join("assets", "js", "data.js")}
+
+
+def regler_base(dossier):
+    """Construire la boutique du dossier donné (sources dans DOSSIER/boutique/)."""
+    global BASE, SRC, OUT_CONFIG, OUT_DATA, OUT_THEME
+    BASE = os.path.abspath(dossier)
+    SRC = os.path.join(BASE, "boutique", "boutique.json")
+    OUT_CONFIG = os.path.join(BASE, "assets", "js", "config.js")
+    OUT_DATA = os.path.join(BASE, "assets", "js", "data.js")
+    OUT_THEME = os.path.join(BASE, "assets", "css", "theme.css")
+
+
+def fichiers_communs():
+    """{destination: source} des fichiers du modèle à copier (autre boutique seulement)."""
+    res = {}
+    if BASE == ROOT:
+        return res
+    for d in COMMUNS:
+        for dp, _, fs in os.walk(os.path.join(ROOT, d)):
+            for f in fs:
+                if f.startswith("."):
+                    continue
+                rel = os.path.relpath(os.path.join(dp, f), ROOT)
+                if rel not in GENERES:
+                    res[os.path.join(BASE, rel)] = os.path.join(ROOT, rel)
+    return res
 REPERE = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 
 # Champs connus du moteur (les autres déclenchent un avertissement, pas une erreur)
@@ -42,12 +78,12 @@ CONNUS = {
     "id", "brand", "brandCaps", "slogan", "tagline", "siteUrl", "HERO_MODE", "introBottle",
     "supabaseUrl", "supabaseAnonKey", "phone", "whatsapp", "phoneDisplay", "email",
     "address", "area", "city", "hours", "coords", "demoPrices", "claims", "payments", "delivery",
-    "catalogue", "modules",
+    "catalogue", "modules", "bandeau",
 }
 # Réglages qui servent seulement à la construction : jamais copiés dans config.js
 CONSTRUCTION = {"catalogue"}
 CLAIMS_CONNUES = {"authenticite"}
-HERO_MODES = {"webgl", "video"}
+HERO_MODES = {"webgl", "video", "image"}
 
 ENTETE = """/* =========================================================================
    config.js — FICHIER GÉNÉRÉ, ne pas modifier à la main.
@@ -121,7 +157,7 @@ def verifier(c, r):
     if c.get("HERO_MODE", "webgl") not in HERO_MODES:
         r.err("HERO_MODE", "valeurs possibles : %s" % ", ".join(sorted(HERO_MODES)))
     elif c.get("HERO_MODE") == "video" and not any(
-            os.path.exists(os.path.join(ROOT, "assets", "video", "hero-aura." + x)) for x in ("webm", "mp4")):
+            os.path.exists(os.path.join(BASE, "assets", "video", "hero-aura." + x)) for x in ("webm", "mp4")):
         r.avert("HERO_MODE", "« video » choisi mais assets/video/hero-aura.webm et .mp4 sont absents :"
                 " l'accueil affichera l'animation 3D à la place")
 
@@ -195,11 +231,16 @@ def verifier(c, r):
         r.avert(k, "à confirmer (listé dans _a_confirmer)")
 
 
-def generer_config(c, t=None):
+def generer_config(c, t=None, textes=None):
     publics = {k: v for k, v in c.items() if not k.startswith("_") and k not in CONSTRUCTION}
     if t:  # logos du thème, utilisés par l'en-tête et le pied de page (shell.js)
         publics["logoMark"] = t["images"]["logoRond"]
         publics["logoFull"] = t["images"]["logoComplet"]
+        if t["images"].get("imageAccueil"):  # HERO_MODE « image »
+            publics["imageAccueil"] = t["images"]["imageAccueil"]
+    mots = (textes or {}).get("mots")
+    if isinstance(mots, dict):  # vocabulaire des scripts (core.js : T.mot)
+        publics["mots"] = {k: v for k, v in mots.items() if not k.startswith("_")}
     return ENTETE + "window.AURA_CONFIG = " + json.dumps(publics, ensure_ascii=False, indent=2) + ";\n"
 
 
@@ -219,7 +260,8 @@ def generer_pages(c, r, mods=None, textes=None):
     for nom in sorted(os.listdir(GABARITS)):
         if not nom.endswith(".html") or nom.startswith("."):
             continue
-        texte = lire(os.path.join(GABARITS, nom))
+        propre = os.path.join(BASE, "modele", "pages", nom)  # page personnalisée de la boutique
+        texte = lire(propre if BASE != ROOT and os.path.exists(propre) else os.path.join(GABARITS, nom))
         if nom in eteintes:
             v = re.search(r"\?v=([A-Za-z0-9]+)", texte)
             pages[nom] = modules.page_indisponible(echapper(c.get("brand", "")), v.group(1) if v else "")
@@ -241,6 +283,11 @@ def generer_pages(c, r, mods=None, textes=None):
     return pages
 
 
+def lire_octets(chemin):
+    with open(chemin, "rb") as f:
+        return f.read()
+
+
 def lire(chemin):
     with io.open(chemin, encoding="utf-8") as f:
         return f.read()
@@ -253,6 +300,11 @@ def ecrire(chemin, texte):
 
 def main(argv):
     seulement_verifier = "--verifier" in argv
+    if "--boutique" in argv:
+        i = argv.index("--boutique")
+        if i + 1 >= len(argv) or not os.path.isdir(argv[i + 1]):
+            print("ERREUR : --boutique attend un dossier existant (ex. demos/comptoir)"); return 1
+        regler_base(argv[i + 1])
     try:
         c = json.loads(lire(SRC))
     except FileNotFoundError:
@@ -265,7 +317,9 @@ def main(argv):
 
     r = Rapport()
     verifier(c, r)
-    t = theme.lire(ROOT, r)
+    t = theme.lire(BASE, r)
+    if t and c.get("HERO_MODE") == "image" and not t.get("images", {}).get("imageAccueil"):
+        r.err("HERO_MODE", "« image » demande une image d'accueil : theme.json → images.imageAccueil")
     contexte = dict(c)
     if t and not r.erreurs:
         for k, v in theme.champs_gabarits(t).items():
@@ -273,9 +327,9 @@ def main(argv):
                 r.err("boutique.json " + k, "nom réservé aux images du thème (theme.json)")
             contexte[k] = v
     mods = modules.actifs(c, r)
-    textes = modules.lire_textes(ROOT, r)
+    textes = modules.lire_textes(BASE, r)
     pages = generer_pages(contexte, r, mods, textes)
-    produits, marques, articles = catalogue.construire(ROOT, c, r)
+    produits, marques, articles = catalogue.construire(BASE, c, r)
     for a in r.avertissements:
         print("  avertissement  " + a)
     for e in r.erreurs:
@@ -283,24 +337,34 @@ def main(argv):
     if r.erreurs:
         print("\n%d erreur(s) : rien n'a été généré." % len(r.erreurs)); return 1
 
-    sorties = {OUT_CONFIG: generer_config(c, t), OUT_THEME: theme.css(t)}
+    sorties = {OUT_CONFIG: generer_config(c, t, textes), OUT_THEME: theme.css(t)}
     for nom, texte in pages.items():
-        sorties[os.path.join(ROOT, nom)] = texte
+        sorties[os.path.join(BASE, nom)] = texte
     sorties[OUT_DATA] = catalogue.data_js(produits, marques, articles)
-    sorties[os.path.join(OUT_JSON, "parfums.json")] = catalogue.json_texte(produits)
-    sorties[os.path.join(OUT_JSON, "maisons.json")] = catalogue.json_texte(marques)
-    sorties[os.path.join(OUT_JSON, "articles.json")] = catalogue.json_texte(articles)
+    if BASE == ROOT:  # copies JSON historiques, pour la boutique principale seulement
+        sorties[os.path.join(OUT_JSON, "parfums.json")] = catalogue.json_texte(produits)
+        sorties[os.path.join(OUT_JSON, "maisons.json")] = catalogue.json_texte(marques)
+        sorties[os.path.join(OUT_JSON, "articles.json")] = catalogue.json_texte(articles)
+    copies = fichiers_communs()
+    copies_a_faire = [d for d, src in copies.items() if not os.path.exists(d) or lire_octets(d) != lire_octets(src)]
     a_changer = [ch for ch, t in sorties.items() if not os.path.exists(ch) or lire(ch) != t]
-    noms = ", ".join(os.path.relpath(ch, ROOT).replace(os.sep, "/") for ch in a_changer)
+    noms = ", ".join(os.path.relpath(ch, BASE).replace(os.sep, "/") for ch in a_changer)
+    if copies_a_faire:
+        noms = (noms + ", " if noms else "") + "%d fichier(s) commun(s) du modèle" % len(copies_a_faire)
+        a_changer = a_changer + copies_a_faire
     if seulement_verifier:
         print("\nRéglages valides. %d fichiers générés : %s."
-              % (len(sorties), "tous à jour" if not a_changer
+              % (len(sorties) + len(copies), "tous à jour" if not a_changer
                  else "À RÉGÉNÉRER (lancez sans --verifier) : " + noms))
         return 0
     for ch in a_changer:
-        ecrire(ch, sorties[ch])
+        os.makedirs(os.path.dirname(ch), exist_ok=True)
+        if ch in sorties:
+            ecrire(ch, sorties[ch])
+        else:
+            shutil.copyfile(copies[ch], ch)
     print("\nRéglages valides. %d fichiers générés : %s."
-          % (len(sorties), "tous inchangés" if not a_changer else "régénérés : " + noms))
+          % (len(sorties) + len(copies), "tous inchangés" if not a_changer else "régénérés : " + noms))
     print("Paiements : %d · zones de livraison : %d · prix de démonstration : %s"
           % (len(c["payments"]), len(c["delivery"]), "oui" if c.get("demoPrices") else "non"))
     print("Modules : %s" % ", ".join(k + ("" if v else " (désactivé)") for k, v in mods.items()))

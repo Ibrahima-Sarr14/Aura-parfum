@@ -9,8 +9,14 @@
   var GENRES = [['femme', 'Pour Elle'], ['homme', 'Pour Lui'], ['mixte', 'Unisexe']];
   var TYPES = [['parfum', 'Parfums'], ['huile', 'Huiles']];
   var FORMATS = [['10', '10 ml'], ['20', '20 ml'], ['30', '30 ml'], ['50', '50 ml et plus']];
-  var VUES = [['selection', 'Sélection Aura'], ['nouveautes', 'Nouveautés'], ['promotions', 'Promotions']];
-  var FAMILLES = ['Boisé', 'Oriental', 'Floral', 'Frais', 'Gourmand', 'Chypré'];
+  var VUES = [['selection', T.mot('selection')], ['nouveautes', 'Nouveautés'], ['promotions', 'Promotions']];
+  /* Familles (ou catégories) du catalogue, dans l'ordre habituel des familles
+     olfactives quand elles en sont, sinon dans l'ordre du catalogue */
+  var ORDRE_FAMILLES = ['Boisé', 'Oriental', 'Floral', 'Frais', 'Gourmand', 'Chypré'];
+  var FAM_DATA = T.products.map(function (p) { return p.famille; })
+    .filter(function (f, i, a) { return f && a.indexOf(f) === i; });
+  var FAMILLES = FAM_DATA.every(function (f) { return ORDRE_FAMILLES.indexOf(f) !== -1; })
+    ? ORDRE_FAMILLES.filter(function (f) { return FAM_DATA.indexOf(f) !== -1; }) : FAM_DATA;
   function keys(list) { return list.map(function (x) { return x[0]; }); }
 
   // Bornes du curseur : seulement les prix connus (les formats « Prix bientôt » n'y entrent pas)
@@ -59,6 +65,10 @@
   function isClear() {
     return FILTERS.every(function (k) { return !state[k]; }) && state.prix >= PMAX;
   }
+  /* Groupes de filtres affichés seulement si le catalogue les utilise */
+  var AVEC_GENRE = T.products.some(function (p) { return p.gender; });
+  var AVEC_HUILES = T.products.some(function (p) { return p.type === 'huile'; });
+  var AVEC_DECOUVERTE = T.products.some(function (p) { return p.sizes.some(function (s) { return s.decouverte; }); });
   function pill(group, val, label) {
     var on = group === 'all' ? isClear() : (group === 'genre' && !val ? !state.genre : state[group] === val);
     return '<button class="pill" type="button" data-g="' + group + '" data-v="' + T.esc(val) + '" aria-pressed="' + on + '">' + label + '</button>';
@@ -69,12 +79,12 @@
   }
   function paintPills() {
     row.innerHTML = pill('all', '', 'Tout') +
-      '<span class="filters__sep" aria-hidden="true"></span><span class="filters__label">Genre</span>' +
-      pill('genre', '', 'Tous') + GENRES.map(function (g) { return pill('genre', g[0], g[1]); }).join('') +
-      groupHTML('Type', 'type', TYPES) +
-      groupHTML('Format', 'format', FORMATS) +
+      (AVEC_GENRE ? '<span class="filters__sep" aria-hidden="true"></span><span class="filters__label">Genre</span>' +
+      pill('genre', '', 'Tous') + GENRES.map(function (g) { return pill('genre', g[0], g[1]); }).join('') : '') +
+      (AVEC_HUILES ? groupHTML('Type', 'type', TYPES) : '') +
+      (AVEC_DECOUVERTE ? groupHTML('Format', 'format', FORMATS) : '') +
       groupHTML('Rubrique', 'vue', VUES) +
-      groupHTML('Famille', 'famille', FAMILLES.map(function (f) { return [f, f]; })) +
+      groupHTML(T.esc(T.mot('filtreFamille')), 'famille', FAMILLES.map(function (f) { return [f, f]; })) +
       (state.maison ? '<span class="filters__sep" aria-hidden="true"></span><button class="pill is-on" type="button" data-g="maison" data-v="" aria-label="Retirer le filtre ' + T.esc(state.maison) + '">' + T.esc(state.maison) + ' <i class="bi bi-x" aria-hidden="true"></i></button>' : '');
   }
 
@@ -128,15 +138,15 @@
   function heading() {
     if (state.q.trim()) return ['Recherche', 'Résultats pour « ' + state.q.trim() + ' ». Effacez le champ pour revoir tout le catalogue.'];
     var m = state.maison && T.maison(state.maison);
-    if (m) return [m.name, m.phrase + ' ' + T.productsOf(m.name).length + ' parfum' + (T.productsOf(m.name).length > 1 ? 's' : '') + ' en rayon.'];
+    if (m) return [m.name, m.phrase + ' ' + T.productsOf(m.name).length + ' ' + (T.productsOf(m.name).length > 1 ? T.mot('produits') : T.mot('produit')) + ' en rayon.'];
     if (state.type === 'huile') return ['Huiles parfumées', 'Posées à même la peau, elles restent au plus près de vous. Les fiches marquées « Exemple » sont provisoires.'];
-    if (state.vue === 'selection') return ['Sélection Aura', 'Nos coups de cœur, ceux qu\'on nous redemande.'];
+    if (state.vue === 'selection') return [T.mot('selection'), 'Nos coups de cœur, ceux qu\'on nous redemande.'];
     if (state.vue === 'nouveautes') return ['Nouveautés', 'Les dernières arrivées en boutique.'];
-    if (state.vue === 'promotions') return ['Promotions', 'Les flacons proposés à prix doux, pour un temps.'];
+    if (state.vue === 'promotions') return ['Promotions', T.mot('promoIntro')];
     if (['10', '20', '30'].indexOf(state.format) !== -1) return ['Formats découverte', 'Essayez avant de choisir un grand flacon : 10, 20 et 30 ml.'];
     var g = GENRES.filter(function (x) { return x[0] === state.genre; })[0];
-    if (g) return [g[1], 'Révélez votre identité à travers des parfums qui marquent les esprits.'];
-    return ['Le catalogue', 'Tous nos parfums et huiles. Touchez un flacon pour lire sa pyramide, ses notes et son sillage.'];
+    if (g) return [g[1], T.mot('genreIntro')];
+    return ['Le catalogue', T.mot('catalogueIntro')];
   }
 
   function render() {

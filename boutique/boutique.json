@@ -36,7 +36,10 @@
     "journal": true,
     "compte": true,
     "favoris": true,
-    "newsletter": true
+    "newsletter": true,
+    "intro": true,
+    "univers": true,
+    "decouverte": true
   },
   "payments": [
     {

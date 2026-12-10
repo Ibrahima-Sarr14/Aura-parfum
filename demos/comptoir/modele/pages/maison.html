@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr" data-boutique="{{id}}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{textes.maison.titre}}</title>
+<meta name="description" content="{{textes.maison.description}}">
+<meta name="theme-color" content="#0A0A0A">
+<!-- Partage (WhatsApp, Facebook, X…) : URL absolues du site publié ; à changer avec le domaine -->
+<link rel="canonical" href="{{siteUrl}}maison.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{brand}}">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="{{textes.maison.titre}}">
+<meta property="og:description" content="{{textes.maison.description}}">
+<meta property="og:url" content="{{siteUrl}}maison.html">
+<meta property="og:image" content="{{siteUrl}}{{imagePartage}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{textes.commun.imagePartageAlt}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{favicon64}}" type="image/png" sizes="64x64">
+<link rel="icon" href="{{favicon32}}" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="{{appleTouch}}">
+<noscript></noscript>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css?v=20261210p6">
+<link rel="stylesheet" href="assets/css/fx.css?v=20261210p6">
+<link rel="stylesheet" href="assets/css/pages.css?v=20261210p6">
+<link rel="stylesheet" href="assets/css/theme.css?v=20261210p6">
+<script defer src="assets/vendor/gsap.min.js?v=20261210p6"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210p6"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261210p6"></script>
+<script defer src="assets/js/config.js?v=20261210p6"></script>
+<script defer src="assets/js/data.js?v=20261210p6"></script>
+<script defer src="assets/js/core.js?v=20261210p6"></script>
+<script defer src="assets/js/api.js?v=20261210p6"></script>
+<script defer src="assets/js/shell.js?v=20261210p6"></script>
+<script defer src="assets/js/product.js?v=20261210p6"></script>
+<script defer src="assets/js/cart.js?v=20261210p6"></script>
+<script defer src="assets/js/motion.js?v=20261210p6"></script>
+<script defer src="assets/js/fx.js?v=20261210p6"></script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body data-page="maison">
+<a class="skip" href="#main">Aller au contenu</a>
+<main id="main">
+  <header class="page-head wrap" data-chamber="À propos">
+    <p class="eyebrow">À propos</p>
+    <h1 class="mt-2" data-split>Une boutique fictive, un vrai modèle de site</h1>
+    <p>{{brand}} n'existe pas : c'est une boutique inventée pour montrer le modèle de site e-commerce avec un autre métier que la parfumerie. Les produits, les prix, l'adresse et les horaires sont fictifs.</p>
+  </header>
+
+  <section class="section" id="engagements" data-theme="dark" data-chamber="Engagements" aria-labelledby="t-eng">
+    <div class="wrap">
+      <p class="eyebrow">Ce que montre la démonstration</p>
+      <h2 class="title mt-2" id="t-eng" data-split>Le même modèle, un autre métier</h2>
+      <div class="pledges mt-5">
+        <div>
+          <h3>Catalogue dans Excel</h3>
+          <p>Les produits, formats et prix viennent de fichiers CSV. Ici, des formats libres : « 250 g », « Lot de 3 », « Taille M ».</p>
+        </div>
+        <div>
+          <h3>Commande WhatsApp</h3>
+          <p>Le panier prépare un message complet. Le client l'envoie, la boutique confirme le prix, le paiement et la livraison.</p>
+        </div>
+        <div>
+          <h3>Apparence et modules</h3>
+          <p>Couleurs, logo, textes et rubriques se règlent dans des fichiers : ni questionnaire, ni journal, ni animation de flacon ici.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section center" data-chamber="Visite">
+    <div class="wrap">
+      <p class="lead" style="max-width:34ch;margin-inline:auto">{{address}}. {{hours}}.</p>
+      <a class="btn mt-5" href="boutique.html">Voir le catalogue</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

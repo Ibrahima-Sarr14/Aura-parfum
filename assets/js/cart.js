@@ -52,7 +52,7 @@
     var p = T.byId(i.id), s = sizeOf(p, i.ml);
     return {
       id: p.id, name: p.name, maison: p.maison, image: p.images[0], pack: !!p.pack,
-      ml: s.ml, decouverte: !!s.decouverte, type: p.type || 'parfum', multi: p.sizes.length > 1, price: T.priceOf(s), qty: i.qty, total: T.priceOf(s) * i.qty
+      ml: s.ml, label: s.label, decouverte: !!s.decouverte, type: p.type || 'parfum', multi: p.sizes.length > 1, price: T.priceOf(s), qty: i.qty, total: T.priceOf(s) * i.qty
     };
   }
   function lines() { return items.map(lineOf); }
@@ -65,10 +65,10 @@
 
   function addToCart(id, ml, qty, silent) {
     var p = T.byId(id);
-    if (!p) { T.toast('Ce parfum n\'est plus disponible.'); return false; }
+    if (!p) { T.toast(T.mot('indisponible')); return false; }
     var sz = sizeOf(p, ml);
     if (!T.buyable(p, sz)) {
-      T.toast(p.provisoire ? 'Produit d\'exemple : pas encore en vente.' : 'Le format ' + sz.ml + ' ml n\'a pas encore de prix.');
+      T.toast(p.provisoire ? 'Produit d\'exemple : pas encore en vente.' : 'Le format ' + T.taille(sz) + ' n\'a pas encore de prix.');
       return false;
     }
     ml = sz.ml;
@@ -77,10 +77,10 @@
     if (k !== -1) {
       var before = items[k].qty;
       items[k].qty = clampQty(before + qty);
-      if (items[k].qty === before) { T.toast('Maximum ' + MAX + ' exemplaires par parfum.'); return false; }
+      if (items[k].qty === before) { T.toast('Maximum ' + MAX + ' ' + T.mot('maxParProduit') + '.'); return false; }
     } else items.unshift({ id: id, ml: ml, qty: qty });
     saveCart();
-    if (!silent) T.toast(p.name + (p.sizes.length > 1 ? ' ' + ml + ' ml' : '') + ' ajouté au panier.');
+    if (!silent) T.toast(p.name + (p.sizes.length > 1 ? ' ' + T.taille(sz) : '') + ' ajouté au panier.');
     return true;
   }
   function updateQuantity(id, ml, qty) {
@@ -108,7 +108,7 @@
       '<div class="ci__info">' +
         '<p class="ci__maison">' + T.esc(l.maison) + '</p>' +
         '<p class="ci__name"><a href="parfum.html?id=' + encodeURIComponent(l.id) + '&amp;ml=' + l.ml + '">' + T.esc(l.name) + '</a></p>' +
-        '<p class="ci__meta">' + l.ml + ' ml' + (l.decouverte ? ' · format découverte' : '') + '<span aria-hidden="true"> · </span><span class="visually-hidden">, prix unitaire </span>' + T.fmt(l.price) + '</p>' +
+        '<p class="ci__meta">' + T.esc(T.taille(l)) + (l.decouverte ? ' · format découverte' : '') + '<span aria-hidden="true"> · </span><span class="visually-hidden">, prix unitaire </span>' + T.fmt(l.price) + '</p>' +
         '<div class="ci__row">' +
           '<div class="qty" role="group" aria-label="Quantité de ' + T.esc(l.name) + '">' +
             '<button type="button" data-act="dec" aria-label="Retirer un exemplaire"' + (l.qty <= 1 ? ' disabled' : '') + '><i class="bi bi-dash" aria-hidden="true"></i></button>' +
@@ -126,8 +126,8 @@
     return '<div class="cart-empty">' +
       '<p class="eyebrow">Votre panier</p>' +
       '<p class="cart-empty__title">Votre panier est vide.</p>' +
-      '<p class="cart-empty__text">' + T.parfums().length + ' parfums vous attendent, choisis un par un.</p>' +
-      '<a class="btn" href="boutique.html">Découvrir les parfums</a>' +
+      '<p class="cart-empty__text">' + T.esc(T.mot('panierVide', { n: T.parfums().length })) + '</p>' +
+      '<a class="btn" href="boutique.html">' + T.esc(T.mot('decouvrir')) + '</a>' +
     '</div>';
   }
 

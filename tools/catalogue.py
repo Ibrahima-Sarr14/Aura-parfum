@@ -28,6 +28,10 @@ PROFILS = {
               "concentration", "notes", "sizes", "sillage", "longevity", "skin_hold", "images",
               "description", "featured", "type", "provisoire", "nouveau", "promo",
               "histoire", "caractere", "pack"],
+    # Profil « général » (catalogue.profil = "general") : tout produit non parfum.
+    "article": ["id", "name", "maison", "year", "gender", "family", "famille", "concentration",
+                "notes", "sizes", "images", "description", "featured", "nouveau", "promo",
+                "type", "provisoire", "pack", "details"],
 }
 GENRES = {"homme", "femme", "mixte"}
 COLONNES = ["id", "type", "nom", "marque", "concentration", "genre", "annee", "parfumeur",
@@ -36,6 +40,10 @@ COLONNES = ["id", "type", "nom", "marque", "concentration", "genre", "annee", "p
             "nouveau", "exemple", "fond_clair", "histoire", "caractere"]
 COLONNES_VAR = ["id_produit", "ml", "prix", "prix_promo", "decouverte"]
 COLONNES_MAR = ["nom", "pays", "annee", "phrase", "logo", "logo2", "sur_commande"]
+# Profil « général »
+COLONNES_GEN = ["id", "nom", "marque", "categorie", "description", "images", "mise_en_avant",
+                "nouveau", "exemple", "fond_clair", "details"]
+COLONNES_VAR_GEN = ["id_produit", "format", "prix", "prix_promo"]
 
 
 def lire_csv(chemin, colonnes, r, nom):
@@ -155,86 +163,93 @@ def construire(root, reglages, r):
                 L.err(k, "image introuvable : %s" % m[k])
         marques.append(m)
 
-    # ---- Variantes ----
-    variantes = {}
-    for i, d in lire_csv(os.path.join(b, "variantes.csv"), COLONNES_VAR, r, "variantes.csv"):
-        L = Lecteur(r, "variantes.csv", i)
-        pid = L.texte(d, "id_produit", True)
-        ml = L.entier(d, "ml", 1, obligatoire=True)
-        prix = L.entier(d, "prix", 0)
-        promo = L.entier(d, "prix_promo", 0)
-        if promo is not None and (prix is None or promo >= prix):
-            L.err("prix_promo", "doit être inférieur au prix (et le prix doit être renseigné)")
-        s = {"ml": ml, "price_xof": prix, "decouverte": L.oui_non(d, "decouverte", False)}
-        if promo is not None:
-            s["promo_xof"] = promo
-        liste = variantes.setdefault(pid, [])
-        if any(x["ml"] == ml for x in liste):
-            L.err("ml", "le format %s ml est en double pour « %s »" % (ml, pid))
-        liste.append(s)
+    profil = opts.get("profil", "parfum")
+    if profil not in ("parfum", "general"):
+        r.err("catalogue.profil", "valeurs possibles : parfum, general")
+        profil = "parfum"
+    if profil == "general":
+        produits = lire_general(root, b, r, noms_marques, depuis)
+    else:
+        # ---- Variantes ----
+        variantes = {}
+        for i, d in lire_csv(os.path.join(b, "variantes.csv"), COLONNES_VAR, r, "variantes.csv"):
+            L = Lecteur(r, "variantes.csv", i)
+            pid = L.texte(d, "id_produit", True)
+            ml = L.entier(d, "ml", 1, obligatoire=True)
+            prix = L.entier(d, "prix", 0)
+            promo = L.entier(d, "prix_promo", 0)
+            if promo is not None and (prix is None or promo >= prix):
+                L.err("prix_promo", "doit être inférieur au prix (et le prix doit être renseigné)")
+            s = {"ml": ml, "price_xof": prix, "decouverte": L.oui_non(d, "decouverte", False)}
+            if promo is not None:
+                s["promo_xof"] = promo
+            liste = variantes.setdefault(pid, [])
+            if any(x["ml"] == ml for x in liste):
+                L.err("ml", "le format %s ml est en double pour « %s »" % (ml, pid))
+            liste.append(s)
 
-    # ---- Produits ----
-    produits, ids = [], set()
-    for i, d in lire_csv(os.path.join(b, "catalogue.csv"), COLONNES, r, "catalogue.csv"):
-        L = Lecteur(r, "catalogue.csv", i)
-        pid = L.texte(d, "id", True)
-        if pid in ids:
-            L.err("id", "« %s » est en double" % pid)
-        ids.add(pid)
-        typ = d.get("type") or "parfum"
-        if typ not in PROFILS:
-            L.err("type", "valeurs possibles : %s" % ", ".join(sorted(PROFILS)))
-            continue
-        genre = d.get("genre", "")
-        if genre not in GENRES:
-            L.err("genre", "valeurs possibles : homme, femme, mixte")
-        annee = L.entier(d, "annee", 1000, 2100)
-        exemple = L.oui_non(d, "exemple", False)
-        tailles = sorted(variantes.get(pid, []), key=lambda s: s["ml"] or 0)
-        if not tailles:
-            L.err("id", "aucun format dans variantes.csv pour « %s »" % pid)
-        images = L.liste(d, "images")
-        if not images:
-            L.err("images", "au moins une image")
-        for im in images:
-            if not os.path.exists(os.path.join(root, im)):
-                L.err("images", "image introuvable : %s" % im)
-        marque = L.texte(d, "marque", True)
-        if marque and not exemple and marque not in noms_marques:
-            L.err("marque", "« %s » absente de marques.csv" % marque)
-        nouveau = L.oui_non(d, "nouveau", None)
-        if nouveau is None:
-            nouveau = annee is not None and depuis is not None and annee >= depuis
-        pack = L.oui_non(d, "fond_clair", None)
-        if pack is None:
-            pack = bool(images) and os.path.exists(os.path.join(root, images[0])) \
-                and fond_clair_auto(root, images[0])
-        v = {
-            "id": pid, "name": L.texte(d, "nom", True), "maison": marque, "year": annee,
-            "perfumer": L.texte(d, "parfumeur"), "gender": genre,
-            "family": L.texte(d, "famille_detail"), "famille": L.texte(d, "famille"),
-            "concentration": L.texte(d, "concentration"),
-            "notes": {"top": L.liste(d, "notes_tete"), "heart": L.liste(d, "notes_coeur"),
-                      "base": L.liste(d, "notes_fond")},
-            "sizes": tailles,
-            "sillage": L.note(d, "sillage"), "longevity": L.note(d, "tenue"),
-            "skin_hold": L.note(d, "tenue_peau"),
-            "images": images, "description": L.texte(d, "description", True),
-            "featured": L.oui_non(d, "mise_en_avant", False),
-            "nouveau": nouveau, "promo": any("promo_xof" in s for s in tailles),
-            "type": typ, "provisoire": exemple,
-            "histoire": L.texte(d, "histoire"), "caractere": L.texte(d, "caractere"),
-            "pack": pack,
-        }
-        p = {}
-        for k in PROFILS[typ]:
-            if k in ("histoire", "caractere") and not v[k]:
-                continue  # textes facultatifs : absents s'ils sont vides
-            p[k] = v[k]
-        produits.append(p)
-    for pid in variantes:
-        if pid not in ids:
-            r.err("variantes.csv", "formats pour un produit inconnu : « %s »" % pid)
+        # ---- Produits ----
+        produits, ids = [], set()
+        for i, d in lire_csv(os.path.join(b, "catalogue.csv"), COLONNES, r, "catalogue.csv"):
+            L = Lecteur(r, "catalogue.csv", i)
+            pid = L.texte(d, "id", True)
+            if pid in ids:
+                L.err("id", "« %s » est en double" % pid)
+            ids.add(pid)
+            typ = d.get("type") or "parfum"
+            if typ not in ("parfum", "huile"):
+                L.err("type", "valeurs possibles : parfum, huile (autres produits : catalogue.profil = \"general\")")
+                continue
+            genre = d.get("genre", "")
+            if genre not in GENRES:
+                L.err("genre", "valeurs possibles : homme, femme, mixte")
+            annee = L.entier(d, "annee", 1000, 2100)
+            exemple = L.oui_non(d, "exemple", False)
+            tailles = sorted(variantes.get(pid, []), key=lambda s: s["ml"] or 0)
+            if not tailles:
+                L.err("id", "aucun format dans variantes.csv pour « %s »" % pid)
+            images = L.liste(d, "images")
+            if not images:
+                L.err("images", "au moins une image")
+            for im in images:
+                if not os.path.exists(os.path.join(root, im)):
+                    L.err("images", "image introuvable : %s" % im)
+            marque = L.texte(d, "marque", True)
+            if marque and not exemple and marque not in noms_marques:
+                L.err("marque", "« %s » absente de marques.csv" % marque)
+            nouveau = L.oui_non(d, "nouveau", None)
+            if nouveau is None:
+                nouveau = annee is not None and depuis is not None and annee >= depuis
+            pack = L.oui_non(d, "fond_clair", None)
+            if pack is None:
+                pack = bool(images) and os.path.exists(os.path.join(root, images[0])) \
+                    and fond_clair_auto(root, images[0])
+            v = {
+                "id": pid, "name": L.texte(d, "nom", True), "maison": marque, "year": annee,
+                "perfumer": L.texte(d, "parfumeur"), "gender": genre,
+                "family": L.texte(d, "famille_detail"), "famille": L.texte(d, "famille"),
+                "concentration": L.texte(d, "concentration"),
+                "notes": {"top": L.liste(d, "notes_tete"), "heart": L.liste(d, "notes_coeur"),
+                          "base": L.liste(d, "notes_fond")},
+                "sizes": tailles,
+                "sillage": L.note(d, "sillage"), "longevity": L.note(d, "tenue"),
+                "skin_hold": L.note(d, "tenue_peau"),
+                "images": images, "description": L.texte(d, "description", True),
+                "featured": L.oui_non(d, "mise_en_avant", False),
+                "nouveau": nouveau, "promo": any("promo_xof" in s for s in tailles),
+                "type": typ, "provisoire": exemple,
+                "histoire": L.texte(d, "histoire"), "caractere": L.texte(d, "caractere"),
+                "pack": pack,
+            }
+            p = {}
+            for k in PROFILS[typ]:
+                if k in ("histoire", "caractere") and not v[k]:
+                    continue  # textes facultatifs : absents s'ils sont vides
+                p[k] = v[k]
+            produits.append(p)
+        for pid in variantes:
+            if pid not in ids:
+                r.err("variantes.csv", "formats pour un produit inconnu : « %s »" % pid)
 
     # ---- Articles ----
     articles = []
@@ -261,6 +276,71 @@ def construire(root, reglages, r):
     if exemples:
         r.avert("catalogue.csv", "%d fiche(s) d'exemple, non vendues : %s" % (len(exemples), ", ".join(exemples)))
     return produits, marques, articles
+
+
+def lire_general(root, b, r, noms_marques, depuis):
+    """Profil « général » : un produit par ligne, des formats libres (« 250 g », « Lot de 3 »).
+    Les champs propres au parfum restent vides : la fiche n'affiche que ce qui existe."""
+    variantes = {}
+    for i, d in lire_csv(os.path.join(b, "variantes.csv"), COLONNES_VAR_GEN, r, "variantes.csv"):
+        L = Lecteur(r, "variantes.csv", i)
+        pid = L.texte(d, "id_produit", True)
+        fmt = L.texte(d, "format", True)
+        prix = L.entier(d, "prix", 0)
+        promo = L.entier(d, "prix_promo", 0)
+        if promo is not None and (prix is None or promo >= prix):
+            L.err("prix_promo", "doit être inférieur au prix (et le prix doit être renseigné)")
+        liste = variantes.setdefault(pid, [])
+        if any(x["label"] == fmt for x in liste):
+            L.err("format", "le format « %s » est en double pour « %s »" % (fmt, pid))
+        s = {"ml": len(liste) + 1, "label": fmt, "price_xof": prix, "decouverte": False}
+        if promo is not None:
+            s["promo_xof"] = promo
+        liste.append(s)
+    produits, ids = [], set()
+    for i, d in lire_csv(os.path.join(b, "catalogue.csv"), COLONNES_GEN, r, "catalogue.csv"):
+        L = Lecteur(r, "catalogue.csv", i)
+        pid = L.texte(d, "id", True)
+        if pid in ids:
+            L.err("id", "« %s » est en double" % pid)
+        ids.add(pid)
+        exemple = L.oui_non(d, "exemple", False)
+        tailles = variantes.get(pid, [])
+        if not tailles:
+            L.err("id", "aucun format dans variantes.csv pour « %s »" % pid)
+        images = L.liste(d, "images")
+        if not images:
+            L.err("images", "au moins une image")
+        for im in images:
+            if not os.path.exists(os.path.join(root, im)):
+                L.err("images", "image introuvable : %s" % im)
+        marque = L.texte(d, "marque", True)
+        if marque and not exemple and marque not in noms_marques:
+            L.err("marque", "« %s » absente de marques.csv" % marque)
+        details = []
+        for x in L.liste(d, "details"):
+            if ":" not in x:
+                L.err("details", "« Nom : valeur » attendu, lu : « %s »" % x)
+                continue
+            k, v = x.split(":", 1)
+            details.append([k.strip(), v.strip()])
+        pack = L.oui_non(d, "fond_clair", None)
+        if pack is None:
+            pack = bool(images) and os.path.exists(os.path.join(root, images[0]))                 and fond_clair_auto(root, images[0])
+        cat = L.texte(d, "categorie", True)
+        produits.append({
+            "id": pid, "name": L.texte(d, "nom", True), "maison": marque, "year": None, "gender": "",
+            "family": cat, "famille": cat, "concentration": "",
+            "notes": {"top": [], "heart": [], "base": []}, "sizes": tailles, "images": images,
+            "description": L.texte(d, "description", True),
+            "featured": L.oui_non(d, "mise_en_avant", False), "nouveau": L.oui_non(d, "nouveau", False),
+            "promo": any("promo_xof" in s for s in tailles), "type": "article", "provisoire": exemple,
+            "pack": pack, "details": details,
+        })
+    for pid in variantes:
+        if pid not in ids:
+            r.err("variantes.csv", "formats pour un produit inconnu : « %s »" % pid)
+    return produits
 
 
 ENTETE_DATA = ("/* data.js — GÉNÉRÉ par tools/construire.py depuis boutique/ "

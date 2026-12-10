@@ -22,11 +22,23 @@ Les 11 pages `.html` à la racine du site sont **générées** à partir des gab
 
 Dans un gabarit, `{{brand}}`, `{{city}}`, `{{siteUrl}}`, etc. sont remplacés par la valeur du champ correspondant de `boutique.json`. Un repère qui ne correspond à aucun champ arrête la construction avec un message d'erreur.
 
-Les textes éditoriaux (histoire de la maison, accroches, « Sélection Aura ») sont encore écrits dans les gabarits. Ils seront déplacés dans un fichier de textes lors d'un prochain lot.
+Les titres, accroches et le vocabulaire des scripts se règlent dans `textes.json` (voir plus bas). Les textes longs (histoire de la maison) restent dans les gabarits.
+
+## Construire une autre boutique dans son propre dossier
+
+```
+python tools/construire.py --boutique demos/comptoir
+```
+
+L'outil lit alors `demos/comptoir/boutique/` (réglages, catalogue, textes, thème) et écrit le site complet dans `demos/comptoir/` : les 11 pages, `config.js`, `data.js`, `theme.css`, plus une copie des scripts, styles et polices communs du modèle. Les images de la boutique (`img/`, `assets/img/`) sont propres à son dossier.
+
+Une page peut être remplacée pour cette boutique seulement : un fichier `demos/comptoir/modele/pages/maison.html` est utilisé à la place du gabarit commun. Exemple complet : `demos/comptoir/` (voir `docs/demo-comptoir.md`).
 
 ## Le catalogue (fichiers CSV, ouvrables dans Excel)
 
 Séparateur « ; », encodage UTF-8. Dans une cellule, les listes (notes, images) sont séparées par « | ». Les cases oui/non s'écrivent `oui` ou `non`. Une cellule vide veut dire « absent ».
+
+Deux profils de catalogue existent, choisis par `catalogue.profil` dans `boutique.json` : `"parfum"` (par défaut, colonnes ci-dessous) et `"general"` (tout autre commerce, voir « Profil général » plus bas).
 
 **`catalogue.csv`** : un produit par ligne.
 
@@ -58,6 +70,14 @@ Séparateur « ; », encodage UTF-8. Dans une cellule, les listes (notes, images
 | `prix_promo` | Facultatif ; doit être inférieur au prix. Il allume le badge promotion. |
 | `decouverte` | `oui` pour un format découverte (10, 20, 30 ml…). |
 
+### Profil général (`"catalogue": {"profil": "general"}`)
+
+Pour une boutique qui ne vend pas de parfums. Pas de notes olfactives, de genre ni de concentration : les blocs correspondants disparaissent des fiches.
+
+`catalogue.csv` : `id`, `nom`, `marque`, `categorie` (sert de filtre « Catégorie »), `description`, `images`, `mise_en_avant`, `nouveau` (`oui`/`non`), `exemple`, `fond_clair`, `details` (lignes « Nom : valeur » séparées par « | », affichées dans « Caractéristiques »).
+
+`variantes.csv` : `id_produit`, `format` (texte libre : « 250 g », « Lot de 3 », « Taille M »), `prix`, `prix_promo`. L'ordre des lignes donne l'ordre des formats.
+
 **`marques.csv`** : `nom`, `pays`, `annee`, `phrase`, `logo`, `logo2` (chemins d'images) et `sur_commande` (`oui` : marque sans référence en rayon, commandée à la demande).
 
 **`articles.json`** : les articles du journal. Chaque article contient `id`, `kicker`, `title`, `date` (AAAA-MM-JJ), `reading` (minutes), `image`, `alt`, `excerpt`, `body` (liste de paragraphes) et, si besoin, `inline` (image dans l'article).
@@ -77,6 +97,9 @@ Chaque module vaut `true` (actif) ou `false`. S'il est absent, il est actif.
 | `compte` | Espace client (`compte.html`) : icône de l'en-tête, liens « Mon compte » et « Mes commandes ». |
 | `favoris` | Cœurs « liste de désirs » sur les produits et onglet du compte. Nécessite `compte`. |
 | `newsletter` | Inscription à la lettre en bas de l'accueil. |
+| `intro` | Introduction animée (flacon) à la première visite. |
+| `univers` | Section « univers » (genres) de l'accueil. |
+| `decouverte` | Section et filtre des formats découverte. |
 
 Un module désactivé :
 - ses liens disparaissent du menu, du pied de page et des pages ;
@@ -95,6 +118,10 @@ Les textes de présentation se règlent dans `boutique/textes.json`, rangés par
 Un texte peut contenir des champs de `boutique.json` : `{{brand}}`, `{{city}}`, `{{area}}`, `{{address}}`… Le surtitre et la phrase de l'accueil viennent de `tagline` et `slogan`.
 
 Les textes longs des pages La Maison, Contact et Le Rituel restent dans les gabarits (`modele/pages/`).
+
+La section `mots` règle le vocabulaire utilisé par les scripts : « produit », « Contenance » ou « Format », « La Maison » ou « À propos » dans le menu, « Sélection Aura », libellés de recherche, etc. Une clé absente garde la valeur d'Aura. `{n}` et `{m}` sont remplacés par des nombres.
+
+Le champ facultatif `bandeau` de `boutique.json` remplace le texte de la barre du haut (par exemple pour signaler un site de démonstration).
 
 ## Thème (`theme.json`)
 
@@ -140,7 +167,7 @@ L'outil prévient si le texte ou l'accent sont peu lisibles sur le fond (seuils 
 
 | Champ | Rôle |
 |---|---|
-| `HERO_MODE` | Fond du haut de l'accueil. Avec `"webgl"` (par défaut), c'est le flacon 3D en temps réel. Avec `"video"`, c'est la boucle `assets/video/hero-aura.webm` ou `.mp4` ; si les vidéos manquent, le site revient au flacon 3D. |
+| `HERO_MODE` | Fond du haut de l'accueil. Avec `"webgl"` (par défaut), c'est le flacon 3D en temps réel. Avec `"video"`, c'est la boucle `assets/video/hero-aura.webm` ou `.mp4` ; si les vidéos manquent, le site revient au flacon 3D. Avec `"image"`, c'est l'image fixe `imageAccueil` du thème (obligatoire dans ce cas). |
 | `introBottle` | *Facultatif.* Chemin d'une photo détourée du flacon pour l'introduction. Si ce champ est présent, la photo remplace le flacon 3D de l'introduction. |
 
 ## Comptes clients (Supabase)

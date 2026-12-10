@@ -8,7 +8,7 @@
 
   function alt(p, i) {
     if (p.provisoire) return 'Visuel provisoire de flacon d\'huile parfumée';
-    return 'Flacon ' + p.name + ' de ' + p.maison + (i ? ', autre vue' : '') + (p.pack ? ', sur fond blanc' : '');
+    return T.mot('alt') + ' ' + p.name + ' de ' + p.maison + (i ? ', autre vue' : '') + (p.pack ? ', sur fond blanc' : '');
   }
   function priceLabel(p) {
     var v = T.priceFrom(p);
@@ -56,13 +56,13 @@
         '<figure class="p-card__media' + (p.pack ? ' is-pack' : '') + '">' +
           imgAttr(p.images[0], alt(p, 0), 600, 800, opts.eager ? 'eager' : 'lazy') +
           badges(p) +
-          '<span class="p-card__cta" aria-hidden="true">' + (p.type === 'huile' ? 'Voir l\'huile' : 'Voir le parfum') + '</span>' +
+          '<span class="p-card__cta" aria-hidden="true">' + (p.type === 'huile' ? 'Voir l\'huile' : T.mot('voir')) + '</span>' +
         '</figure>' +
         '<div class="p-card__body">' +
           '<p class="p-card__maison">' + T.esc(p.maison) + '</p>' +
           '<h3 class="p-card__name">' + T.esc(p.name) + '</h3>' +
           (disc ? '<p class="p-card__notes">Format découverte · ' + disc.map(function (s) { return s.ml; }).join(', ') + ' ml</p>'
-                : '<p class="p-card__notes">' + T.esc(p.family) + ' · ' + T.esc(p.notes.heart.slice(0, 2).join(', ')) + '</p>') +
+                : '<p class="p-card__notes">' + (T.hasNotes(p) ? T.esc(p.family) + ' · ' + T.esc(p.notes.heart.slice(0, 2).join(', ')) : T.esc(p.family || '')) + '</p>') +
           '<p class="p-card__price price">' + price + '</p>' +
         '</div>' +
       '</a>' +
@@ -131,18 +131,18 @@
     var hasDisc = p.sizes.some(function (s) { return s.decouverte; });
     var trust = p.provisoire ? [] : T.deliveryLines();
     var thumbs = p.images.length > 1
-      ? '<div class="pd__thumbs" role="group" aria-label="Photos du flacon">' + p.images.map(function (src, i) {
+      ? '<div class="pd__thumbs" role="group" aria-label="' + T.esc(T.mot('photos')) + '">' + p.images.map(function (src, i) {
           return '<button class="pd__thumb" type="button" data-thumb="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="Photo ' + (i + 1) + '">' +
             '<img src="' + T.esc(src) + '" alt="" width="72" height="88" loading="lazy"></button>';
         }).join('') + '</div>'
       : '';
     var sizes = multi
       ? (hasDisc ? '<p class="pd__disc"><span class="badge badge--line">Format découverte</span> 10, 20 et 30 ml : essayez avant de choisir un grand flacon.</p>' : '') +
-        '<div class="pd__sizes" role="group" aria-label="Contenance">' + p.sizes.map(function (s, i) {
+        '<div class="pd__sizes" role="group" aria-label="' + T.esc(T.mot('contenance')) + '">' + p.sizes.map(function (s, i) {
           return '<button class="pill' + (s.decouverte ? ' pill--disc' : '') + (T.buyable(p, s) ? '' : ' is-soon') + '" type="button" data-size="' + i + '" aria-pressed="' + (i === sel) + '">' +
-            s.ml + ' ml' + (s.decouverte ? '<small>Découverte</small>' : '') + '</button>';
+            T.esc(T.taille(s)) + (s.decouverte ? '<small>Découverte</small>' : '') + '</button>';
         }).join('') + '</div>'
-      : '<p class="muted">' + p.sizes[0].ml + ' ml</p>';
+      : '<p class="muted">' + T.esc(T.taille(p.sizes[0])) + '</p>';
     var row = function (k, v) { return v ? '<tr><th scope="row">' + k + '</th><td>' + v + '</td></tr>' : ''; };
     var famLine = p.famille && p.famille !== p.family ? T.esc(p.famille) + ' · ' + T.esc(p.family) : T.esc(p.family || p.famille || '');
     // Caractère : seulement les mesures enregistrées
@@ -153,7 +153,7 @@
     var style = [T.esc(p.concentration), T.genderLabel(p.gender)].filter(Boolean).join(' · ') +
       (p.perfumer || p.year ? '<small>' + [p.perfumer ? 'Signé ' + T.esc(p.perfumer) : '', p.year || ''].filter(Boolean).join(', ') + '</small>' : '');
     var trait = function (k, v) { return v ? '<div class="pd-trait"><dt>' + k + '</dt><dd>' + v + '</dd></div>' : ''; };
-    var esprit = huile ? 'L\'esprit de l\'huile' : 'L\'esprit du parfum';
+    var esprit = huile ? 'L\'esprit de l\'huile' : T.mot('esprit');
 
     return '<div class="pd" data-pd="' + p.id + '">' +
       '<div class="pd__gallery">' +
@@ -166,7 +166,7 @@
           : '<a class="pd__maison" href="boutique.html?maison=' + encodeURIComponent(p.maison) + '">' +
             (logo ? '<img src="' + T.esc(logo) + '" alt="" width="40" height="40" decoding="async" onerror="this.remove()">' : '') + T.esc(p.maison) + '</a>') +
         '<' + H + ' class="pd__name" id="pd-title-' + p.id + '">' + T.esc(p.name) + '</' + H + '>' +
-        '<p class="pd__conc">' + T.esc(p.concentration) + ' · ' + T.genderLabel(p.gender) + '</p>' +
+        ((p.concentration || p.gender) ? '<p class="pd__conc">' + T.esc(p.concentration) + ' · ' + T.genderLabel(p.gender) + '</p>' : (p.famille ? '<p class="pd__conc">' + T.esc(p.famille) + '</p>' : '')) +
         '<p class="pd__price" data-price>' + sizePriceHTML(p, cur) + '</p>' +
         (T.config.demoPrices && !p.provisoire ? '<p class="pd__demo">Prix de démonstration, à confirmer par la boutique.</p>' : '') +
         (p.provisoire ? '<p class="pd__example"><span class="badge badge--ex">Exemple</span> Fiche provisoire : cette huile sera remplacée par une référence réelle. Elle n\'est pas en vente.</p>' : '') +
@@ -202,26 +202,27 @@
           (p.histoire ? '<p class="pd-esprit__text">' + T.esc(p.histoire) + '</p>' : '') +
           (p.caractere ? '<p class="pd-esprit__text">' + T.esc(p.caractere) + '</p>' : '') +
           '<dl class="pd-traits">' +
-            trait('Univers', famLine) +
+            trait(T.mot('univers'), famLine) +
             trait('Caractère', meters) +
             trait('Style', style) +
           '</dl>' +
         '</div>' +
       '</section>' +
-      '<section class="pd-pyr" aria-labelledby="t-pyr"><h2 class="pd-more__h" id="t-pyr">Pyramide olfactive</h2><dl class="pyr">' +
+      (T.hasNotes(p) ? '<section class="pd-pyr" aria-labelledby="t-pyr"><h2 class="pd-more__h" id="t-pyr">Pyramide olfactive</h2><dl class="pyr">' +
         (p.notes.top.length ? '<div class="pyr__row"><dt>Notes de tête</dt><dd>' + T.esc(p.notes.top.join(' · ')) + '</dd></div>' : '') +
         (p.notes.heart.length ? '<div class="pyr__row"><dt>Notes de cœur</dt><dd>' + T.esc(p.notes.heart.join(' · ')) + '</dd></div>' : '') +
         (p.notes.base.length ? '<div class="pyr__row"><dt>Notes de fond</dt><dd>' + T.esc(p.notes.base.join(' · ')) + '</dd></div>' : '') +
-      '</dl></section>' +
+      '</dl></section>' : '') +
       '<section class="pd-specs" aria-labelledby="t-specs"><h2 class="pd-more__h" id="t-specs">Caractéristiques</h2><table class="specs"><tbody>' +
-        row('Maison', T.esc(p.maison)) +
+        row(T.mot('marque'), T.esc(p.maison)) +
         row('Type', T.typeLabel(p)) +
         row('Concentration', T.esc(p.concentration)) +
-        row('Famille olfactive', famLine) +
+        row(T.mot('famille'), famLine) +
         row('Genre', T.genderLabel(p.gender)) +
-        row('Formats', p.sizes.map(function (z) { return z.ml + ' ml'; }).join(' · ')) +
+        row('Formats', T.esc(p.sizes.map(T.taille).join(' · '))) +
         row('Année', p.year ? String(p.year) : '') +
         row('Nez', p.perfumer ? T.esc(p.perfumer) : '') +
+        (p.details || []).map(function (d) { return row(T.esc(d[0]), T.esc(d[1])); }).join('') +
       '</tbody></table></section>' +
     '</div>';
   };
@@ -256,7 +257,7 @@
         b.textContent = p.provisoire ? 'Produit d\'exemple' : (ok ? 'Ajouter au panier' : 'Prix bientôt');
       });
       root.querySelectorAll('[data-wa-order]').forEach(function (a) {
-        a.href = T.waLink('Bonjour ' + T.config.brand + ', je souhaite commander : ' + p.name + (p.type === 'huile' ? '' : ' (' + p.maison + ')') + ', ' + s.ml + ' ml.');
+        a.href = T.waLink('Bonjour ' + T.config.brand + ', je souhaite commander : ' + p.name + (p.type === 'huile' ? '' : ' (' + p.maison + ')') + ', ' + T.taille(s) + '.');
       });
     }
     paintSize();
