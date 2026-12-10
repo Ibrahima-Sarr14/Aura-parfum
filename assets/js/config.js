@@ -105,5 +105,7 @@ window.AURA_CONFIG = {
       ],
       "pickup": true
     }
-  ]
+  ],
+  "logoMark": "assets/img/logo-aura-rond.webp",
+  "logoFull": "assets/img/logo-aura.webp"
 };

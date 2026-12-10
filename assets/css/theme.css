@@ -1,0 +1,31 @@
+/* theme.css — GÉNÉRÉ par tools/construire.py depuis boutique/theme.json.
+   Ne pas modifier à la main. Remplace les variables de app.css. */
+:root {
+  --black: #0B0A08;
+  --ivory: #F4EFE6;
+  --gold: #C9A24B;
+  --gold-hi: #E6C97F;
+  --gold-deep: #8A6A26;
+  --white: #141210;
+  --photo-bg: #E9E0D0;
+  --error: #F07A6E;
+  --gray-90: #E8E2D6;
+  --gray-70: #D3CBBD;
+  --gray-50: #A59D8E;
+  --gray-30: #8A8376;
+  --gray-15: #4D473F;
+  --gray-08: #2B2721;
+  --gray-05: #1F1C18;
+  --gray-03: #171511;
+  --bronze: #6E4A26;
+  --amber: #C77A1E;
+  --rose-powder: #D8A39C;
+  --lacquer: #452010;
+  --lacquer-cap: #532610;
+  --gold-rgb: 201, 162, 75;
+  --gold-hi-rgb: 230, 201, 127;
+  --black-rgb: 11, 10, 8;
+  --bronze-rgb: 110, 74, 38;
+  --font-display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  --font-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

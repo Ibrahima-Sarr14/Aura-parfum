@@ -10,7 +10,8 @@ construire.py — Construit le site à partir du dossier boutique/.
   modele/pages/*.html + boutique.json  ->  les pages *.html à la racine
   boutique/catalogue.csv, variantes.csv,
   marques.csv, articles.json           ->  assets/js/data.js (+ data/*.json)
-L'étape suivante (thème) s'ajoutera ici. Détail du catalogue : tools/catalogue.py.
+  boutique/theme.json                  ->  assets/css/theme.css (+ logos, favicons)
+Détails : tools/catalogue.py, tools/theme.py.
 
 Les pages de la racine sont GÉNÉRÉES : modifiez les gabarits de
 modele/pages/, jamais les pages de la racine (elles seraient écrasées).
@@ -23,11 +24,13 @@ import base64, io, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import catalogue  # noqa: E402  (tools/catalogue.py)
+import theme  # noqa: E402  (tools/theme.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "boutique", "boutique.json")
 OUT_CONFIG = os.path.join(ROOT, "assets", "js", "config.js")
 OUT_DATA = os.path.join(ROOT, "assets", "js", "data.js")
+OUT_THEME = os.path.join(ROOT, "assets", "css", "theme.css")
 OUT_JSON = os.path.join(ROOT, "data")
 GABARITS = os.path.join(ROOT, "modele", "pages")
 REPERE = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
@@ -183,8 +186,11 @@ def verifier(c, r):
         r.avert(k, "à confirmer (listé dans _a_confirmer)")
 
 
-def generer_config(c):
+def generer_config(c, t=None):
     publics = {k: v for k, v in c.items() if not k.startswith("_") and k not in CONSTRUCTION}
+    if t:  # logos du thème, utilisés par l'en-tête et le pied de page (shell.js)
+        publics["logoMark"] = t["images"]["logoRond"]
+        publics["logoFull"] = t["images"]["logoComplet"]
     return ENTETE + "window.AURA_CONFIG = " + json.dumps(publics, ensure_ascii=False, indent=2) + ";\n"
 
 
@@ -243,7 +249,14 @@ def main(argv):
 
     r = Rapport()
     verifier(c, r)
-    pages = generer_pages(c, r)
+    t = theme.lire(ROOT, r)
+    contexte = dict(c)
+    if t and not r.erreurs:
+        for k, v in theme.champs_gabarits(t).items():
+            if k in contexte:
+                r.err("boutique.json " + k, "nom réservé aux images du thème (theme.json)")
+            contexte[k] = v
+    pages = generer_pages(contexte, r)
     produits, marques, articles = catalogue.construire(ROOT, c, r)
     for a in r.avertissements:
         print("  avertissement  " + a)
@@ -252,7 +265,7 @@ def main(argv):
     if r.erreurs:
         print("\n%d erreur(s) : rien n'a été généré." % len(r.erreurs)); return 1
 
-    sorties = {OUT_CONFIG: generer_config(c)}
+    sorties = {OUT_CONFIG: generer_config(c, t), OUT_THEME: theme.css(t)}
     for nom, texte in pages.items():
         sorties[os.path.join(ROOT, nom)] = texte
     sorties[OUT_DATA] = catalogue.data_js(produits, marques, articles)

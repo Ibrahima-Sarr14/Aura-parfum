@@ -64,6 +64,35 @@ Séparateur « ; », encodage UTF-8. Dans une cellule, les listes (notes, images
 
 L'outil vérifie chaque ligne : identifiants en double, prix non numériques, promotion supérieure au prix, format en double, image introuvable, marque absente, etc. Les messages donnent le fichier, la ligne et la colonne.
 
+## Thème (`theme.json`)
+
+L'apparence (couleurs, polices, logos) se règle dans `boutique/theme.json`. L'outil en tire `assets/css/theme.css`, chargé après les autres feuilles de style.
+
+**`couleurs`** : toutes au format `#RRGGBB`.
+
+| Champ | Rôle |
+|---|---|
+| `fond`, `texte` | Fond des pages et couleur du texte. |
+| `accent`, `accentClair`, `accentSombre` | Couleur de la marque (boutons, prix, filets), son reflet (survols) et sa version sombre. |
+| `surface` | Fond des cartes. `fondPhoto` : fond derrière les photos produits. |
+| `gris90` … `gris03` | Nuances du texte secondaire (90 = le plus clair) jusqu'aux surfaces (03 = le plus proche du fond). |
+| `erreur` | Messages d'erreur des formulaires. |
+| `bronze`, `ambre`, `rosePoudre` | Couleurs d'appoint de certains décors. |
+| `flacon`, `flaconBouchon` | Teinte du flacon 3D de l'intro. |
+
+L'outil prévient si le texte ou l'accent sont peu lisibles sur le fond (seuils d'accessibilité WCAG).
+
+**`polices`** : `titres` et `texte`, parmi `bodoni-moda`, `hanken-grotesk` (fichiers inclus dans `assets/fonts/`), `serif-systeme`, `sans-systeme` (polices de l'appareil). Aucune police n'est chargée depuis un service externe.
+
+**`images`** : chemins des fichiers, qui doivent exister.
+
+| Champ | Rôle |
+|---|---|
+| `logoRond` | Médaillon de l'en-tête et de l'écran de chargement (carré, 512 × 512 conseillé). |
+| `logoComplet` | Logo entier du pied de page. |
+| `favicon32`, `favicon64`, `appleTouch` | Icônes d'onglet et d'écran d'accueil du téléphone. |
+| `imagePartage` | Image affichée quand un lien du site est partagé (1200 × 630). |
+
 ## Identité
 
 | Champ | Rôle |

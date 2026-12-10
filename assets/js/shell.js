@@ -7,13 +7,13 @@
   var T = window.AURA;
   var cfg = T.config;
 
-  /* Logo AURA PARFUM (image fournie : assets/img/logo-aura-original.webp).
+  /* Logos de la boutique (boutique/theme.json → config.js : logoMark, logoFull).
      T.mark() : médaillon rond (en-tête, chargement) ; T.logoFull() : logo entier. */
   T.mark = function (cls) {
-    return '<img class="logo-mark' + (cls ? ' ' + cls : '') + '" src="assets/img/logo-aura-rond.webp" alt="" width="512" height="512" decoding="async">';
+    return '<img class="logo-mark' + (cls ? ' ' + cls : '') + '" src="' + T.esc(cfg.logoMark || 'assets/img/logo-aura-rond.webp') + '" alt="" width="512" height="512" decoding="async">';
   };
   T.logoFull = function () {
-    return '<img class="logo-full" src="assets/img/logo-aura.webp" alt="" width="700" height="560" loading="lazy" decoding="async">';
+    return '<img class="logo-full" src="' + T.esc(cfg.logoFull || 'assets/img/logo-aura.webp') + '" alt="" width="700" height="560" loading="lazy" decoding="async">';
   };
 
   var NAV = [

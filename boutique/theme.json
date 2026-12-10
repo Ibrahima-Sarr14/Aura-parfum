@@ -1,0 +1,38 @@
+{
+  "_lisezmoi": "Apparence de la boutique. Modifier puis lancer : python tools/construire.py. Explications : boutique/LISEZMOI.md (section Thème).",
+  "couleurs": {
+    "fond": "#0B0A08",
+    "texte": "#F4EFE6",
+    "accent": "#C9A24B",
+    "accentClair": "#E6C97F",
+    "accentSombre": "#8A6A26",
+    "surface": "#141210",
+    "fondPhoto": "#E9E0D0",
+    "erreur": "#F07A6E",
+    "gris90": "#E8E2D6",
+    "gris70": "#D3CBBD",
+    "gris50": "#A59D8E",
+    "gris30": "#8A8376",
+    "gris15": "#4D473F",
+    "gris08": "#2B2721",
+    "gris05": "#1F1C18",
+    "gris03": "#171511",
+    "bronze": "#6E4A26",
+    "ambre": "#C77A1E",
+    "rosePoudre": "#D8A39C",
+    "flacon": "#452010",
+    "flaconBouchon": "#532610"
+  },
+  "polices": {
+    "titres": "bodoni-moda",
+    "texte": "hanken-grotesk"
+  },
+  "images": {
+    "logoRond": "assets/img/logo-aura-rond.webp",
+    "logoComplet": "assets/img/logo-aura.webp",
+    "favicon32": "assets/img/favicon-32.png",
+    "favicon64": "assets/img/favicon-64.png",
+    "appleTouch": "assets/img/apple-touch-icon.png",
+    "imagePartage": "assets/img/og-aura.jpg"
+  }
+}

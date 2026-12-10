@@ -65,6 +65,7 @@ html.lenis, html.lenis body { height: auto; }
     --bronze-rgb: 110, 74, 38;
     --amber: #C77A1E;
     --rose-powder: #D8A39C;
+    --photo-bg: #E9E0D0;         /* fond des photos produits (cartes) */
 
     /* Rôles (valeurs inversées : fond noir) */
     --ink: var(--ivory);         /* encre = texte */
@@ -320,9 +321,9 @@ html.lenis, html.lenis body { height: auto; }
      Les photos sur fond blanc prennent ce ton ivoire au lieu de faire des
      rectangles blancs ; les photos sombres ne changent presque pas. Aucun
      pixel du flacon n'est retouché : c'est un mélange d'affichage. */
-  .p-card__media { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #E9E0D0; }
+  .p-card__media { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--photo-bg); }
   .p-card__media img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transition: transform 700ms var(--ease-out); }
-  .p-card__media.is-pack { background: #E9E0D0; }
+  .p-card__media.is-pack { background: var(--photo-bg); }
   .p-card__media.is-pack img { object-fit: contain; padding: 8%; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) { .p-card:hover .p-card__media img { transform: scale(1.03); } }
   .p-card__cta {
