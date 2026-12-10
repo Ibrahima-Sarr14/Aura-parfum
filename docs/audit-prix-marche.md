@@ -13,9 +13,9 @@ Les huiles parfumées (fiches d'exemple) et les formats découverte (10, 20 et 3
 - **Corrigé** : les vendeurs concordent, mais le prix AURA sort de leur fourchette. Le nouveau prix est un prix réellement affiché par l'un de ces vendeurs, jamais une moyenne.
 - **À confirmer** : une seule source, aucune source, une référence non comparable ou des vendeurs trop divergents. Ces prix restent inchangés.
 - Sources indisponibles le jour de l'audit :
-  - Shopping Dakar et Bamba Parfumerie (réponse HTTP 402, boutique fermée) ;
-  - Dakar Webstore (connexion refusée) ;
-  - une partie des fiches Poudrine (lectures automatiques bloquées).
+  - Shopping Dakar et Bamba Parfumerie : site inaccessible lors de l'audit (réponse HTTP 402). La cause n'est pas connue : ce code ne suffit pas à établir que la boutique est fermée ;
+  - Dakar Webstore : site inaccessible lors de l'audit (connexion interrompue) ;
+  - une partie des fiches Poudrine : non consultées, car le site limitait les lectures automatiques (réponse HTTP 429).
 
 ## Corrections appliquées (validées le 10/12/2026)
 
@@ -37,7 +37,7 @@ Les autres prix ne sont pas modifiés. Ils restent des prix de démonstration (m
 | Maison Francis Kurkdjian — Grand Soir | Eau de Parfum | 70 ml | 154 000 | [Poudrine](https://www.poudrine.com/products/maison-francis-kurkdjian-grand-soir-eau-de-parfum) : 162 000 | — | **à confirmer** — source unique |
 | Maison Francis Kurkdjian — Grand Soir | Eau de Parfum | 200 ml | 344 500 | [Poudrine](https://www.poudrine.com/products/maison-francis-kurkdjian-grand-soir-eau-de-parfum) : 320 000 | — | **à confirmer** — source unique |
 | Maison Francis Kurkdjian — Oud Satin Mood | Eau de Parfum | 70 ml | 180 500 | [Poudrine](https://www.poudrine.com/products/maison-francis-kurkdjian-oud-satin-mood-eau-de-parfum) : 215 000 | — | **à confirmer** — source unique |
-| Amouage — Reflection Man | Eau de Parfum | 100 ml | 216 500 | — | — | **à confirmer** — aucun prix local confirmé (page Chic Webstore supprimée ; Poudrine non consultable (limite de requêtes)) |
+| Amouage — Reflection Man | Eau de Parfum | 100 ml | 216 500 | — | — | **à confirmer** — aucun prix local confirmé (page Chic Webstore introuvable lors de l'audit, erreur 404 ; fiche Poudrine non consultée, réponse HTTP 429) |
 | Xerjoff — Naxos | Eau de Parfum | 100 ml | 157 500 | [USN Parfumerie](https://usnparfumerie.com/parfums/naxos-xerjoff-eau-de-parfum) : 160 000<br>[Chic Webstore](https://www.chicwebstore.com/page-d-articles/eau-de-parfum-xerjoff-naxos-100ml) : 175 000 (promo 160 000)<br>[Univers Cosmetix](https://www.universcosmetix.com/product/naxos-xerjoff-eau-de-parfum-unisexe-100ml/) : 149 000 | 157 500 | **vérifié** — écart de 17 % entre vendeurs |
 | Xerjoff — Erba Pura | Eau de Parfum | 100 ml | 170 500 | [USN Parfumerie](https://usnparfumerie.com/parfums/xerjoff-erba-pura-100ml) : 165 000 (promo 155 000) | — | **à confirmer** — source unique |
 | Parfums de Marly — Layton | Eau de Parfum | 75 ml | 167 500 | — | — | **à confirmer** — aucun prix local confirmé |
@@ -75,7 +75,7 @@ Les autres prix ne sont pas modifiés. Ils restent des prix de démonstration (m
 | Armaf — Club de Nuit Urban Man Elixir | Eau de Parfum | 105 ml | 26 000 | — | — | **à confirmer** — Chic Webstore : 52 000 (promo 42 000), mais pour un flacon annoncé « 100 ml » au lieu de 105 ml. |
 | Lattafa — Asad | Eau de Parfum | 100 ml | 18 500 | [USN Parfumerie](https://usnparfumerie.com/parfums/asad-lattafa-100ml) : 15 000<br>[Chic Webstore](https://www.chicwebstore.com/page-d-articles/eau-de-parfum-lattafa-asad-100ml) : 20 000<br>[Univers Cosmetix](https://www.universcosmetix.com/product/lattafa-asad-eau-de-parfum-pour-homme-100ml/) : 16 000 | 16 000 | **corrigé** — écart de 33 % entre vendeurs |
 | Lattafa — Asad Bourbon | Eau de Parfum | 100 ml | 19 500 | — | — | **à confirmer** — aucun prix local confirmé |
-| Lattafa — Khamrah | Eau de Parfum | 100 ml | 19 500 | [USN Parfumerie](https://usnparfumerie.com/parfums/khamrah-lattafa) : 20 000<br>[Univers Cosmetix](https://www.universcosmetix.com/product/lattafa-khamrah-eau-de-parfum-mixte-100ml/) : 20 750<br>[Chic Webstore](https://www.chicwebstore.com/page-d-articles/eau-de-parfum-lattafa-khamrah-100ml) : 38 000 (promo 23 000) — prix normal affiché anormalement haut | 19 500 | **vérifié** — écart de 90 % entre vendeurs |
+| Lattafa — Khamrah | Eau de Parfum | 100 ml | 19 500 | [USN Parfumerie](https://usnparfumerie.com/parfums/khamrah-lattafa) : 20 000<br>[Univers Cosmetix](https://www.universcosmetix.com/product/lattafa-khamrah-eau-de-parfum-mixte-100ml/) : 20 750<br>[Chic Webstore](https://www.chicwebstore.com/page-d-articles/eau-de-parfum-lattafa-khamrah-100ml) : 38 000 (promo 23 000) — prix barré atypique, voir « Précisions » | 19 500 | **vérifié** — écart de 90 % entre vendeurs |
 | Lattafa — Khamrah Waha | Eau de Parfum | 100 ml | 23 000 | [Univers Cosmetix](https://www.universcosmetix.com/product/lattafa-khamrah-waha-eau-de-parfum-frais-aquatique-et-vanille-unisexe-100-ml/) : 36 500 (promo 30 000) | — | **à confirmer** — source unique |
 | Lattafa — Bade'e Al Oud Oud for Glory | Eau de Parfum | 100 ml | 19 500 | [USN Parfumerie](https://usnparfumerie.com/parfums/badee-al-oud-oud-for-glory-lattafa) : 20 000<br>[Chic Webstore](https://www.chicwebstore.com/page-d-articles/eau-de-parfum-lattafa-oud-for-glory-100ml) : 25 000 (promo 23 000) | — | **à confirmer** — vendeurs trop divergents ; écart de 25 % entre vendeurs |
 | Lattafa — Bade'e Al Oud Amethyst | Eau de Parfum | 100 ml | 19 500 | [USN Parfumerie](https://usnparfumerie.com/parfums/badee-al-oud-amethyst-100ml) : 20 000<br>[Univers Cosmetix](https://www.universcosmetix.com/product/lattafa-badee-al-oud-ametyst-eau-de-parfum-pour-femme-100ml/) : 20 000 | 19 500 | **vérifié** |
@@ -88,13 +88,86 @@ Les autres prix ne sont pas modifiés. Ils restent des prix de démonstration (m
 
 - **Parfums examinés : 40.** Formats avec prix examinés : **51**.
   - 32 formats ont au moins un prix sénégalais exact.
-  - 7 formats sont confirmés par au moins deux vendeurs concordants.
+  - 10 formats ont au moins deux sources. Pour 7 d'entre eux, les vendeurs concordent : ce sont les 4 corrigés et les 3 vérifiés. Pour les 3 autres, les vendeurs sont trop divergents ; ces formats sont comptés « à confirmer ».
 - **Prix corrigés : 4.** Prix conservés après vérification : **3** (Naxos, Khamrah, Amethyst).
 - **Prix restant à confirmer : 44.**
   - 22 n'ont qu'une seule source ;
   - 15 n'ont aucune source locale ;
   - 4 n'ont que des références non comparables ;
   - 3 ont des vendeurs trop divergents.
+
+## Précisions (validation du 10/12/2026)
+
+### Baccarat Rouge 540 Extrait : formats Poudrine
+
+La fiche Poudrine a été revue le 10/12/2026. Elle s'intitule « Baccarat Rouge 540 - extrait de parfum » (Maison Francis Kurkdjian) et ne propose que deux formats :
+
+- « 70ML – 310 000 CFA » ;
+- « 200ML – 600 000 CFA ».
+
+Aucun prix barré n'est affiché. Les visuels montrent bien les flacons d'extrait de 70 ml et de 200 ml.
+
+L'adresse de la page se termine par « -35ml ». Ce n'est qu'un reste dans le nom du lien : aucun format de 35 ml n'est proposé sur la fiche. La comparaison porte donc bien sur l'extrait de parfum, 70 ml contre 70 ml et 200 ml contre 200 ml. L'eau de parfum Baccarat Rouge 540 est une autre fiche, qui n'a pas été utilisée.
+
+Ces deux formats restent « à confirmer », car Poudrine est la seule source trouvée.
+
+### Naxos : calcul de l'écart et classement
+
+Prix normaux relevés pour le 100 ml (eau de parfum) :
+
+| Vendeur | Prix normal |
+|---|---|
+| Univers Cosmetix | 149 000 |
+| USN Parfumerie | 160 000 |
+| Chic Webstore | 175 000 (promotion à 160 000, non retenue) |
+
+- **Écart global entre vendeurs** = (prix le plus haut − prix le plus bas) / prix le plus bas = (175 000 − 149 000) / 149 000 = 17,4 %. C'est le « 17 % » du tableau. Il dépasse le seuil de 15 %, donc les trois vendeurs ne forment pas un groupe concordant.
+- **Paires de vendeurs :**
+  - Univers Cosmetix et USN : (160 000 − 149 000) / 149 000 = 7,4 %, concordants ;
+  - USN et Chic Webstore : (175 000 − 160 000) / 160 000 = 9,4 %, concordants ;
+  - Univers Cosmetix et Chic Webstore : 17,4 %, non concordants.
+- **Classement :**
+  - Le groupe concordant retenu est le premier trouvé dans l'ordre croissant des prix : Univers Cosmetix et USN. Sa fourchette avec la tolérance de 5 % va de 149 000 × 0,95 = 141 550 à 160 000 × 1,05 = 168 000.
+  - Le prix AURA de 157 500 se situe dans cette fourchette, donc le prix est « vérifié ».
+  - Le résultat serait le même avec l'autre paire concordante (USN et Chic Webstore), dont la fourchette va de 152 000 à 183 750.
+  - Par rapport à chaque vendeur, le prix AURA est à −1,6 % d'USN, +5,7 % d'Univers Cosmetix et −10,0 % de Chic Webstore. Il est très proche du prix médian (160 000).
+  - L'écart de 17 % entre vendeurs reste signalé : le prix de marché du Naxos varie selon la boutique.
+
+### Khamrah : pourquoi 38 000 FCFA est jugé atypique
+
+Prix normaux relevés pour le 100 ml (eau de parfum) :
+
+| Vendeur | Prix normal |
+|---|---|
+| USN Parfumerie | 20 000 |
+| Univers Cosmetix | 20 750 |
+| Chic Webstore | 38 000 (prix barré), vendu en promotion à 23 000 |
+
+Le prix de 38 000 est jugé atypique pour quatre raisons :
+
+1. Il est 90 % au-dessus du prix d'USN et 83 % au-dessus de celui d'Univers Cosmetix, alors que ces deux vendeurs ne diffèrent entre eux que de 3,75 %.
+2. Le prix réellement demandé par Chic Webstore (23 000) est proche des autres vendeurs. Le prix barré correspondrait à une remise de 39,5 %, très supérieure aux autres remises relevées chez ce vendeur : 6,5 à 8,6 % sur Tobacco Vanille, Eros Flame, Oud for Glory et Naxos, et 15,6 à 19,2 % sur Hawas Ice et Urban Man Elixir.
+3. Chez le même vendeur, des parfums Lattafa comparables en 100 ml (Asad, Oud for Glory) sont affichés entre 20 000 et 25 000 en prix normal.
+4. Un extrait de recherche de Shopping Dakar mentionnait un prix habituel de 35 000. Cette information n'a pas pu être vérifiée, car le site était inaccessible lors de l'audit, et elle n'est donc pas retenue.
+
+« Atypique » signifie que ce prix s'écarte nettement des autres observations. Cela ne signifie pas qu'il est faux. Il est conservé dans le tableau, mais il ne fait pas partie du groupe concordant. Le classement « vérifié » du Khamrah (prix AURA 19 500) repose uniquement sur USN et Univers Cosmetix : fourchette de 19 000 à 21 787 avec la tolérance de 5 %.
+
+### Cohérence des statistiques
+
+Le décompte a été refait le 10/12/2026 à partir du tableau complet et des fichiers du catalogue (`boutique/catalogue.csv`, `boutique/variantes.csv`) :
+
+| Contrôle | Résultat |
+|---|---|
+| Parfums (type « parfum ») | 40 |
+| Formats avec prix | 51 (les formats découverte sans prix et les 4 huiles d'exemple sont exclus) |
+| Corrigés | 4 |
+| Vérifiés et conservés | 3 |
+| À confirmer | 44 = 22 avec une seule source + 15 sans source locale + 4 avec seulement une référence non comparable + 3 avec des vendeurs divergents |
+| Total | 4 + 3 + 44 = 51 |
+| Formats avec au moins une source sénégalaise exacte | 32 |
+| Formats avec au moins deux sources | 10 (7 concordants + 3 divergents) |
+
+Note : dans le tableau complet, la colonne « Prix Aura avant audit » donne le prix d'avant les corrections. Pour les 4 formats corrigés, le prix actuel est celui de la colonne « Prix recommandé ».
 
 ## Écarts à surveiller
 
@@ -107,7 +180,7 @@ Les autres prix ne sont pas modifiés. Ils restent des prix de démonstration (m
   - Herod : +16 % ;
   - Delina Exclusif : +14 %.
 - **Écarts importants entre vendeurs :**
-  - Khamrah : Chic Webstore barre un prix de 38 000, anormal face à environ 20 000 ailleurs ;
+  - Khamrah : Chic Webstore barre un prix de 38 000, atypique face à 20 000 et 20 750 chez les deux autres vendeurs (voir « Précisions ») ;
   - Hawas Ice : 30 000 contre 45 000 ;
   - Asad : de 15 000 à 20 000 ;
   - Sauvage 60 ml : 74 000 contre 87 000 ;
