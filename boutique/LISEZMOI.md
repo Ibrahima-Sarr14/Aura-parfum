@@ -16,6 +16,14 @@ python tools/construire.py --verifier
 
 Les clés qui commencent par `_` sont des notes : elles ne sont jamais copiées dans le site.
 
+## Les pages sont générées
+
+Les 11 pages `.html` à la racine du site sont **générées** à partir des gabarits de `modele/pages/`. Pour changer une page, modifiez son gabarit puis relancez l'outil. Une modification faite directement dans une page de la racine serait écrasée.
+
+Dans un gabarit, `{{brand}}`, `{{city}}`, `{{siteUrl}}`, etc. sont remplacés par la valeur du champ correspondant de `boutique.json`. Un repère qui ne correspond à aucun champ arrête la construction avec un message d'erreur.
+
+Les textes éditoriaux (histoire de la maison, accroches, « Sélection Aura ») sont encore écrits dans les gabarits. Ils seront déplacés dans un fichier de textes lors d'un prochain lot.
+
 ## Identité
 
 | Champ | Rôle |
@@ -51,6 +59,7 @@ Ces champs sont la seule source du numéro et de l'adresse : pied de page, page 
 | `email` | Adresse e-mail publique de la boutique. |
 | `address` | Adresse affichée. |
 | `area` | Quartier seul : retrait en boutique, carte, accueil. |
+| `city` | Ville, reprise dans les titres et descriptions des pages (« parfumerie à … »). |
 | `hours` | Horaires d'ouverture. |
 | `coords` | Latitude et longitude du point affiché sur la carte, par exemple `[14.76, -17.44]`. |
 

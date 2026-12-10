@@ -18,6 +18,7 @@ window.AURA_CONFIG = {
   "email": "khalilsarr1408@gmail.com",
   "address": "Parcelles Assainies, Dakar",
   "area": "Parcelles Assainies",
+  "city": "Dakar",
   "hours": "Lundi – samedi · 10 h – 20 h",
   "coords": [
     14.76,

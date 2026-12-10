@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{brand}} — Révélez votre identité · Parfumerie à {{city}}</title>
+<meta name="description" content="Parfumerie aux {{address}} : Kurkdjian, Tom Ford, Creed, Parfums de Marly, Lattafa… Formats découverte, huiles, livraison au Sénégal, commande WhatsApp.">
+<meta name="theme-color" content="#0A0A0A">
+<!-- Partage (WhatsApp, Facebook, X…) : URL absolues du site publié ; à changer avec le domaine -->
+<link rel="canonical" href="{{siteUrl}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{brand}}">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="{{brand}} — Révélez votre identité · Parfumerie à {{city}}">
+<meta property="og:description" content="Parfumerie aux {{address}} : Kurkdjian, Tom Ford, Creed, Parfums de Marly, Lattafa… Formats découverte, huiles, livraison au Sénégal, commande WhatsApp.">
+<meta property="og:url" content="{{siteUrl}}">
+<meta property="og:image" content="{{siteUrl}}assets/img/og-aura.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo {{brand}} : « Votre aura, votre signature. »">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<noscript><style>.hs__slot::before{content:"";position:absolute;inset:4% 6%;background:url("assets/img/hero-3d-poster.webp") center/contain no-repeat}</style></noscript>
+<script src="assets/js/intro-gate.js?v=20261210l4"></script>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css?v=20261210l4">
+<link rel="stylesheet" href="assets/css/fx.css?v=20261210l4">
+<link rel="stylesheet" href="assets/css/home.css?v=20261210l4">
+<script defer src="assets/vendor/gsap.min.js?v=20261210l4"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210l4"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261210l4"></script>
+<script defer src="assets/js/config.js?v=20261210l4"></script>
+<script defer src="assets/js/data.js?v=20261210l4"></script>
+<script defer src="assets/js/core.js?v=20261210l4"></script>
+<script defer src="assets/js/api.js?v=20261210l4"></script>
+<script defer src="assets/js/shell.js?v=20261210l4"></script>
+<script defer src="assets/js/product.js?v=20261210l4"></script>
+<script defer src="assets/js/cart.js?v=20261210l4"></script>
+<script defer src="assets/js/motion.js?v=20261210l4"></script>
+<script defer src="assets/js/fx.js?v=20261210l4"></script>
+<script defer src="assets/js/home.js?v=20261210l4"></script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Aller au contenu</a>
+<!-- Logo en ligne : il se dessine dès le premier affichage, avant les scripts -->
+<div class="loader" id="loader" aria-hidden="true"><img class="logo-mark" src="assets/img/logo-aura-rond.webp" alt="" width="512" height="512" fetchpriority="high"></div>
+
+<main id="main">
+
+  <!-- 4.0 Intro : un flacon entre, se presse et vaporise vers l'écran.
+       Couche fixe au-dessus de l'accueil, pilotée par le défilement de
+       .intro-spacer (≈ 250 vh, 150 vh sur mobile). Affichée seulement si
+       intro-gate.js a posé html.intro-on (1re visite de la session, JS actif,
+       pas de « réduire les animations ») ; sinon, accueil direct. -->
+  <div class="intro-spacer" data-intro-spacer aria-hidden="true"></div>
+  <div class="intro" data-intro role="region" aria-label="Introduction animée">
+    <div class="intro__stage">
+      <!-- // À FAIRE VALIDER par un locuteur wolof avant publication : « Dalal ak jàmm » (bienvenue) -->
+      <p class="intro__brand" aria-hidden="true">{{brandCaps}}<span class="intro__welcome" lang="wo">Dalal ak jàmm</span></p>
+      <p class="intro__hint" aria-hidden="true">Faites défiler<span class="l"></span></p>
+      <div class="intro__bottle" data-intro-bottle aria-hidden="true">
+        <!-- Flacon dessiné en SVG (même géométrie à angles droits que le logo).
+             Pour une photo détourée, renseignez introBottle dans config.js. -->
+        <svg viewBox="0 0 200 360" focusable="false">
+          <g class="b-act" data-intro-act>
+            <rect class="b-ink" x="78" y="14" width="44" height="30"/>
+            <rect class="b-nozzle b-ink" data-intro-nozzle x="56" y="22" width="22" height="9"/>
+          </g>
+          <g class="b-line" fill="none" stroke-width="7" stroke-linecap="square">
+            <rect class="b-glass" x="68.5" y="51.5" width="63" height="26"/>
+            <path d="M84 78 V94 M116 78 V94"/>
+            <rect class="b-glass" x="21.5" y="94.5" width="157" height="246"/>
+          </g>
+          <rect class="b-juice" x="25" y="150" width="150" height="187"/>
+          <g class="b-line" fill="none" stroke-width="4" stroke-linecap="square">
+            <path d="M42 118 H158 V136 H42"/>
+            <rect x="56" y="190" width="88" height="92"/>
+          </g>
+          <text x="100" y="236" text-anchor="middle" font-family="Bodoni Moda, Didot, Georgia, serif" font-size="20" letter-spacing="3" class="b-ink">AURA</text>
+          <text x="100" y="260" text-anchor="middle" font-family="Hanken Grotesk, Arial, sans-serif" font-size="9" letter-spacing="4" class="b-ink">PARFUM</text>
+        </svg>
+      </div>
+      <canvas class="intro__mist" data-intro-mist aria-hidden="true"></canvas>
+      <div class="intro__veil" data-intro-veil aria-hidden="true"></div>
+    </div>
+    <button class="intro__skip" type="button" data-intro-skip aria-label="Passer l'introduction">Passer <span aria-hidden="true">→</span></button>
+  </div>
+
+  <!-- 4.1 Hero : une scène unique. Texte à gauche (≤ 48 %), flacon 3D à droite
+       (hero3d.js, three.js local). Sans WebGL / mouvement réduit / sans JS :
+       fond sombre et halo doré en CSS. Mode vidéo possible (config.js → HERO_MODE). -->
+  <section class="hs hs--scene" data-hero data-chamber="Entrée" aria-label="Accueil">
+    <div class="hs__bg" aria-hidden="true"><div class="hs__halo"></div></div>
+    <div class="hs__slot" data-hero-slot aria-hidden="true"></div>
+    <div class="hs__shade" aria-hidden="true"></div>
+    <div class="hs__cap"><span class="eyebrow">L'élégance d'une signature olfactive</span>
+      <h1 class="hs__name"><span class="hs__l">Votre aura,</span> <span class="hs__l">votre signature</span></h1>
+      <p class="hs__line">Révélez votre identité à travers des parfums qui marquent les esprits.</p></div>
+    <a class="hs__cta" href="boutique.html"><span class="hs__cta-label">Découvrir la collection</span><span class="hs__cta-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a>
+    <div class="hs__cue" aria-hidden="true">Défiler<span class="l"></span></div>
+  </section>
+
+  <!-- 4.2 Bandeau de marque -->
+  <div class="brandbar"><strong>{{brandCaps}}</strong><span>Parfumerie de niche et de prestige, {{address}}</span></div>
+
+  <!-- 4.3 Nos univers : quatre entrées vers la boutique filtrée, chacune illustrée par un
+       flacon réellement vendu (photo du catalogue, fond sombre) -->
+  <section class="section univers" data-chamber="Univers" aria-labelledby="t-univers">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Nos univers</p><h2 class="title mt-2" id="t-univers" data-split>Quatre façons de se révéler</h2></div>
+      </div>
+      <ol class="univers__list">
+        <li><a class="univers__item" href="boutique.html?genre=femme"><span class="univers__media" aria-hidden="true"><img src="img/produits/ysl-libre-le-parfum.webp" alt="" width="736" height="1308" loading="lazy" decoding="async"></span><span class="univers__num">01</span><span class="univers__name">Pour Elle</span><span class="univers__line">Des fleurs qui s'affirment, des ambres qui enveloppent.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
+        <li><a class="univers__item" href="boutique.html?genre=homme"><span class="univers__media" aria-hidden="true"><img src="img/produits/lattafa-asad-bourbon.webp" alt="" width="736" height="1308" loading="lazy" decoding="async"></span><span class="univers__num">02</span><span class="univers__name">Pour Lui</span><span class="univers__line">Des bois nets, des épices franches, une présence qui reste.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
+        <li><a class="univers__item" href="boutique.html?genre=mixte"><span class="univers__media" aria-hidden="true"><img src="img/produits/tomford-tobacco-vanille.webp" alt="" width="736" height="1308" loading="lazy" decoding="async"></span><span class="univers__num">03</span><span class="univers__name">Unisexe</span><span class="univers__line">L'oud, le musc, la vanille : des sillages qui n'appartiennent qu'à vous.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
+        <li><a class="univers__item" href="boutique.html?vue=selection"><span class="univers__media" aria-hidden="true"><img src="img/produits/mfk-baccarat-rouge-540-extrait.webp" alt="" width="736" height="1308" loading="lazy" decoding="async"></span><span class="univers__num">04</span><span class="univers__name">Sélection Aura</span><span class="univers__line">Nos coups de cœur, ceux qu'on nous redemande.</span><span class="univers__go" aria-hidden="true">→</span></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4.4 Les incontournables -->
+  <section class="section" data-chamber="Incontournables" aria-labelledby="t-selection">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Sélection Aura</p><h2 class="title mt-2" id="t-selection" data-split>Les incontournables</h2></div>
+        <a class="link-u" href="boutique.html?vue=selection">Toute la sélection <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="bento" id="featured"></div>
+    </div>
+  </section>
+
+  <!-- 4.4 Maisons -->
+  <section data-chamber="Maisons" aria-label="Les maisons en boutique">
+    <div class="marquee" data-marquee><div class="marquee__track" id="maisonsTrack"></div></div>
+  </section>
+
+  <!-- 4.5 Nouveautés -->
+  <section class="section" data-chamber="Nouveautés" aria-labelledby="t-news">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Nouveautés</p><h2 class="title mt-2" id="t-news" data-split>Les dernières arrivées</h2></div>
+        <div class="rail-nav">
+          <button type="button" data-rail-prev aria-label="Parfums précédents"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+          <button type="button" data-rail-next aria-label="Parfums suivants"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="rail-wrap"><div class="rail" id="rail" aria-label="Nouveautés, défilement horizontal"></div></div>
+  </section>
+
+  <!-- 4.6 Promotions (masquée tant qu'aucun prix promotionnel n'est renseigné) -->
+  <section class="section" data-chamber="Promotions" aria-labelledby="t-promo" id="promotions" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Promotions</p><h2 class="title mt-2" id="t-promo" data-split>Le bon moment</h2></div>
+        <a class="link-u" href="boutique.html?vue=promotions">Toutes les promotions <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="home-grid" id="promoGrid"></div>
+    </div>
+  </section>
+
+  <!-- 4.7 Découverte : formats 10, 20 et 30 ml -->
+  <section class="section decouverte" data-chamber="Découverte" aria-labelledby="t-disc">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Formats découverte · 10, 20 et 30 ml</p><h2 class="title mt-2" id="t-disc" data-split>Essayez avant de choisir un grand flacon</h2></div>
+        <a class="link-u" href="boutique.html?format=10">Tous les formats découverte <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="home-grid" id="discGrid"></div>
+    </div>
+  </section>
+
+  <!-- 4.8 Huiles parfumées -->
+  <section class="section huiles" data-chamber="Huiles" aria-labelledby="t-oils">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Huiles parfumées</p><h2 class="title mt-2" id="t-oils" data-split>Au plus près de la peau</h2></div>
+        <a class="link-u" href="boutique.html?type=huile">Toutes les huiles <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="home-grid" id="oilGrid"></div>
+    </div>
+  </section>
+
+  <!-- 4.9 Réassurance + commande WhatsApp -->
+  <section class="section reassure" data-chamber="Service" aria-labelledby="t-reassure">
+    <div class="wrap">
+      <h2 class="visually-hidden" id="t-reassure">Nos engagements</h2>
+      <ul class="reassure__list">
+        <li><i class="bi bi-truck" aria-hidden="true"></i><h3>Livraison au Sénégal</h3><p id="deliverySummary">{{city}} en 1 à 2 jours ouvrés, tout le Sénégal en 2 à 4 jours. Retrait gratuit en boutique.</p></li>
+        <li><i class="bi bi-whatsapp" aria-hidden="true"></i><h3>Commande WhatsApp</h3><p>Un message suffit : nous confirmons le flacon, le format et la livraison.</p></li>
+        <li data-claim="authenticite" hidden><i class="bi bi-patch-check" aria-hidden="true"></i><h3>Qualité garantie</h3><p>Des flacons authentiques, conservés à l'abri de la chaleur et de la lumière.</p></li>
+        <li data-claim-sans="authenticite"><i class="bi bi-patch-check" aria-hidden="true"></i><h3>Flacons bien conservés</h3><p>À l'abri de la chaleur et de la lumière. Une question sur un flacon ? Posez-la avant l'achat.</p></li>
+        <li><i class="bi bi-chat" aria-hidden="true"></i><h3>Consultation privée</h3><p>Sur rendez-vous : un conseil avant l'achat, un suivi après. <a class="link-u" href="contact.html#consultation">Prendre rendez-vous</a></p></li>
+      </ul>
+      <div class="reassure__cta">
+        <a class="btn btn--wa btn--xl" id="waHome" href="https://wa.me/{{whatsapp}}" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> Commander sur WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4.10 Le Rituel -->
+  <section class="ritual" data-chamber="Le Rituel" aria-labelledby="t-ritual">
+    <div class="ritual__bg" aria-hidden="true"><img src="img/produits/initio-oud-for-greatness.webp" alt="" width="735" height="913" loading="lazy" decoding="async"></div>
+    <div class="wrap">
+      <h2 class="ritual__line" id="t-ritual" data-split>Trouvez votre signature olfactive en 6 questions.</h2>
+      <a class="btn btn--light" href="rituel.html">Commencer le rituel <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- 4.11 Journal -->
+  <section class="section" data-chamber="Journal" aria-labelledby="t-journal">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Le journal</p><h2 class="title mt-2" id="t-journal" data-split>Lectures</h2></div>
+        <a class="link-u" href="journal.html">Tout le journal <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="journal-grid" id="journal"></div>
+    </div>
+  </section>
+
+  <!-- 4.12 La boutique -->
+  <section class="visit" data-chamber="Boutique" aria-labelledby="t-visit">
+    <div class="visit__bg" aria-hidden="true"><img src="img/HERO-SECTION/lattafa-asad-roches.webp" alt="" width="1920" height="1072" loading="lazy" decoding="async"></div>
+    <div class="visit__card">
+      <p class="eyebrow">La boutique</p>
+      <h2 id="t-visit">Votre aura, votre signature</h2>
+      <p>{{area}} · Lundi – samedi, 10 h – 20 h<br>Essayez sur votre peau, prenez le temps, repartez avec votre signature.</p>
+      <a class="btn btn--light mt-4" href="contact.html">Réserver une consultation privée</a>
+    </div>
+  </section>
+
+  <!-- 4.13 Lettre -->
+  <section class="section letter" data-chamber="La lettre" aria-labelledby="t-letter">
+    <div class="wrap">
+      <p class="eyebrow">La lettre</p>
+      <h2 class="letter__line mt-3" id="t-letter">Recevez nos éditions confidentielles.</h2>
+      <form id="letterForm" novalidate>
+        <div class="field">
+          <label for="letterEmail">Adresse e-mail</label>
+          <input id="letterEmail" type="email" name="email" autocomplete="email" placeholder="nom@domaine.sn" required aria-describedby="letterErr">
+          <span class="err" id="letterErr"></span>
+        </div>
+        <button class="letter__submit" type="submit" aria-label="S'inscrire à la lettre par WhatsApp"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+      </form>
+      <p class="letter__note">L'inscription s'envoie par WhatsApp, avec un message déjà rédigé.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maisons — {{brand}}, parfumerie à {{city}}</title>
+<meta name="description" content="Les maisons en rayon chez {{brand}} à {{city}} : Maison Francis Kurkdjian, Parfums de Marly, Creed, Tom Ford, Byredo, Chanel, Dior, Lattafa, Al Haramain et d'autres.">
+<meta name="theme-color" content="#0A0A0A">
+<!-- Partage (WhatsApp, Facebook, X…) : URL absolues du site publié ; à changer avec le domaine -->
+<link rel="canonical" href="{{siteUrl}}maisons.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{brand}}">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Maisons — {{brand}}, parfumerie à {{city}}">
+<meta property="og:description" content="Les maisons en rayon chez {{brand}} à {{city}} : Maison Francis Kurkdjian, Parfums de Marly, Creed, Tom Ford, Byredo, Chanel, Dior, Lattafa, Al Haramain et d&#x27;autres.">
+<meta property="og:url" content="{{siteUrl}}maisons.html">
+<meta property="og:image" content="{{siteUrl}}assets/img/og-aura.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo {{brand}} : « Votre aura, votre signature. »">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<noscript></noscript>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css?v=20261210l4">
+<link rel="stylesheet" href="assets/css/fx.css?v=20261210l4">
+<link rel="stylesheet" href="assets/css/pages.css?v=20261210l4">
+<script defer src="assets/vendor/gsap.min.js?v=20261210l4"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210l4"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261210l4"></script>
+<script defer src="assets/js/config.js?v=20261210l4"></script>
+<script defer src="assets/js/data.js?v=20261210l4"></script>
+<script defer src="assets/js/core.js?v=20261210l4"></script>
+<script defer src="assets/js/api.js?v=20261210l4"></script>
+<script defer src="assets/js/shell.js?v=20261210l4"></script>
+<script defer src="assets/js/product.js?v=20261210l4"></script>
+<script defer src="assets/js/cart.js?v=20261210l4"></script>
+<script defer src="assets/js/motion.js?v=20261210l4"></script>
+<script defer src="assets/js/fx.js?v=20261210l4"></script>
+<script defer src="assets/js/pages/maisons.js?v=20261210l4"></script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body data-page="maisons">
+<a class="skip" href="#main">Aller au contenu</a>
+<main id="main">
+  <header class="page-head wrap">
+    <p class="eyebrow">Les maisons</p>
+    <h1 class="mt-2">Qui est en rayon</h1>
+    <p id="maisonsIntro">Chaque maison entre pour un parfum précis. Touchez-en une pour voir ses flacons.</p>
+  </header>
+  <section class="wrap" aria-label="Maisons en rayon">
+    <div class="m-grid" id="maisonsGrid"></div>
+  </section>
+  <section class="wrap section--tight" aria-labelledby="t-order">
+    <div class="on-order">
+      <div>
+        <p class="eyebrow">Sur commande</p>
+        <h2 class="title mt-2" id="t-order">Ces maisons ne sont pas en rayon</h2>
+        <p class="mt-3 muted">Nous les commandons pour vous, flacon par flacon. Délai : deux à trois semaines.</p>
+        <a class="btn btn--ghost mt-4" href="contact.html">Demander un parfum</a>
+      </div>
+      <div class="on-order__logos" id="onOrder"></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

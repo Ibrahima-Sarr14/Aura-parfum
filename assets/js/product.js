@@ -256,7 +256,7 @@
         b.textContent = p.provisoire ? 'Produit d\'exemple' : (ok ? 'Ajouter au panier' : 'Prix bientôt');
       });
       root.querySelectorAll('[data-wa-order]').forEach(function (a) {
-        a.href = T.waLink('Bonjour Aura Parfum, je souhaite commander : ' + p.name + (p.type === 'huile' ? '' : ' (' + p.maison + ')') + ', ' + s.ml + ' ml.');
+        a.href = T.waLink('Bonjour ' + T.config.brand + ', je souhaite commander : ' + p.name + (p.type === 'huile' ? '' : ' (' + p.maison + ')') + ', ' + s.ml + ' ml.');
       });
     }
     paintSize();

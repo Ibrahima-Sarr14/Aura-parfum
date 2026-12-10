@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panier — {{brand}}, parfumerie à {{city}}</title>
+<meta name="description" content="Votre panier {{brand}} : vérifiez vos parfums, ajustez les quantités, puis passez commande.">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="robots" content="noindex, follow">
+<!-- Partage (WhatsApp, Facebook, X…) : URL absolues du site publié ; à changer avec le domaine -->
+<link rel="canonical" href="{{siteUrl}}panier.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{brand}}">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Panier — {{brand}}, parfumerie à {{city}}">
+<meta property="og:description" content="Votre panier {{brand}} : vérifiez vos parfums, ajustez les quantités, puis passez commande.">
+<meta property="og:url" content="{{siteUrl}}panier.html">
+<meta property="og:image" content="{{siteUrl}}assets/img/og-aura.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo {{brand}} : « Votre aura, votre signature. »">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<noscript></noscript>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css?v=20261210l4">
+<link rel="stylesheet" href="assets/css/fx.css?v=20261210l4">
+<link rel="stylesheet" href="assets/css/pages.css?v=20261210l4">
+<script defer src="assets/vendor/gsap.min.js?v=20261210l4"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js?v=20261210l4"></script>
+<script defer src="assets/vendor/lenis.min.js?v=20261210l4"></script>
+<script defer src="assets/js/config.js?v=20261210l4"></script>
+<script defer src="assets/js/data.js?v=20261210l4"></script>
+<script defer src="assets/js/core.js?v=20261210l4"></script>
+<script defer src="assets/js/api.js?v=20261210l4"></script>
+<script defer src="assets/js/shell.js?v=20261210l4"></script>
+<script defer src="assets/js/product.js?v=20261210l4"></script>
+<script defer src="assets/js/cart.js?v=20261210l4"></script>
+<script defer src="assets/js/motion.js?v=20261210l4"></script>
+<script defer src="assets/js/fx.js?v=20261210l4"></script>
+<script defer src="assets/js/pages/panier.js?v=20261210l4"></script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body data-page="panier">
+<a class="skip" href="#cartView">Aller au panier</a>
+<main id="main" class="page-top">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane">
+      <a href="index.html">Accueil</a><span aria-hidden="true">/</span>
+      <a href="boutique.html">Boutique</a><span aria-hidden="true">/</span>
+      <span aria-current="page">Panier</span>
+    </nav>
+    <ol class="flow-steps" aria-label="Étapes de la commande">
+      <li aria-current="step"><span>1</span>Panier</li>
+      <li><span>2</span>Commande</li>
+      <li><span>3</span>Confirmation</li>
+    </ol>
+    <h1 class="title">Votre panier</h1>
+    <div class="cart-page">
+      <div class="cart-page__list" id="cartView" tabindex="-1"></div>
+      <aside class="cart-page__sum" id="cartSum" aria-label="Récapitulatif du panier" hidden></aside>
+    </div>
+  </div>
+</main>
+</body>
+</html>

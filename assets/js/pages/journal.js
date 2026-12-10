@@ -10,7 +10,7 @@
 
   if (art) {
     var i = list.indexOf(art), next = list[(i + 1) % list.length];
-    document.title = art.title + ' — Journal · Aura Parfum';
+    document.title = art.title + ' — Journal · ' + T.config.brand;
     var meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', art.excerpt);
     main.innerHTML =

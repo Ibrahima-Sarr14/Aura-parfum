@@ -5,8 +5,15 @@ construire.py — Construit le site à partir du dossier boutique/.
     python tools/construire.py             vérifie puis génère
     python tools/construire.py --verifier  vérifie seulement, n'écrit rien
 
-Étape actuelle (lot 3) : boutique/boutique.json  ->  assets/js/config.js
-Les étapes suivantes (pages, catalogue, thème) s'ajouteront ici.
+Étapes :
+  boutique/boutique.json               ->  assets/js/config.js
+  modele/pages/*.html + boutique.json  ->  les pages *.html à la racine
+Les étapes suivantes (catalogue, thème) s'ajouteront ici.
+
+Les pages de la racine sont GÉNÉRÉES : modifiez les gabarits de
+modele/pages/, jamais les pages de la racine (elles seraient écrasées).
+Dans un gabarit, {{champ}} est remplacé par la valeur du champ de
+boutique.json (texte ou nombre), échappée pour le HTML.
 
 Python 3 seul, aucune bibliothèque externe.
 """
@@ -15,12 +22,14 @@ import base64, io, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "boutique", "boutique.json")
 OUT_CONFIG = os.path.join(ROOT, "assets", "js", "config.js")
+GABARITS = os.path.join(ROOT, "modele", "pages")
+REPERE = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 
 # Champs connus du moteur (les autres déclenchent un avertissement, pas une erreur)
 CONNUS = {
     "brand", "brandCaps", "slogan", "tagline", "siteUrl", "HERO_MODE", "introBottle",
     "supabaseUrl", "supabaseAnonKey", "phone", "whatsapp", "phoneDisplay", "email",
-    "address", "area", "hours", "coords", "demoPrices", "claims", "payments", "delivery",
+    "address", "area", "city", "hours", "coords", "demoPrices", "claims", "payments", "delivery",
 }
 CLAIMS_CONNUES = {"authenticite"}
 HERO_MODES = {"webgl", "video"}
@@ -169,6 +178,37 @@ def generer_config(c):
     return ENTETE + "window.AURA_CONFIG = " + json.dumps(publics, ensure_ascii=False, indent=2) + ";\n"
 
 
+def echapper(v):
+    return (str(v).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def generer_pages(c, r):
+    """{nom: contenu} pour chaque gabarit ; les erreurs vont dans le rapport."""
+    pages = {}
+    if not os.path.isdir(GABARITS):
+        r.err("modele/pages", "dossier des gabarits introuvable")
+        return pages
+    for nom in sorted(os.listdir(GABARITS)):
+        if not nom.endswith(".html") or nom.startswith("."):
+            continue
+        texte = lire(os.path.join(GABARITS, nom))
+
+        def remplacer(m, nom=nom):
+            k = m.group(1)
+            v = c.get(k)
+            if k.startswith("_") or isinstance(v, bool) or not isinstance(v, (str, int, float)):
+                r.err("%s : {{%s}}" % (nom, k),
+                      "champ absent de boutique.json, ou qui n'est ni un texte ni un nombre")
+                return m.group(0)
+            return echapper(v)
+
+        pages[nom] = REPERE.sub(remplacer, texte)
+    if not pages:
+        r.err("modele/pages", "aucun gabarit .html trouvé")
+    return pages
+
+
 def lire(chemin):
     with io.open(chemin, encoding="utf-8") as f:
         return f.read()
@@ -193,6 +233,7 @@ def main(argv):
 
     r = Rapport()
     verifier(c, r)
+    pages = generer_pages(c, r)
     for a in r.avertissements:
         print("  avertissement  " + a)
     for e in r.erreurs:
@@ -200,16 +241,20 @@ def main(argv):
     if r.erreurs:
         print("\n%d erreur(s) : rien n'a été généré." % len(r.erreurs)); return 1
 
-    sortie = generer_config(c)
-    actuel = lire(OUT_CONFIG) if os.path.exists(OUT_CONFIG) else None
-    a_jour = actuel == sortie
+    sorties = {OUT_CONFIG: generer_config(c)}
+    for nom, texte in pages.items():
+        sorties[os.path.join(ROOT, nom)] = texte
+    a_changer = [ch for ch, t in sorties.items() if not os.path.exists(ch) or lire(ch) != t]
+    noms = ", ".join(os.path.relpath(ch, ROOT).replace(os.sep, "/") for ch in a_changer)
     if seulement_verifier:
-        print("\nRéglages valides. assets/js/config.js est %s."
-              % ("à jour" if a_jour else "À RÉGÉNÉRER (lancez sans --verifier)"))
+        print("\nRéglages valides. %d fichiers générés : %s."
+              % (len(sorties), "tous à jour" if not a_changer
+                 else "À RÉGÉNÉRER (lancez sans --verifier) : " + noms))
         return 0
-    if not a_jour:
-        ecrire(OUT_CONFIG, sortie)
-    print("\nRéglages valides. assets/js/config.js %s." % ("inchangé" if a_jour else "régénéré"))
+    for ch in a_changer:
+        ecrire(ch, sorties[ch])
+    print("\nRéglages valides. %d fichiers générés : %s."
+          % (len(sorties), "tous inchangés" if not a_changer else "régénérés : " + noms))
     print("Paiements : %d · zones de livraison : %d · prix de démonstration : %s"
           % (len(c["payments"]), len(c["delivery"]), "oui" if c.get("demoPrices") else "non"))
     return 0

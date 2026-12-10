@@ -20,6 +20,7 @@ exclude:
   # Sources et outils de construction : le site utilise les fichiers générés
   # (assets/js/config.js, assets/js/data.js), pas ces sources
   - boutique/
+  - modele/
   - data/
   - tools/
   - schema.sql

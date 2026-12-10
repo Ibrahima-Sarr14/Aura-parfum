@@ -33,9 +33,9 @@
   var header = document.createElement('header');
   header.className = 'site-header';
   header.innerHTML =
-    '<p class="topbar"><span class="tb-long">Livraison partout au Sénégal</span><span class="tb-short">Livraison au Sénégal</span><span class="sep" aria-hidden="true">·</span><a href="' + T.waLink('Bonjour Aura Parfum, je souhaite passer commande.') + '" rel="noopener"><span class="tb-long">Commandez directement sur WhatsApp</span><span class="tb-short">Commander sur WhatsApp</span></a></p>' +
+    '<p class="topbar"><span class="tb-long">Livraison partout au Sénégal</span><span class="tb-short">Livraison au Sénégal</span><span class="sep" aria-hidden="true">·</span><a href="' + T.waLink('Bonjour ' + cfg.brand + ', je souhaite passer commande.') + '" rel="noopener"><span class="tb-long">Commandez directement sur WhatsApp</span><span class="tb-short">Commander sur WhatsApp</span></a></p>' +
     '<div class="wrap">' +
-      '<a class="brand" href="index.html" aria-label="Aura Parfum, retour à l\'accueil">' + T.mark() + '<span class="brand__name">Aura Parfum</span></a>' +
+      '<a class="brand" href="index.html" aria-label="' + T.esc(cfg.brand) + ', retour à l\'accueil">' + T.mark() + '<span class="brand__name">' + T.esc(cfg.brand) + '</span></a>' +
       '<nav class="nav" aria-label="Navigation principale">' +
         NAV.map(function (n) { return '<a href="' + n[0] + '"' + cur(n[0]) + '>' + n[1] + '</a>'; }).join('') +
       '</nav>' +
@@ -111,7 +111,7 @@
     '<div class="wrap">' +
       '<div class="foot-grid">' +
         '<div class="foot-lede">' +
-          '<a class="foot-logo" href="index.html" aria-label="Aura Parfum, retour à l\'accueil">' + T.logoFull() + '</a>' +
+          '<a class="foot-logo" href="index.html" aria-label="' + T.esc(cfg.brand) + ', retour à l\'accueil">' + T.logoFull() + '</a>' +
           '<p>' + T.esc(cfg.tagline) + '. Parfumerie à ' + T.esc(cfg.address) + '.</p>' +
           '<div class="foot-social">' +
             '<a class="icon-btn" href="https://wa.me/' + cfg.whatsapp + '" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>' +
@@ -121,7 +121,7 @@
         '<div class="foot-col"><h2>Aide</h2><a href="contact.html">Rendez-vous privé</a><a href="maison.html#engagements">Livraison CEDEAO</a><a href="maison.html#engagements">' + (T.claim('authenticite') ? 'Authenticité' : 'Nos engagements') + '</a><a href="contact.html">Nous écrire</a></div>' +
         '<div class="foot-col"><h2>Contact</h2><a href="https://wa.me/' + cfg.whatsapp + '" rel="noopener">' + T.esc(cfg.phoneDisplay) + '</a><a href="mailto:' + cfg.email + '">' + T.esc(cfg.email) + '</a><a href="contact.html">' + T.esc(cfg.address) + '</a></div>' +
       '</div>' +
-      '<div class="foot-bottom"><span>© ' + new Date().getFullYear() + ' AURA PARFUM — Dakar, Parcelles Assainies</span><span>' + (cfg.demoPrices ? 'Prix de démonstration, en FCFA (XOF)' : 'Prix en FCFA (XOF)') + ' · Français</span></div>' +
+      '<div class="foot-bottom"><span>© ' + new Date().getFullYear() + ' ' + T.esc(cfg.brandCaps) + ' — ' + T.esc(cfg.city) + ', ' + T.esc(cfg.area) + '</span><span>' + (cfg.demoPrices ? 'Prix de démonstration, en FCFA (XOF)' : 'Prix en FCFA (XOF)') + ' · Français</span></div>' +
     '</div>' + T.mark('foot-mark');
   document.body.appendChild(footer);
 

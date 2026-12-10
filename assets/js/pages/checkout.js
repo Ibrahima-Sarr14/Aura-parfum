@@ -312,7 +312,7 @@
 
   /* ============================ ENVOI ============================ */
   function whatsappText(o) {
-    var L = ['Bonjour Aura Parfum,', '', 'Je souhaite passer la commande suivante (réf. ' + o.id + ') :', ''];
+    var L = ['Bonjour ' + cfg.brand + ',', '', 'Je souhaite passer la commande suivante (réf. ' + o.id + ') :', ''];
     o.items.forEach(function (i) {
       L.push('- ' + i.name + ' (' + i.maison + ', ' + i.ml + ' ml' + (i.decouverte ? ', format découverte' : '') + ') x ' + i.qty);
       L.push('  Prix : ' + T.fmt(i.price) + (i.qty > 1 ? ' l\'unité, ' + T.fmt(i.price * i.qty) + ' au total' : ''));
