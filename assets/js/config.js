@@ -138,7 +138,7 @@ window.AURA_CONFIG = {
     "recherche": "Parfum, maison, note…",
     "rechercheLabel": "Rechercher un parfum, une maison ou une note",
     "rechercheIcone": "Rechercher un parfum",
-    "catalogueIntro": "Tous nos parfums et huiles. Touchez un flacon pour lire sa pyramide, ses notes et son sillage.",
+    "catalogueIntro": "Tous nos parfums. Touchez un flacon pour lire sa pyramide, ses notes et son sillage.",
     "promoIntro": "Les flacons proposés à prix doux, pour un temps.",
     "genreIntro": "Révélez votre identité à travers des parfums qui marquent les esprits.",
     "esprit": "L'esprit du parfum",
