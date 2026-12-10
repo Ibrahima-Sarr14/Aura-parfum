@@ -47,7 +47,20 @@
   /* « Dans le même sillage » : 4 parfums → 4 colonnes, puis 2 (jamais une carte seule sur sa ligne) */
   #related.catalog { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   @media (max-width: 1000px) { #related.catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 580px) { #related.catalog { grid-template-columns: 1fr; } }
+  /* Téléphone : les suggestions défilent sur une ligne (au lieu de 4 cartes empilées) */
+  @media (max-width: 580px) {
+    #related.catalog--rail { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 8px; }
+    #related.catalog--rail::-webkit-scrollbar { display: none; }
+    #related.catalog--rail > * { scroll-snap-align: start; }
+  }
+  /* Parfum précédent / suivant */
+  .pd-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: clamp(32px, 5vw, 56px); border-top: 1px solid rgba(var(--gold-rgb), 0.22); }
+  .pd-nav__a { display: grid; gap: 4px; padding: 22px 0; min-height: 44px; }
+  .pd-nav__a--next { text-align: right; }
+  .pd-nav__k { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-hi); }
+  .pd-nav__n { font-family: var(--font-display); font-size: clamp(18px, 2vw, 24px); line-height: 1.25; transition: color var(--t-hover); }
+  .pd-nav__m { font-size: 13px; color: var(--gray-50); }
+  .pd-nav__a:hover .pd-nav__n { color: var(--gold-hi); }
   .catalog-empty { grid-column: 1 / -1; padding: 80px 0; text-align: center; font-family: var(--font-display); font-size: 22px; }
   .catalog-empty button { margin-top: 20px; }
 

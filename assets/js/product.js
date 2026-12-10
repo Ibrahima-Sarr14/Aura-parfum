@@ -71,11 +71,33 @@
     '</article>';
   };
 
+  /* Produits proches : uniquement le catalogue réel, classés par ce qu'ils
+     partagent vraiment (famille, notes, genre, maison). À égalité, l'ordre
+     du catalogue. */
   T.related = function (p, n) {
-    var pool = T.products.filter(function (x) { return x.id !== p.id && (x.type === 'huile') === (p.type === 'huile'); });
-    var same = pool.filter(function (x) { return x.maison === p.maison || x.famille === p.famille; });
-    var rest = pool.filter(function (x) { return same.indexOf(x) === -1; });
-    return same.concat(rest).slice(0, n || 4);
+    var mine = {};
+    ['top', 'heart', 'base'].forEach(function (k) { (p.notes[k] || []).forEach(function (x) { mine[x.toLowerCase()] = 1; }); });
+    return T.products
+      .filter(function (x) { return x.id !== p.id && (x.type === 'huile') === (p.type === 'huile'); })
+      .map(function (x, i) {
+        var sc = 0;
+        if (x.famille === p.famille) sc += 3;
+        if (x.family === p.family) sc += 3;
+        ['top', 'heart', 'base'].forEach(function (k) { (x.notes[k] || []).forEach(function (y) { if (mine[y.toLowerCase()]) sc += 1; }); });
+        if (x.gender === p.gender) sc += 1.5; else if (x.gender === 'mixte' || p.gender === 'mixte') sc += 0.5;
+        if (x.maison === p.maison) sc += 1;
+        return { x: x, sc: sc, i: i };
+      })
+      .sort(function (a, b) { return b.sc - a.sc || a.i - b.i; })
+      .slice(0, n || 4)
+      .map(function (o) { return o.x; });
+  };
+
+  /* Parfum précédent / suivant dans l'ordre du catalogue (même type) */
+  T.siblings = function (p) {
+    var list = T.products.filter(function (x) { return (x.type === 'huile') === (p.type === 'huile'); });
+    var i = list.indexOf(p), n = list.length;
+    return n < 2 ? null : { prev: list[(i - 1 + n) % n], next: list[(i + 1) % n] };
   };
 
   /* ---------- Livraison : lignes tirées de config.js (delivery), la même
@@ -121,14 +143,21 @@
             s.ml + ' ml' + (s.decouverte ? '<small>Découverte</small>' : '') + '</button>';
         }).join('') + '</div>'
       : '<p class="muted">' + p.sizes[0].ml + ' ml</p>';
-    var featuredMeter = huile
-      ? '<tr class="specs__hi"><th scope="row">Tenue sur la peau</th><td>' + (p.skin_hold ? T.meter(p.skin_hold) : '—') + '</td></tr>'
-      : '<tr><th scope="row">Sillage</th><td>' + T.meter(p.sillage) + '</td></tr>' +
-        '<tr><th scope="row">Tenue</th><td>' + T.meter(p.longevity) + '</td></tr>';
+    var row = function (k, v) { return v ? '<tr><th scope="row">' + k + '</th><td>' + v + '</td></tr>' : ''; };
+    var famLine = p.famille && p.famille !== p.family ? T.esc(p.famille) + ' · ' + T.esc(p.family) : T.esc(p.family || p.famille || '');
+    // Caractère : seulement les mesures enregistrées
+    var meters = huile
+      ? (p.skin_hold ? '<span class="pd-trait__m"><span>Tenue sur la peau</span>' + T.meter(p.skin_hold) + '</span>' : '')
+      : (p.sillage ? '<span class="pd-trait__m"><span>Sillage</span>' + T.meter(p.sillage) + '</span>' : '') +
+        (p.longevity ? '<span class="pd-trait__m"><span>Tenue</span>' + T.meter(p.longevity) + '</span>' : '');
+    var style = [T.esc(p.concentration), T.genderLabel(p.gender)].filter(Boolean).join(' · ') +
+      (p.perfumer || p.year ? '<small>' + [p.perfumer ? 'Signé ' + T.esc(p.perfumer) : '', p.year || ''].filter(Boolean).join(', ') + '</small>' : '');
+    var trait = function (k, v) { return v ? '<div class="pd-trait"><dt>' + k + '</dt><dd>' + v + '</dd></div>' : ''; };
+    var esprit = huile ? 'L\'esprit de l\'huile' : 'L\'esprit du parfum';
 
     return '<div class="pd" data-pd="' + p.id + '">' +
       '<div class="pd__gallery">' +
-        '<figure class="pd__main' + (p.pack ? ' is-pack' : '') + '">' + imgAttr(p.images[0], alt(p, 0), 800, 1000, 'eager') + badges(p) + '</figure>' +
+        '<figure class="pd__main' + (p.pack ? ' is-pack' : '') + '">' + imgAttr(p.images[0], alt(p, 0), 800, 1000, 'eager').replace('<img ', '<img fetchpriority="high" ') + badges(p) + '</figure>' +
         thumbs +
       '</div>' +
       '<div class="pd__info">' +
@@ -137,11 +166,9 @@
           : '<a class="pd__maison" href="boutique.html?maison=' + encodeURIComponent(p.maison) + '">' +
             (logo ? '<img src="' + T.esc(logo) + '" alt="" width="40" height="40" decoding="async" onerror="this.remove()">' : '') + T.esc(p.maison) + '</a>') +
         '<' + H + ' class="pd__name" id="pd-title-' + p.id + '">' + T.esc(p.name) + '</' + H + '>' +
-        (p.provisoire ? '<p class="pd__example"><span class="badge badge--ex">Exemple</span> Fiche provisoire : cette huile sera remplacée par une référence réelle. Elle n\'est pas en vente.</p>' : '') +
-        '<p class="pd__conc">' + T.esc(p.concentration) + ' · ' + T.genderLabel(p.gender) + ' · ' + T.esc(p.family) + '</p>' +
-        '<p class="pd__desc">' + T.esc(p.description) + '</p>' +
-        (huile ? '<p class="pd__hold">Tenue sur la peau : ' + (p.skin_hold ? T.meter(p.skin_hold) : '—') + '</p>' : '') +
+        '<p class="pd__conc">' + T.esc(p.concentration) + ' · ' + T.genderLabel(p.gender) + '</p>' +
         '<p class="pd__price" data-price>' + sizePriceHTML(p, cur) + '</p>' +
+        (p.provisoire ? '<p class="pd__example"><span class="badge badge--ex">Exemple</span> Fiche provisoire : cette huile sera remplacée par une référence réelle. Elle n\'est pas en vente.</p>' : '') +
         sizes +
         '<div class="pd__buy">' +
           '<div class="qty" role="group" aria-label="Quantité">' +
@@ -151,28 +178,50 @@
           '</div>' +
           '<button class="btn" type="button" data-add' + (canBuy ? '' : ' disabled') + '>' + addLabel + '</button>' +
         '</div>' +
-        (p.provisoire ? '' : '<a class="btn btn--ghost btn--wa" data-wa-order href="#" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> Commander sur WhatsApp</a>') +
+        '<div class="pd__actions">' +
+          (p.provisoire ? '' : '<a class="btn btn--ghost btn--wa" data-wa-order href="#" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> Commander sur WhatsApp</a>') +
+          '<button class="pd__wish" type="button" data-wish="' + p.id + '" aria-pressed="' + on + '">' + wishIcon(on) +
+            '<span data-wish-label>' + (on ? 'Dans ma liste de désirs' : 'Ajouter à ma liste de désirs') + '</span></button>' +
+        '</div>' +
         (trust.length ? '<ul class="pd__trust" aria-label="Livraison et retrait">' + trust.map(function (l) {
           return '<li><i class="bi ' + (/^Retrait/.test(l) ? 'bi-bag' : 'bi-truck') + '" aria-hidden="true"></i>' + l + '</li>';
         }).join('') + '</ul>' : '') +
-        '<button class="link-u" type="button" data-wish="' + p.id + '" aria-pressed="' + on + '">' + wishIcon(on) +
-          '<span data-wish-label>' + (on ? 'Dans ma liste de désirs' : 'Ajouter à ma liste de désirs') + '</span></button>' +
-        '<section class="pd__sec"><h3 class="pd__h">Pyramide olfactive</h3><dl class="pyr">' +
-          '<div class="pyr__row"><dt>Tête</dt><dd>' + T.esc(p.notes.top.join(' · ')) + '</dd></div>' +
-          '<div class="pyr__row"><dt>Cœur</dt><dd>' + T.esc(p.notes.heart.join(' · ')) + '</dd></div>' +
-          '<div class="pyr__row"><dt>Fond</dt><dd>' + T.esc(p.notes.base.join(' · ')) + '</dd></div>' +
-        '</dl></section>' +
-        '<section class="pd__sec"><h3 class="pd__h">Caractéristiques</h3><table class="specs"><tbody>' +
-          '<tr><th scope="row">Type</th><td>' + T.typeLabel(p) + '</td></tr>' +
-          '<tr><th scope="row">Famille</th><td>' + T.esc(p.family) + '</td></tr>' +
-          featuredMeter +
-          '<tr><th scope="row">Genre</th><td>' + T.genderLabel(p.gender) + '</td></tr>' +
-          (p.year ? '<tr><th scope="row">Année</th><td>' + p.year + '</td></tr>' : '') +
-          (p.perfumer ? '<tr><th scope="row">Nez</th><td>' + T.esc(p.perfumer) + '</td></tr>' : '') +
-        '</tbody></table></section>' +
       '</div>' +
       '<div class="pd__sticky"><span class="price" data-price>' + sizePriceHTML(p, cur) + '</span>' +
         '<button class="btn" type="button" data-add' + (canBuy ? '' : ' disabled') + '>' + addLabel + '</button></div>' +
+    '</div>' +
+
+    /* Lecture : l'esprit (texte de la fiche + repères tirés des données),
+       la pyramide, puis les caractéristiques. Tout champ vide est omis. */
+    '<div class="pd-more">' +
+      '<section class="pd-esprit" aria-labelledby="t-esprit">' +
+        '<div class="pd-esprit__head"><h2 class="pd-more__h" id="t-esprit">' + esprit + '</h2>' +
+          '<blockquote class="pd-esprit__quote"><p>' + T.esc(p.description) + '</p></blockquote></div>' +
+        '<div class="pd-esprit__body">' +
+          (p.histoire ? '<p class="pd-esprit__text">' + T.esc(p.histoire) + '</p>' : '') +
+          (p.caractere ? '<p class="pd-esprit__text">' + T.esc(p.caractere) + '</p>' : '') +
+          '<dl class="pd-traits">' +
+            trait('Univers', famLine) +
+            trait('Caractère', meters) +
+            trait('Style', style) +
+          '</dl>' +
+        '</div>' +
+      '</section>' +
+      '<section class="pd-pyr" aria-labelledby="t-pyr"><h2 class="pd-more__h" id="t-pyr">Pyramide olfactive</h2><dl class="pyr">' +
+        (p.notes.top.length ? '<div class="pyr__row"><dt>Notes de tête</dt><dd>' + T.esc(p.notes.top.join(' · ')) + '</dd></div>' : '') +
+        (p.notes.heart.length ? '<div class="pyr__row"><dt>Notes de cœur</dt><dd>' + T.esc(p.notes.heart.join(' · ')) + '</dd></div>' : '') +
+        (p.notes.base.length ? '<div class="pyr__row"><dt>Notes de fond</dt><dd>' + T.esc(p.notes.base.join(' · ')) + '</dd></div>' : '') +
+      '</dl></section>' +
+      '<section class="pd-specs" aria-labelledby="t-specs"><h2 class="pd-more__h" id="t-specs">Caractéristiques</h2><table class="specs"><tbody>' +
+        row('Maison', T.esc(p.maison)) +
+        row('Type', T.typeLabel(p)) +
+        row('Concentration', T.esc(p.concentration)) +
+        row('Famille olfactive', famLine) +
+        row('Genre', T.genderLabel(p.gender)) +
+        row('Formats', p.sizes.map(function (z) { return z.ml + ' ml'; }).join(' · ')) +
+        row('Année', p.year ? String(p.year) : '') +
+        row('Nez', p.perfumer ? T.esc(p.perfumer) : '') +
+      '</tbody></table></section>' +
     '</div>';
   };
 
@@ -275,6 +324,50 @@
       if (l) l.textContent = on ? 'Dans ma liste de désirs' : 'Ajouter à ma liste de désirs';
       else b.setAttribute('aria-label', (on ? 'Retirer ' : 'Ajouter ') + p.name + (on ? ' de' : ' à') + ' ma liste de désirs');
     });
+  });
+
+  /* ---------- Ouverture et fermeture d'une fiche ----------
+     Le site navigue déjà entre ses pages avec une transition native du
+     navigateur (@view-transition dans app.css). On donne le même nom à la
+     photo de la carte cliquée et à la grande photo de la fiche : le
+     navigateur fait glisser l'une vers l'autre. Au retour, c'est l'inverse.
+     Navigateurs sans cette fonction : fondu habituel. Mouvement réduit :
+     aucun mouvement (voir app.css). */
+  var VT = 'pd-photo';
+  function pdId(url) {
+    try { var u = new URL(url, location.href); return /\/parfum\.html$/.test(u.pathname) ? u.searchParams.get('id') : null; }
+    catch (e) { return null; }
+  }
+  function cardMedia(id, url) {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.p-card[data-id]')).filter(function (c) { return c.dataset.id === id; });
+    if (!cards.length) return null;
+    var exact = cards.filter(function (c) { var a = c.querySelector('.p-card__link'); return a && a.href === url; })[0];
+    var vh = innerHeight;
+    var seen = cards.filter(function (c) { var r = c.getBoundingClientRect(); return r.bottom > 0 && r.top < vh; })[0];
+    var c = exact || seen || cards[0];
+    return c.querySelector('.p-card__media');
+  }
+  function name(el, vt) {
+    if (!el || !vt) return;
+    el.style.viewTransitionName = VT;
+    el.classList.add('is-vt');
+    vt.finished.finally(function () { el.style.viewTransitionName = ''; el.classList.remove('is-vt'); });
+  }
+  var isPd = function () { return document.body.dataset.page === 'parfum'; };
+  window.addEventListener('pageswap', function (e) {
+    if (!e.viewTransition || T.reduced) return;
+    var to = e.activation && e.activation.entry && e.activation.entry.url;
+    var id = to && pdId(to);
+    // Vers une fiche : la carte cliquée. Depuis une fiche vers la liste : la grande photo.
+    var el = id ? cardMedia(id, to) : (isPd() ? document.querySelector('.pd__main') : null);
+    name(el, e.viewTransition);
+  });
+  window.addEventListener('pagereveal', function (e) {
+    if (!e.viewTransition || T.reduced) return;
+    var from = window.navigation && navigation.activation && navigation.activation.from;
+    if (isPd()) { name(document.querySelector('.pd__main'), e.viewTransition); return; }
+    var id = from && pdId(from.url);
+    if (id) name(cardMedia(id, from.url), e.viewTransition);
   });
 
   /* ---------- Compatibilite des anciens liens ----------
