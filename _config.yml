@@ -1,0 +1,30 @@
+# Configuration de la publication GitHub Pages (Jekyll).
+#
+# Le site est en HTML statique : Jekyll ne fait que copier les fichiers.
+# Cette liste empêche de PUBLIER les fichiers qui ne servent pas aux
+# visiteurs. Ils restent dans le dépôt (aucun fichier n'est supprimé).
+#
+# Attention : si le dépôt GitHub est public, ces fichiers restent lisibles
+# sur github.com. Seule leur mise en ligne sur le site est évitée.
+
+exclude:
+  # Notes internes et documentation de travail
+  - README.md
+  - TODO.md
+  - memory.md
+  - progress.md
+  - progress_1.md
+  - projet.md
+  - docs/
+
+  # Outils et fichiers de construction (le site utilise assets/js/data.js)
+  - data/
+  - tools/
+  - schema.sql
+
+  # Ancienne configuration Vercel, inutilisée sur GitHub Pages
+  - vercel.json
+  - aura-vercel/
+
+  # Images de banque d'images non utilisées par le site, droits non vérifiés
+  - img/HERO-IMG/
