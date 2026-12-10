@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var T = window.AURA;
-  var KEY = 'aura-cart';
+  var KEY = T.cle('cart');
   var MAX = 10; // exemplaires par ligne
 
   /* ============================ STORE ============================ */

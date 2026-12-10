@@ -4,6 +4,7 @@
    Pour le régénérer : python tools/construire.py
    ========================================================================= */
 window.AURA_CONFIG = {
+  "id": "aura",
   "brand": "Aura Parfum",
   "brandCaps": "AURA PARFUM",
   "slogan": "Révélez votre identité à travers des parfums qui marquent les esprits.",

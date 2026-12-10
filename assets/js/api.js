@@ -51,7 +51,7 @@
     configured: configured,
 
     saveOrder: async function (order) {
-      pushLocal('aura-orders', order);
+      pushLocal(T.cle('orders'), order);
       var user = await currentUser();
       var remote = await remoteInsert('orders', {
         order_ref: order.id, user_id: user ? user.id : null,
@@ -64,12 +64,12 @@
     },
 
     saveNewsletter: async function (email) {
-      pushLocal('aura-newsletter', { email: email, at: Date.now() });
+      pushLocal(T.cle('newsletter'), { email: email, at: Date.now() });
       return { ok: true, remote: await remoteInsert('newsletter', { email: email }) };
     },
 
     saveConsultation: async function (c) {
-      pushLocal('aura-consultations', Object.assign({ at: Date.now() }, c));
+      pushLocal(T.cle('consultations'), Object.assign({ at: Date.now() }, c));
       return {
         ok: true,
         remote: await remoteInsert('consultations', {
@@ -79,7 +79,7 @@
       };
     },
 
-    localOrders: function () { return T.ls.get('aura-orders', []); },
+    localOrders: function () { return T.ls.get(T.cle('orders'), []); },
 
     remoteOrders: async function () {
       var sb = await client(); var user = await currentUser();
@@ -108,7 +108,7 @@
 
     /* ---------- Profil ---------- */
     getProfile: async function () {
-      var local = T.ls.get('aura-profile', { full_name: '', phone: '', address: '' });
+      var local = T.ls.get(T.cle('profile'), { full_name: '', phone: '', address: '' });
       var sb = await client(); var user = await currentUser();
       if (!sb || !user) return local;
       try {
@@ -117,7 +117,7 @@
       } catch (e) { return local; }
     },
     saveProfile: async function (profile) {
-      T.ls.set('aura-profile', profile);
+      T.ls.set(T.cle('profile'), profile);
       var sb = await client(); var user = await currentUser();
       if (!sb || !user) return { remote: false };
       try {
@@ -128,13 +128,13 @@
 
     /* ---------- Liste de désirs ---------- */
     wishlist: {
-      all: function () { return T.ls.get('aura-wishlist', []); },
-      has: function (id) { return T.ls.get('aura-wishlist', []).indexOf(id) !== -1; },
+      all: function () { return T.ls.get(T.cle('wishlist'), []); },
+      has: function (id) { return T.ls.get(T.cle('wishlist'), []).indexOf(id) !== -1; },
       toggle: async function (id) {
-        var list = T.ls.get('aura-wishlist', []);
+        var list = T.ls.get(T.cle('wishlist'), []);
         var on = list.indexOf(id) === -1;
         list = on ? [id].concat(list) : list.filter(function (x) { return x !== id; });
-        T.ls.set('aura-wishlist', list);
+        T.ls.set(T.cle('wishlist'), list);
         document.dispatchEvent(new CustomEvent('wishlist:change', { detail: { id: id, on: on } }));
         var sb = await client(); var user = await currentUser();
         if (sb && user) {

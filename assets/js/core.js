@@ -67,6 +67,10 @@
   T.productsOf = function (maison) { return T.products.filter(function (p) { return p.maison === maison; }); };
 
   /* ---------- Stockage local (tolérant : navigation privée, quota…) ---------- */
+  /* Clés préfixées par l'identifiant de la boutique (boutique.json → id) :
+     deux boutiques servies à la même adresse ne mélangent pas leurs paniers.
+     Pour Aura, id = « aura » : les clés « aura-cart »… ne changent pas. */
+  T.cle = function (nom) { return (T.config.id || 'aura') + '-' + nom; };
   T.ls = {
     get: function (k, fallback) {
       try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }

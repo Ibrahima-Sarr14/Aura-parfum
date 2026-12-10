@@ -14,7 +14,8 @@
   var html = document.documentElement;
   try {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (sessionStorage.getItem('aura-intro-seen')) return;
+    // Même clé que home.js : identifiant de la boutique (attribut posé par le gabarit)
+    if (sessionStorage.getItem((html.getAttribute('data-boutique') || 'aura') + '-intro-seen')) return;
   } catch (e) { return; } // stockage indisponible : pas d'intro
   html.classList.add('intro-on');
   // L'intro part du haut : pas de position de défilement restaurée au rechargement

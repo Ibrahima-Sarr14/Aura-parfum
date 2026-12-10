@@ -39,7 +39,7 @@ REPERE = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 
 # Champs connus du moteur (les autres déclenchent un avertissement, pas une erreur)
 CONNUS = {
-    "brand", "brandCaps", "slogan", "tagline", "siteUrl", "HERO_MODE", "introBottle",
+    "id", "brand", "brandCaps", "slogan", "tagline", "siteUrl", "HERO_MODE", "introBottle",
     "supabaseUrl", "supabaseAnonKey", "phone", "whatsapp", "phoneDisplay", "email",
     "address", "area", "city", "hours", "coords", "demoPrices", "claims", "payments", "delivery",
     "catalogue", "modules",
@@ -93,6 +93,9 @@ def role_jwt(cle):
 
 
 def verifier(c, r):
+    if not (isinstance(c.get("id"), str) and re.match(r"^[a-z0-9][a-z0-9-]{1,30}$", c["id"])):
+        r.err("id", "obligatoire : identifiant court en minuscules, chiffres et tirets (ex. « aura »)."
+              " Il préfixe le panier et les favoris gardés dans le navigateur : ne plus le changer après la mise en ligne")
     for k in ("brand", "brandCaps", "siteUrl", "whatsapp", "phoneDisplay", "address"):
         if not est_texte(c.get(k)):
             r.err(k, "obligatoire, texte non vide")

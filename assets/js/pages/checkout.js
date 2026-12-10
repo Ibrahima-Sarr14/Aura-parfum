@@ -12,8 +12,8 @@
   var root = document.getElementById('checkout');
   if (!root || !T.cart) return;
 
-  var DRAFT = 'aura-checkout-draft';   // saisie conservée si l'on revient au panier
-  var LAST = 'aura-last-order';        // dernière commande, pour survivre à un rechargement
+  var DRAFT = T.cle('checkout-draft');   // saisie conservée si l'on revient au panier
+  var LAST = T.cle('last-order');        // dernière commande, pour survivre à un rechargement
   var PAY = cfg.payments || [];
   var steps = document.querySelectorAll('.flow-steps li');
 

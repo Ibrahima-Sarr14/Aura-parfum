@@ -129,6 +129,7 @@ L'outil prévient si le texte ou l'accent sont peu lisibles sur le fond (seuils 
 
 | Champ | Rôle |
 |---|---|
+| `id` | Identifiant court de la boutique (minuscules, chiffres, tirets ; ex. `aura`). Le navigateur range le panier, les favoris et les commandes sous ce nom (`aura-cart`, `aura-wishlist`…) : deux boutiques publiées à la même adresse ne mélangent pas leurs paniers. **Ne plus le changer après la mise en ligne** : les clients perdraient leur panier et leurs favoris. |
 | `brand` | Nom de la boutique, tel qu'il apparaît dans les textes et les messages WhatsApp. |
 | `brandCaps` | Le même nom en capitales. |
 | `slogan` | Phrase d'accroche. |

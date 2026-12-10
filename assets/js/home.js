@@ -49,7 +49,7 @@
   }
   if (introOn) {
     window.AURA_INTRO_READY = true;
-    try { sessionStorage.setItem('aura-intro-seen', '1'); } catch (e) { /* navigation privée */ }
+    try { sessionStorage.setItem(T.cle('intro-seen'), '1'); } catch (e) { /* navigation privée */ }
     html.classList.add('intro-playing');
     // L'intro part toujours du haut (pas de position restaurée par le navigateur)
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
