@@ -420,7 +420,7 @@
     "sillage": 4,
     "longevity": 5,
     "images": [
-      "img/produits/pdm-herod.webp"
+      "img/produits/pdm-herod-flacon.webp"
     ],
     "description": "Le tabac blond et la cannelle sur une vanille sèche. Un bois d'hiver, rond, qui s'installe près du col.",
     "featured": false,
@@ -1816,7 +1816,7 @@
     "sillage": 4,
     "longevity": 4,
     "images": [
-      "img/produits/lattafa-fakhar.webp"
+      "img/produits/lattafa-fakhar-black.webp"
     ],
     "description": "La pomme et la lavande sur un vétiver propre. Un boisé aromatique qu'on porte tous les jours.",
     "featured": false,
@@ -1824,7 +1824,7 @@
     "promo": false,
     "type": "parfum",
     "provisoire": false,
-    "pack": false
+    "pack": true
   },
   {
     "id": "lattafa-eclaire",
