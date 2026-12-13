@@ -9,7 +9,13 @@
   var GENRES = [['femme', 'Pour Elle'], ['homme', 'Pour Lui'], ['mixte', 'Unisexe']];
   var TYPES = [['parfum', 'Parfums'], ['huile', 'Huiles']];
   var FORMATS = [['10', '10 ml'], ['20', '20 ml'], ['30', '30 ml'], ['50', '50 ml et plus']];
-  var VUES = [['selection', T.mot('selection')], ['nouveautes', 'Nouveautés'], ['promotions', 'Promotions']];
+  /* Rubrique Promotions : proposée seulement quand au moins un produit publié
+     a un prix promotionnel ; elle réapparaît d'elle-même dès qu'une promotion
+     est renseignée (variantes.csv → prix_promo). Un ancien lien ?vue=promotions
+     ouvre alors le catalogue complet au lieu d'une liste vide. */
+  var AVEC_PROMOS = T.products.some(function (p) { return p.promo && !p.provisoire; });
+  var VUES = [['selection', T.mot('selection')], ['nouveautes', 'Nouveautés'], ['promotions', 'Promotions']]
+    .filter(function (v) { return v[0] !== 'promotions' || AVEC_PROMOS; });
   /* Familles (ou catégories) du catalogue, dans l'ordre habituel des familles
      olfactives quand elles en sont, sinon dans l'ordre du catalogue */
   var ORDRE_FAMILLES = ['Boisé', 'Oriental', 'Floral', 'Frais', 'Gourmand', 'Chypré'];
