@@ -372,8 +372,7 @@
     "sillage": 5,
     "longevity": 5,
     "images": [
-      "img/produits/pdm-delina-exclusif.webp",
-      "img/produits/pdm-delina-exclusif-2.webp"
+      "img/produits/pdm-delina-exclusif.webp"
     ],
     "description": "La rose turque et le litchi, épaissis d'encens et d'oud. Plus dense que Delina, il se porte le soir.",
     "featured": true,
@@ -826,8 +825,8 @@
     "id": "guerlain-shalimar-lessence",
     "name": "Shalimar L'Essence",
     "maison": "Guerlain",
-    "year": 2021,
-    "perfumer": "Thierry Wasser",
+    "year": 2025,
+    "perfumer": "Delphine Jelk",
     "gender": "femme",
     "family": "Oriental poudré",
     "famille": "Oriental",
@@ -858,9 +857,9 @@
     "images": [
       "img/produits/guerlain-shalimar-lessence.webp"
     ],
-    "description": "La vanille fumée de Shalimar, recentrée sur l'iris. Plus poudrée que l'original, elle garde la bergamote en ouverture.",
+    "description": "La vanille de Shalimar, intensifiée par une teinture de vanille de Madagascar. Plus profonde que l'original, elle garde la bergamote en ouverture.",
     "featured": false,
-    "nouveau": false,
+    "nouveau": true,
     "promo": false,
     "type": "parfum",
     "provisoire": false,
@@ -1063,7 +1062,7 @@
     "images": [
       "img/produits/creed-aventus.webp"
     ],
-    "description": "L'ananas et le bouleau fumé sur une mousse de chêne. La référence du chypré fruité depuis quinze ans.",
+    "description": "L'ananas et le bouleau fumé sur une mousse de chêne. La référence du chypré fruité depuis 2010.",
     "featured": true,
     "nouveau": false,
     "promo": false,
@@ -1695,7 +1694,7 @@
     "id": "lattafa-badee-amethyst",
     "name": "Bade'e Al Oud Amethyst",
     "maison": "Lattafa",
-    "year": 2023,
+    "year": 2021,
     "perfumer": "Lattafa",
     "gender": "mixte",
     "family": "Floral boisé",
@@ -1730,7 +1729,7 @@
     ],
     "description": "La rose mène, l'oud la soutient sans l'écraser. Le plus floral de la série Bade'e Al Oud.",
     "featured": false,
-    "nouveau": true,
+    "nouveau": false,
     "promo": false,
     "type": "parfum",
     "provisoire": false,
@@ -1782,7 +1781,7 @@
   },
   {
     "id": "lattafa-fakhar",
-    "name": "Fakhar",
+    "name": "Fakhar Black",
     "maison": "Lattafa",
     "year": 2022,
     "perfumer": "Lattafa",
