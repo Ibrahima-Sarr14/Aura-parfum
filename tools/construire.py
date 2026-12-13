@@ -384,6 +384,13 @@ def main(argv):
         mods["huiles"] = False
         c = dict(c, modules=dict(c.get("modules") or {}, huiles=False))
         r.avert("modules.huiles", "aucune huile publiée dans le catalogue : rayon Huiles masqué (menu, accueil)")
+    # Même logique pour les formats découverte (catalogue.decouverte = false) :
+    # sans format découverte publié, leurs mises en avant mèneraient à des
+    # cartes « Prix bientôt » ou à une liste vide.
+    if mods.get("decouverte") and not any(s.get("decouverte") for p in produits for s in p.get("sizes", [])):
+        mods["decouverte"] = False
+        c = dict(c, modules=dict(c.get("modules") or {}, decouverte=False))
+        r.avert("modules.decouverte", "aucun format découverte publié : sections Découverte masquées (accueil, boutique, page Maison)")
     # Sans thème lisible, les gabarits signaleraient en cascade les images
     # manquantes : l'erreur du thème suffit.
     pages = generer_pages(contexte, r, mods, textes) if t else {}

@@ -14,3 +14,6 @@ __pycache__/
 # Secrets éventuels
 .env
 .env.*
+
+# Classeurs de prix (prix réels, remarques) : jamais sur le dépôt public
+docs/*.xlsx

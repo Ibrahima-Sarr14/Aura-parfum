@@ -39,7 +39,7 @@ window.AURA_CONFIG = {
     "newsletter": true,
     "intro": true,
     "univers": true,
-    "decouverte": true
+    "decouverte": false
   },
   "payments": [
     {

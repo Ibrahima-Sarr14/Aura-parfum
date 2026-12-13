@@ -177,6 +177,11 @@ def construire(root, reglages, r):
     if not isinstance(publier_exemples, bool):
         r.err("catalogue.exemples", "true (fiches d'exemple publiées) ou false (gardées dans les sources, non publiées)")
         publier_exemples = True
+    publier_decouverte = opts.get("decouverte", True)
+    if not isinstance(publier_decouverte, bool):
+        r.err("catalogue.decouverte", "true (formats découverte publiés) ou false (gardés dans variantes.csv, non publiés)")
+        publier_decouverte = True
+    decouverte_masques = 0
 
     # ---- Marques ----
     marques, noms_marques = [], set()
@@ -217,6 +222,9 @@ def construire(root, reglages, r):
             liste = variantes.setdefault(pid, [])
             if any(x["ml"] == ml for x in liste):
                 L.err("ml", "le format %s ml est en double pour « %s »" % (ml, pid))
+            if s["decouverte"] and not publier_decouverte:
+                decouverte_masques += 1   # gardé dans variantes.csv, non publié
+                continue
             liste.append(s)
 
         # ---- Produits ----
@@ -292,6 +300,11 @@ def construire(root, reglages, r):
             for im in [a.get("image")] + ([a["inline"].get("image")] if a.get("inline") else []):
                 if im and not os.path.exists(os.path.join(root, im)):
                     r.err("articles.json, %s" % a.get("id"), "image introuvable : %s" % im)
+
+    # ---- Formats découverte non publiés (catalogue.decouverte = false) ----
+    if decouverte_masques:
+        r.avert("catalogue.decouverte", "%d format(s) découverte gardé(s) dans variantes.csv mais non publié(s)"
+                % decouverte_masques)
 
     # ---- Fiches d'exemple non publiées (catalogue.exemples = false) ----
     # Elles restent dans les CSV (d'autres boutiques de démonstration peuvent

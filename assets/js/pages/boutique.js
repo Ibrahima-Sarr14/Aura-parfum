@@ -38,7 +38,10 @@
     genre: pick('genre', keys(GENRES)),
     // Un ancien lien ?type=huile ne doit pas ouvrir un rayon vide quand aucune huile n'est publiée
     type: pick('type', keys(TYPES).filter(function (k) { return k !== 'huile' || T.products.some(T.isHuile); })),
-    format: pick('format', keys(FORMATS)),
+    // Idem pour un ancien lien ?format=10 (20, 30) quand aucun format découverte n'est publié
+    format: pick('format', keys(FORMATS).filter(function (k) {
+      return ['10', '20', '30'].indexOf(k) === -1 || T.products.some(function (p) { return p.sizes.some(function (s) { return s.decouverte; }); });
+    })),
     vue: pick('vue', keys(VUES)),
     famille: pick('famille', FAMILLES),
     maison: q.get('maison') && T.maison(q.get('maison')) ? q.get('maison') : '',

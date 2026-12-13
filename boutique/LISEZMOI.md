@@ -211,6 +211,7 @@ Ces champs sont la seule source du numéro et de l'adresse : pied de page, page 
 |---|---|
 | `catalogue.nouveauDepuis` | Année à partir de laquelle un produit est marqué « nouveau » automatiquement. Ce réglage sert à la construction ; il n'est pas copié dans le site. |
 | `catalogue.exemples` | `true` (par défaut) : les fiches marquées `exemple` = `oui` sont publiées. `false` : elles restent dans `catalogue.csv` et `variantes.csv` mais ne sont pas publiées (ni boutique, ni recherche, ni fiche). |
+| `catalogue.decouverte` | `true` (par défaut) : les formats marqués `decouverte` = `oui` dans `variantes.csv` sont publiés. `false` : ils restent dans `variantes.csv` mais ne sont pas publiés (ni pastilles sur la fiche, ni filtre « Format »). Sans format découverte publié, le module `decouverte` est masqué automatiquement (sections de l'accueil, de la boutique et phrase de la page Maison) ; un avertissement le signale. |
 
 ## Paiement
 

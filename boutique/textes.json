@@ -2,7 +2,7 @@
   "_lisezmoi": "Textes des pages. Chaque texte peut contenir {{brand}}, {{city}}, {{area}}, {{address}}… Modifier puis lancer : python tools/construire.py. Explications : boutique/LISEZMOI.md (section Textes).",
   "accueil": {
     "titre": "{{brand}} — Révélez votre identité · Parfumerie à {{city}}",
-    "description": "Parfumerie aux {{address}} : Kurkdjian, Tom Ford, Creed, Parfums de Marly, Lattafa… Formats découverte, livraison au Sénégal, commande WhatsApp.",
+    "description": "Parfumerie aux {{address}} : Kurkdjian, Tom Ford, Creed, Parfums de Marly, Lattafa… Livraison au Sénégal, commande WhatsApp.",
     "heroLigne1": "Votre aura,",
     "heroLigne2": "votre signature",
     "heroBouton": "Découvrir la collection",
@@ -38,7 +38,7 @@
   },
   "boutique": {
     "titre": "Boutique — {{brand}}, parfumerie à {{city}}",
-    "description": "Parfums à {{city}} : recherche, filtres par genre, famille, maison, prix et formats découverte. Livraison partout au Sénégal, commande WhatsApp.",
+    "description": "Parfums à {{city}} : recherche, filtres par genre, famille, maison et prix. Livraison partout au Sénégal, commande WhatsApp.",
     "intro": "Tous nos parfums. Touchez un flacon pour lire sa pyramide, ses notes et son sillage.",
     "rechercheLabel": "Rechercher un parfum, une maison ou une note",
     "recherche": "Parfum, maison, note…"

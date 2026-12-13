@@ -26,21 +26,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 70,
         "price_xof": 259000,
         "decouverte": false
@@ -88,21 +73,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 70,
         "price_xof": 154000,
@@ -153,21 +123,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 70,
         "price_xof": 180500,
         "decouverte": false
@@ -214,21 +169,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 100,
         "price_xof": 216500,
@@ -277,21 +217,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 157500,
         "decouverte": false
@@ -336,21 +261,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 100,
         "price_xof": 170500,
@@ -400,21 +310,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 75,
         "price_xof": 167500,
@@ -469,21 +364,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 75,
         "price_xof": 223000,
         "decouverte": false
@@ -533,21 +413,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 125,
         "price_xof": 197000,
         "decouverte": false
@@ -593,21 +458,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 50,
         "price_xof": 128000,
@@ -658,21 +508,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 90,
         "price_xof": 210000,
         "decouverte": false
@@ -721,21 +556,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 50,
         "price_xof": 134500,
@@ -790,21 +610,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 50,
         "price_xof": 134500,
         "decouverte": false
@@ -853,21 +658,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 95000,
         "decouverte": false
@@ -912,21 +702,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 60,
         "price_xof": 72000,
@@ -983,21 +758,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 98500,
         "decouverte": false
@@ -1044,21 +804,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 115000,
         "decouverte": false
@@ -1102,21 +847,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 50,
         "price_xof": 85500,
@@ -1165,21 +895,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 82000,
         "decouverte": false
@@ -1226,21 +941,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 50,
         "price_xof": 183500,
@@ -1292,21 +992,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 50,
         "price_xof": 183500,
@@ -1363,21 +1048,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 50,
         "price_xof": 160500,
         "decouverte": false
@@ -1433,21 +1103,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 193500,
         "decouverte": false
@@ -1499,21 +1154,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 62500,
         "decouverte": false
@@ -1561,21 +1201,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 50,
         "price_xof": 82000,
@@ -1627,21 +1252,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 75500,
         "decouverte": false
@@ -1688,21 +1298,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 100,
         "price_xof": 78500,
@@ -1751,21 +1346,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 29500,
         "decouverte": false
@@ -1810,21 +1390,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 75,
         "price_xof": 46000,
@@ -1872,21 +1437,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 105,
         "price_xof": 26000,
@@ -1936,21 +1486,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 16000,
         "decouverte": false
@@ -1998,21 +1533,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 100,
         "price_xof": 19500,
@@ -2062,21 +1582,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 19500,
         "decouverte": false
@@ -2123,21 +1628,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 23000,
         "decouverte": false
@@ -2182,21 +1672,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 100,
         "price_xof": 19500,
@@ -2243,21 +1718,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 19500,
         "decouverte": false
@@ -2301,21 +1761,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 100,
         "price_xof": 19500,
@@ -2364,21 +1809,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 18500,
         "decouverte": false
@@ -2425,21 +1855,6 @@
     },
     "sizes": [
       {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
         "ml": 100,
         "price_xof": 25000,
         "decouverte": false
@@ -2485,21 +1900,6 @@
       ]
     },
     "sizes": [
-      {
-        "ml": 10,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 20,
-        "price_xof": null,
-        "decouverte": true
-      },
-      {
-        "ml": 30,
-        "price_xof": null,
-        "decouverte": true
-      },
       {
         "ml": 100,
         "price_xof": 16500,
