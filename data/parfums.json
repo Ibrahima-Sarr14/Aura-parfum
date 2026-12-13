@@ -80,7 +80,7 @@
       },
       {
         "ml": 200,
-        "price_xof": 344500,
+        "price_xof": 320000,
         "decouverte": false
       }
     ],
@@ -365,7 +365,7 @@
     "sizes": [
       {
         "ml": 75,
-        "price_xof": 223000,
+        "price_xof": 195000,
         "decouverte": false
       }
     ],
@@ -414,7 +414,7 @@
     "sizes": [
       {
         "ml": 125,
-        "price_xof": 197000,
+        "price_xof": 185000,
         "decouverte": false
       }
     ],
@@ -896,7 +896,7 @@
     "sizes": [
       {
         "ml": 100,
-        "price_xof": 82000,
+        "price_xof": 76000,
         "decouverte": false
       }
     ],
@@ -994,7 +994,7 @@
     "sizes": [
       {
         "ml": 50,
-        "price_xof": 183500,
+        "price_xof": 179000,
         "decouverte": false
       },
       {
