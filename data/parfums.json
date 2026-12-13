@@ -1236,17 +1236,17 @@
     "concentration": "Eau de Parfum",
     "notes": {
       "top": [
-        "Cerise noire",
-        "Cardamome"
+        "Accord cerise",
+        "Mandarine"
       ],
       "heart": [
         "Lavande",
-        "Rhum"
+        "Accord épicé"
       ],
       "base": [
-        "Châtaigne",
         "Vanille",
-        "Notes boisées"
+        "Bois ambré",
+        "Accord châtaigne"
       ]
     },
     "sizes": [
@@ -1261,7 +1261,7 @@
     "images": [
       "img/produits/armani-swy-powerfully.webp"
     ],
-    "description": "La cerise noire et le rhum, arrondis de châtaigne. Une gourmandise brune qui reste masculine.",
+    "description": "La cerise et la mandarine sur l'accord châtaigne de la ligne Stronger With You, arrondi de vanille. Une gourmandise brune qui reste masculine.",
     "featured": true,
     "nouveau": true,
     "promo": false,
@@ -1328,19 +1328,21 @@
     "concentration": "Eau de Parfum",
     "notes": {
       "top": [
-        "Bergamote",
         "Pomme",
-        "Citron"
+        "Bergamote",
+        "Citron",
+        "Anis étoilé"
       ],
       "heart": [
-        "Notes marines",
-        "Lavande",
+        "Fleur d'oranger",
+        "Prune",
         "Cardamome"
       ],
       "base": [
-        "Ambre gris",
-        "Musc",
-        "Bois de santal"
+        "Mousse",
+        "Bois flotté",
+        "Ambre",
+        "Musc"
       ]
     },
     "sizes": [
@@ -1421,18 +1423,23 @@
     "notes": {
       "top": [
         "Bergamote",
-        "Poivre noir",
-        "Citron"
+        "Poivre rose",
+        "Fleur d'oranger",
+        "Jasmin"
       ],
       "heart": [
         "Lavande",
-        "Menthe",
-        "Genévrier"
+        "Élémi",
+        "Géranium",
+        "Vétiver",
+        "Safran"
       ],
       "base": [
         "Ambroxan",
-        "Vétiver",
-        "Cèdre"
+        "Ambre",
+        "Cèdre",
+        "Patchouli",
+        "Labdanum"
       ]
     },
     "sizes": [
@@ -1447,7 +1454,7 @@
     "images": [
       "img/produits/armaf-cdn-urban-man-elixir.webp"
     ],
-    "description": "La bergamote et le poivre noir sur un fond d'ambroxan. Un frais aromatique au sillage affirmé, qui se dévoile dès la première vaporisation.",
+    "description": "La bergamote et le poivre rose sur un fond d'ambroxan. Un frais aromatique au sillage affirmé, qui se dévoile dès la première vaporisation.",
     "featured": true,
     "nouveau": false,
     "promo": false,
@@ -1516,19 +1523,19 @@
     "concentration": "Eau de Parfum",
     "notes": {
       "top": [
-        "Rhum",
-        "Cannelle",
-        "Bergamote"
+        "Poivre rose",
+        "Lavande",
+        "Mirabelle"
       ],
       "heart": [
-        "Café",
-        "Praline",
-        "Ambre"
+        "Cacao",
+        "Davana",
+        "Noix de muscade"
       ],
       "base": [
-        "Vanille",
-        "Cèdre",
-        "Fève tonka"
+        "Vétiver",
+        "Vanille Bourbon",
+        "Ambre"
       ]
     },
     "sizes": [
@@ -1543,7 +1550,7 @@
     "images": [
       "img/produits/lattafa-asad-bourbon.webp"
     ],
-    "description": "Le rhum et le café sur une vanille dense. La version brune d'Asad, plus sucrée, aussi tenace.",
+    "description": "La lavande et la mirabelle ouvrent sur le cacao et la davana, posés sur une vanille Bourbon. Une version d'Asad plus gourmande, adoucie de vétiver.",
     "featured": false,
     "nouveau": true,
     "promo": false,
@@ -1612,17 +1619,22 @@
     "notes": {
       "top": [
         "Bergamote",
-        "Menthe",
-        "Citron"
+        "Genièvre",
+        "Yuzu",
+        "Gingembre"
       ],
       "heart": [
-        "Dattes",
-        "Notes aquatiques"
+        "Iris",
+        "Concombre",
+        "Sauge",
+        "Accord sel marin"
       ],
       "base": [
-        "Ambre",
+        "Akigalawood",
+        "Fève tonka",
+        "Vanille",
         "Musc",
-        "Notes boisées"
+        "Ambrofix"
       ]
     },
     "sizes": [
@@ -1637,7 +1649,7 @@
     "images": [
       "img/produits/lattafa-khamrah-waha.webp"
     ],
-    "description": "Khamrah passé à l'eau : la datte reste, la menthe l'allège. Pensé pour les après-midi chauds.",
+    "description": "Le yuzu et le gingembre ouvrent sur un accord frais de concombre, d'iris et de sauge. Une interprétation plus fraîche de Khamrah, pensée pour les journées chaudes.",
     "featured": false,
     "nouveau": true,
     "promo": false,
@@ -1702,17 +1714,18 @@
     "concentration": "Eau de Parfum",
     "notes": {
       "top": [
-        "Rose",
+        "Poivre rose",
         "Bergamote"
       ],
       "heart": [
-        "Oud",
+        "Rose turque",
+        "Rose de Bulgarie",
         "Jasmin"
       ],
       "base": [
+        "Oud",
         "Ambre",
-        "Musc",
-        "Notes boisées"
+        "Vanille"
       ]
     },
     "sizes": [

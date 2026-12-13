@@ -24,6 +24,23 @@
     Object.keys(LEX).forEach(function (k) { var m = all.match(new RegExp(LEX[k].source, 'gi')); if (m) t[k] = m.length; });
     return t;
   }
+  /* Profil normalisé : au plus 2 points par famille, puis division par la longueur
+     du profil (racine de la somme des carrés) et multiplication par la longueur
+     moyenne du catalogue. Un parfum présent dans beaucoup de familles ne marque
+     plus à chaque réponse, et les bonus gardent le même poids relatif. */
+  function profilsOf(list) {
+    var base = list.map(function (p) {
+      var t = tagsOf(p), v = {}, n = 0;
+      Object.keys(t).forEach(function (k) { v[k] = Math.min(2, t[k]); n += v[k] * v[k]; });
+      return { v: v, n: Math.sqrt(n) };
+    });
+    var moy = base.reduce(function (a, b) { return a + b.n; }, 0) / (base.length || 1);
+    return base.map(function (b) {
+      var o = {};
+      Object.keys(b.v).forEach(function (k) { o[k] = b.n ? b.v[k] / b.n * moy : 0; });
+      return o;
+    });
+  }
 
   var Q = [
     { q: 'À quel moment le portez-vous le plus ?', o: [
@@ -78,9 +95,10 @@
   function score() {
     var w = {};
     answers.forEach(function (a) { Object.keys(a).forEach(function (k) { w[k] = (w[k] || 0) + a[k]; }); });
-    var ranked = T.parfums().map(function (p) {
-      var t = tagsOf(p), s = 0;
-      Object.keys(LEX).forEach(function (k) { if (t[k] && w[k]) s += w[k] * Math.min(2, t[k]); });
+    var list = T.parfums(), prof = profilsOf(list);
+    var ranked = list.map(function (p, i) {
+      var t = prof[i], s = 0;
+      Object.keys(LEX).forEach(function (k) { if (t[k] && w[k]) s += w[k] * t[k]; });
       if (w.fort) s += w.fort * (p.sillage >= 4.5 ? 1 : p.sillage >= 4 ? 0.4 : -0.5);
       if (w.doux) s += w.doux * (p.sillage <= 3.5 ? 1 : p.sillage <= 4 ? 0.3 : -0.6);
       if (w.quotidien) s += w.quotidien * (T.priceFrom(p) <= 100000 ? 0.8 : 0);
