@@ -110,9 +110,9 @@ class Depot(unittest.TestCase):
     def test_copies_et_configurations_analysees(self):
         vus = {os.path.relpath(f, RACINE).replace(os.sep, "/") for f in sp.fichiers(RACINE)}
         for f in ("assets/js/config.js", "assets/js/api.js", "boutique/boutique.json", "index.html",
-                  "vercel.json", "demos/comptoir/boutique/boutique.json"):
+                  "demos/comptoir/boutique/boutique.json"):
             self.assertIn(f, vus)
-        # _archive/ (dont l'ancien aura-vercel/) reste local et n'est jamais analysé.
+        # _archive/ (ancien aura-vercel/, vercel.json, schema.sql) reste local et n'est jamais analysé.
         self.assertFalse(any(v.startswith("_archive/") for v in vus))
 
     def test_fichiers_env_locaux_ignores(self):

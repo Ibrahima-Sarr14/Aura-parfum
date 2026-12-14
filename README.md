@@ -126,7 +126,11 @@ assets/
       compte.js     (150 lignes) — tabs auth/commandes/souhaits/profil, localStorage sync
 
 supabase/
-  schema.sql        — 6 tables (orders, newsletter, consultations, profiles, wishlist, carts) + RLS
+  migrations/       — 9 migrations : catalogue, stock, clients, commandes, sécurité (RLS, droits minimaux), réservations, create_order
+  functions/create-order/ — fonction serveur : seule voie de création des commandes (prix et totaux recalculés en base)
+  seed.sql          — import du catalogue
+  verifier_projet.sql — contrôle en lecture seule d'un projet après migration
+  tests/            — tests locaux, serveur de test, kit de tests distants
 
 data/
   build_data.py     (500+ lignes) — master script, génère data.js + JSON humains
@@ -235,7 +239,7 @@ Helpers (`core.js`) : `T.priceOf(size)`, `T.buyable(p, size)`, `T.priceFrom(p)` 
 - **Numéro de la boutique** : `788523526` (WhatsApp `221788523526`), défini uniquement dans `assets/js/config.js`.
 - **Prix FCFA** : indicatifs (EUR × 656 arrondi) → tarifs réels via `build_data.py`.
 - **Images produit** : actuellement couleur, de qualité. Remplacer par visuels sous licence réelle si besoin.
-- **Supabase** : exécuter `schema.sql` dans le SQL Editor (6 tables + règles RLS, testées), puis renseigner `supabaseUrl` et `supabaseAnonKey` dans `config.js`.
+- **Supabase** : le backend utilise les **migrations** de `supabase/migrations/` (appliquées avec `supabase db push`), le catalogue `supabase/seed.sql` et la fonction serveur `create-order`. Procédure complète, phase par phase et sur autorisation : **`docs/supabase-mise-en-service.md`** (architecture : `docs/backend.md`). L'ancien `schema.sql` (insertion directe des commandes par le navigateur) est retiré du dépôt et ne doit jamais être exécuté.
 - **Fonts** : déjà auto-hébergées (woff2 latin dans `assets/fonts/`).
 - **Paiement** : Wave / Orange Money API à câbler, webhooks vers email/SMS vendor.
 - **Bilingue FR/EN** : routes dupliquées (`/en/index.html`) + data i18n + toggle lang.
@@ -243,7 +247,7 @@ Helpers (`core.js`) : `T.priceOf(size)`, `T.buyable(p, size)`, `T.priceFrom(p)` 
 ## Écarts assumés vs brief initial
 
 - ✅ Pas de Vite/bundler : vanilla, code prêt à brancher un back sans refactor.
-- ✅ Supabase optionnel : schéma fourni (`supabase/schema.sql`), clés vides = localStorage seul.
+- ✅ Supabase optionnel : migrations fournies (`supabase/migrations/`), clés vides = localStorage seul.
 - ✅ Pas de vraie paiement : checkout UX designed, backend absent (formulaires en localStorage).
 - ✅ Carte contact en SVG stylisé monochrome (pas de Mapbox/Google Maps).
 
