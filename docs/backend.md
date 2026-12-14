@@ -192,6 +192,8 @@ python -I tools/test_construire_secrets.py  # détection des secrets dans boutiq
 python -I tools/test_secrets_publics.py     # secrets dans les fichiers publics (construire.py les refuse)
 python -I tools/secrets_publics.py          # analyse tout le dépôt : aucun secret serveur
 node supabase/tests/supabase_js_entetes.mjs # en-têtes envoyés par supabase-js (fichier servi, SRI)
+node supabase/tests/serveur_test_verif.mjs  # serveur local du site branché sur le projet de test (valeurs fictives)
+node supabase/tests/distant/verif_kit.mjs   # kit de tests distants I7, sans réseau (PGLITE_DIR ou PG_URL : partie SQL)
 ```
 
 Chaque lancement crée une base `aura_test_…` puis la supprime.
@@ -205,7 +207,7 @@ node supabase/tests/serveur_local.mjs --pg-dir C:/outils/pg --pg-url postgresql:
 # puis http://127.0.0.1:8790/ (et non localhost : l'origine autorisée est 127.0.0.1)
 ```
 
-Ce qui est validé : PGlite (PostgreSQL 19 en mémoire) et PostgreSQL 17.12 réel, y compris avec des migrations appliquées par un propriétaire non superutilisateur. **Ce qui ne l'est pas : un vrai projet Supabase** (rôles, extensions et réglages réels de la plateforme). Validation finale à faire avec `supabase db reset` (Docker) puis sur le projet.
+Ce qui est validé : PGlite (PostgreSQL 19 en mémoire) et PostgreSQL 17.12 réel, y compris avec des migrations appliquées par un propriétaire non superutilisateur. Dernière exécution complète sur PostgreSQL 17.12 (binaires EDB 17.12-4, 14/12/2026) : SQL 217/217, concurrence 9/9, create-order 57/57 (nouvelles clés) et 57/57 (anciennes), compatibilité des clés 35/35. **Ce qui ne l'est pas : un vrai projet Supabase** (rôles, extensions et réglages réels de la plateforme). Validation finale à faire avec `supabase db reset` (Docker) puis sur le projet.
 
 ## 5. Créer le projet Supabase (procédure future, sur décision)
 
@@ -239,7 +241,8 @@ Procédure détaillée, incompatibilités à corriger d'abord (nouvelles clés S
 ## 7. Reste à faire (étapes suivantes)
 
 - Planifier `release_expired_reservations()` (pg_cron) à la création du projet ; ajuster la durée de 48 h si besoin.
-- Étape 2 (faite en local, non commise) : valider sur un vrai projet Supabase (Deno, passerelle, authentification, CORS réels).
+- Étape 2 (faite et commise en local) : valider sur un vrai projet Supabase (Deno, passerelle, authentification, CORS réels) avec le kit `supabase/tests/distant/` (prêt, jamais exécuté).
+- Site branché sur le projet de test, en local : `supabase/tests/serveur_test.mjs` (prêt, voir `docs/supabase-mise-en-service.md` § 9).
 - Suivi de commande pour les invités (aujourd'hui : historique de l'appareil seulement).
 - Anciennes tables de `schema.sql` (`newsletter`, `consultations`, `wishlist`, `carts`) : voir « Fonctions historiques ».
 - Paiements, documents commerciaux (numérotation sans trou), rapports : étapes ultérieures ; règles fiscales à confirmer avec un comptable.

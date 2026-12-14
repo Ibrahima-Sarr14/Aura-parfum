@@ -1,19 +1,31 @@
 # Mise en service sur un vrai Supabase — procédure (étape 2 bis)
 
-État : **procédure préparée, rien n'est exécuté.** Aucun projet Supabase n'existe, aucune migration distante, aucune fonction déployée, aucun secret configuré. Le site publié (p15) reste sans clé Supabase et fonctionne comme aujourd'hui.
+État : **préparation locale terminée, rien n'est exécuté à distance.** Aucun projet Supabase n'existe, aucune migration distante, aucune fonction déployée, aucun secret configuré, aucun test distant réalisé. Le site publié (p15, commit `d70bea9` sur `main`) reste sans clé Supabase et fonctionne comme avant.
+
+Travail local, branche `ecommerce-template-evolution` (non publiée) :
+
+| Commit | Contenu |
+|---|---|
+| `5817603` | Fondation Supabase : migrations 1 à 8, réservations de stock, tests SQL |
+| `c916fcb` | Création des commandes côté serveur : migration 9, fonction `create-order`, site |
+| `3445bc2` | Nouvelles clés Supabase et durcissement (I1 à I5) |
+| `5ee04fc` | supabase-js 2.120.0 servi par le site, SRI, détection des secrets publics (I6) |
+| (non commis) | Phase 8 : serveur local de test (§ 9), kit de tests distants (I7, § 8 bis), cette mise à jour |
+
+Ce qui est vérifié **localement seulement** (PostgreSQL local ou PGlite avec un schéma Auth imité, passerelle simulée, faux serveur pour supabase-js) ne prouve pas le comportement du vrai Supabase : voir § 1 ter (incertitudes) et § 8 bis (tests distants à faire).
 
 Chaque phase ci-dessous demande **une autorisation explicite distincte**. Une autorisation pour une phase ne vaut pas pour la suivante.
 
-| Phase | Action | Qui | Autorisation |
+| Phase | Action | Qui | État |
 |---|---|---|---|
-| 0 | Corrections préalables du code (voir § 1) | Claude, en local | **faite (I1 à I5, non commise)** |
-| 1 | Créer le compte et le projet de **test** | **le propriétaire, lui-même** | — |
-| 2 | Relier la CLI au projet de test | le propriétaire (connexion personnelle) | à donner |
-| 3 | Appliquer les 9 migrations + catalogue sur le projet de test | Claude ou le propriétaire | à donner |
-| 4 | Secrets + déploiement de `create-order` sur le projet de test | idem | à donner |
-| 5 | Planifier la libération des réservations (pg_cron) sur le projet de test | idem | à donner |
-| 6 | Tests sur le projet de test (comptes fictifs uniquement) | Claude | à donner |
-| 7 | Brancher le site sur le projet de test, **en local uniquement** | Claude | à donner |
+| 0 | Corrections préalables du code (I1 à I7, voir § 1) | Claude, en local | **faite et commise** (`3445bc2`, `5ee04fc`) ; outils de la phase 8 en local, non commis |
+| 1 | Créer le compte et le projet de **test** | **le propriétaire, lui-même** | à faire — besoin d'un vrai Supabase |
+| 2 | Relier la CLI au projet de test | le propriétaire (connexion personnelle) | à faire, autorisation à donner |
+| 3 | Appliquer les 9 migrations + catalogue sur le projet de test | Claude ou le propriétaire | à faire, autorisation à donner |
+| 4 | Secrets + déploiement de `create-order` sur le projet de test | idem | à faire, autorisation à donner |
+| 5 | Planifier la libération des réservations (pg_cron) sur le projet de test | idem | à faire, autorisation à donner |
+| 6 | Tests sur le projet de test (comptes fictifs uniquement) — kit `supabase/tests/distant/` | Claude | kit **prêt, jamais exécuté** ; autorisation à donner |
+| 7 | Brancher le site sur le projet de test, **en local uniquement** — `supabase/tests/serveur_test.mjs` | Claude | outil **prêt, jamais branché** ; autorisation à donner |
 | 8 | Projet de production, publication | plus tard | à donner, séparément |
 
 ---
@@ -32,7 +44,7 @@ Contexte : Supabase remplace les clés `anon` / `service_role` (des JWT) par des
 | I4 | La limite par IP lisait la 1re valeur de `x-forwarded-for` (falsifiable). | Voir « Adresse IP » ci-dessous. |
 | I5 | `construire.py` ne détectait que `service_role`. | `secrets_dans()` parcourt **tout** `boutique.json` : `sb_secret_…`, JWT de rôle autre que `anon` (dont `service_role`), jeton personnel Supabase `sbp_…`, clés Stripe, GitHub, AWS, Slack, clés privées, adresses de base avec mot de passe. `supabaseAnonKey` doit être `sb_publishable_…` ou un JWT `anon`. Tests : `tools/test_construire_secrets.py`. |
 | I6 | supabase-js chargé depuis jsDelivr sans empreinte d'intégrité ; compatibilité avec les nouvelles clés. | Version **2.120.0** servie par le site (`assets/vendor/`), empreinte SRI ; reste à vérifier sur le projet de test (voir § 1 ter). |
-| I7 | Les tests locaux ne peuvent pas viser un vrai projet. | **Stratégie préparée** (voir § 8 bis). |
+| I7 | Les tests locaux ne peuvent pas viser un vrai projet. | **Kit prêt, jamais exécuté** : `supabase/tests/distant/` (voir § 8 bis). |
 
 ### Identité et `verify_jwt` (I3)
 
@@ -122,6 +134,7 @@ Authentication → Settings / URL Configuration :
 | Confirmation de l'e-mail | **activée** (le site gère déjà le message « confirmez votre e-mail ») |
 | Longueur minimale du mot de passe | 8 (comme le formulaire du site) |
 | Inscriptions | ouvertes |
+| Connexions anonymes (« Allow anonymous sign-ins ») | **désactivées** : sinon n'importe qui obtient un jeton `authenticated` sans compte (contrôlé par le kit I7, étape ecriture) |
 | Double authentification (MFA) | activée et **obligatoire pour les administrateurs** |
 | Envoi des e-mails | le serveur d'envoi par défaut de Supabase est très limité : pour la production, configurer un SMTP de la boutique |
 
@@ -173,7 +186,7 @@ Premier administrateur : après l'inscription du propriétaire sur le site de te
 
 ## 6. Phase 4 — Fonction `create-order`
 
-Pré-requis : corrections I1 à I5 faites et testées en local (fait, non commis).
+Pré-requis : corrections I1 à I6 faites, testées en local et commises (`3445bc2`, `5ee04fc`). Dernière exécution des suites PostgreSQL 17.12 : 14/12/2026, toutes réussies (voir `docs/backend.md` § 4).
 
 ```powershell
 npx supabase@latest secrets set ORDER_ALLOWED_ORIGINS="http://127.0.0.1:8790"     # test local ; production : https://ibrahima-sarr14.github.io
@@ -236,19 +249,37 @@ Comptes **fictifs** uniquement (`@exemple.test` ne reçoit pas d'e-mail : utilis
 
 Concurrence : les tests en parallèle passent par l'API réelle (plusieurs requêtes HTTP simultanées), comme en local.
 
-### 8 bis. Stratégie des tests distants (I7)
+### 8 bis. Kit de tests distants (I7) — prêt, jamais exécuté
 
-Les suites locales créent leur propre base, leurs rôles et le schéma `auth` : elles ne visent jamais un vrai projet. Pour le projet de **test** (jamais la production), un script `supabase/tests/distant/` sera écrit, sur autorisation, selon ces règles :
+Les suites locales créent leur propre base, leurs rôles et le schéma `auth` : elles ne visent jamais un vrai projet. Pour le projet de **test** (jamais la production), le kit `supabase/tests/distant/` est prêt ; procédure complète dans `supabase/tests/distant/LISEZMOI.md`.
 
-1. **Cible explicite** : `SUPABASE_URL` et la clé publishable lues dans des variables d'environnement du poste ; le script refuse de tourner si l'adresse n'est pas celle du projet de test déclaré (`AURA_PROJET_TEST=<ref>`). Aucune clé secrète : tout passe par l'API publique, comme le site.
-2. **Comptes fictifs** créés par le propriétaire (deux comptes, adresses de test qu'il contrôle) ; leurs mots de passe saisis par lui dans les variables d'environnement, jamais dans un fichier.
-3. **Même contenu que `create_order.mjs` et `create_order_cles.mjs`**, réécrit en appels HTTP purs : commande invitée et connectée, prix falsifié, produit invalide, format épuisé, clé répétée en parallèle, réponse perdue, isolation A/B, écritures directes refusées, jetons falsifiés, CORS, 429, en-têtes IP. Remarque « TEST » dans chaque commande.
-4. **Données de stock** (format épuisé, réservation, expiration) : préparées par le propriétaire avec `supabase/tests/distant/preparer.sql` (à écrire), exécuté dans l'éditeur SQL du projet de test ; contrôle final par `supabase/verifier_projet.sql`.
-5. **Nettoyage** : le projet de test est jetable ; il est supprimé ou réinitialisé (`db reset --linked` permis **uniquement** sur ce projet) avant de créer la production. Aucune commande de test n'existe jamais en production.
+- **Cible explicite** : `AURA_PROJET_TEST`, `AURA_TEST_SUPABASE_URL` (exactement `https://<ref>.supabase.co`) et `AURA_TEST_PUBLISHABLE_KEY`, lues dans les variables de la session ; toute valeur en forme de clé secrète est refusée ; `AURA_PROJET_PRODUCTION` est toujours refusée ; chaque requête est contrôlée avant envoi (aucune autre adresse possible).
+- **Écritures** : étape `ecriture` seulement, avec `AURA_TEST_CONFIRMER=projet-de-test-<ref>` ; commandes fictives marquées « TEST I7 ».
+- **`preparer.sql`** (SQL Editor) : marqueur du projet de test (schéma `aura_test`, sans droit pour le site), stock fictif de trois formats, fonctions d'aide ; refus si la base contient une commande non marquée TEST. Aucune suppression, aucun changement de prix ou de droits.
+- **Après** : `controles_apres_tests.sql` (lecture seule, pg_cron compris) puis `supabase/verifier_projet.sql`.
+- **Vérifié seulement en local, avec des valeurs fictives** : `node supabase/tests/distant/verif_kit.mjs` (faux Supabase en mémoire, versions correcte et défectueuse ; scripts SQL sur PGlite). Aucun résultat sur le vrai Supabase n'existe encore.
+- **Nettoyage** : le projet de test est jetable ; il est supprimé avant de créer la production. Aucune commande de test n'existe jamais en production.
 
 ## 9. Phase 7 — Site branché sur le projet de test (local uniquement)
 
-Pré-requis : I6 traité (§ 1 ter). Renseigner `supabaseUrl` et `supabaseAnonKey` (clé **publishable**) dans une **copie locale** de la configuration, servir le site en `http://127.0.0.1:8790`, refaire le parcours : commande invitée, compte, « Mon compte », renvoi WhatsApp (ouverture simulée), erreurs. `boutique.json` du dépôt reste vide : le site publié reste en mode p15.
+Outil prêt, jamais branché sur un vrai projet : `supabase/tests/serveur_test.mjs`. Il sert le site sur `http://127.0.0.1:8790` et ajoute **en mémoire** l'adresse et la clé publishable du projet de test à `assets/js/config.js` au moment où le navigateur le demande. `boutique.json`, `config.js` et les pages ne sont jamais modifiés : le site publié reste en mode p15.
+
+Démarrage (PowerShell, à la racine du dépôt) :
+
+```powershell
+$env:AURA_PROJET_TEST = "<ref du projet de test>"
+$env:AURA_TEST_SUPABASE_URL = "https://<ref du projet de test>.supabase.co"
+$env:AURA_TEST_PUBLISHABLE_KEY = "<clé sb_publishable_ du projet de test>"
+node supabase/tests/serveur_test.mjs
+```
+
+Puis ouvrir `http://127.0.0.1:8790/` (et non `localhost` : l'origine autorisée par `ORDER_ALLOWED_ORIGINS` est `127.0.0.1`). Un bandeau rouge « ENVIRONNEMENT DE TEST » s'affiche sur chaque page. Autre port : `--port 8791` (l'ajouter alors à `ORDER_ALLOWED_ORIGINS`).
+
+Arrêt : `Ctrl+C` dans le terminal, puis `Remove-Item Env:AURA_*` (ou fermer le terminal).
+
+Sans aucune des trois variables, le serveur sert le site tel quel (mode p15). Une variable manquante, une URL qui ne correspond pas au projet déclaré ou une clé secrète : refus de démarrer (code 2), sans afficher la valeur. Écoute sur 127.0.0.1 uniquement ; en-tête `Host` étranger refusé ; seuls les fichiers que GitHub Pages publierait sont servis. Tests : `node supabase/tests/serveur_test_verif.mjs` (valeurs fictives).
+
+Parcours à refaire : commande invitée, compte, « Mon compte », renvoi WhatsApp (ouverture simulée), erreurs.
 
 ## 10. Plus tard — production
 
