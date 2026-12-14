@@ -4,6 +4,12 @@
    Aucun paiement n'est encaissé sur le site. La commande est enregistrée
    (localement, et dans Supabase si configuré) puis transmise à la boutique
    par un message WhatsApp pré-rempli : c'est ce message qui la fait partir.
+
+   Le site ne peut pas savoir si le message a été envoyé. Après l'ouverture
+   de WhatsApp, la commande reste « en attente d'envoi » (panier, saisie et
+   référence conservés, même après un rechargement) jusqu'à ce que le client
+   déclare lui-même l'avoir envoyée. Une même commande garde sa référence
+   tant que son contenu ne change pas.
    ========================================================================= */
 (function () {
   'use strict';
@@ -14,6 +20,8 @@
 
   var DRAFT = T.cle('checkout-draft');   // saisie conservée si l'on revient au panier
   var LAST = T.cle('last-order');        // dernière commande, pour survivre à un rechargement
+  var PENDING = T.cle('checkout-pending'); // commande ouverte dans WhatsApp, envoi pas encore déclaré
+  var ORDERS = T.cle('orders');          // historique local (même clé que api.js)
   var PAY = cfg.payments || [];
   var steps = document.querySelectorAll('.flow-steps li');
 
@@ -40,14 +48,22 @@
   }
   var h1 = document.querySelector('main h1');
   var H1 = ['Votre panier', 'Finaliser la commande', 'Confirmation'];
-  function setStep(k) {
-    if (h1) h1.textContent = H1[k];
+  function setStep(k, title) {
+    if (h1) h1.textContent = title || H1[k];
     steps.forEach(function (li, i) {
       li.classList.toggle('is-done', i < k);
       if (i === k) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
     });
   }
   function scrollTop() { window.scrollTo({ top: 0, behavior: T.reduced ? 'auto' : 'smooth' }); }
+  /* Historique : chaque étape a son entrée, pour que « Précédent / Suivant »
+     du navigateur passe d'une étape à l'autre au lieu de quitter la page. */
+  function mark(step, push) {
+    try {
+      if (push && !(history.state && history.state.co === step)) history.pushState({ co: step }, '');
+      else history.replaceState({ co: step }, '');
+    } catch (e) { /* historique indisponible : la page marche quand même */ }
+  }
 
   /* ============================ GABARITS ============================ */
   function cityOptions(sel) {
@@ -138,6 +154,8 @@
     });
   })();
   var form = null, sumEl = null, submitting = false;
+  var shown = '';                       // écran affiché : form, review, pending, done, empty
+  var pushedFromForm = false;           // l'entrée d'historique « review » suit celle du formulaire
 
   function saveDraft() {
     if (!form) return;
@@ -154,6 +172,7 @@
   /* ============================ ÉCRANS ============================ */
   function renderEmpty() {
     setStep(0);
+    shown = 'empty';
     root.innerHTML = '<div class="cart-empty">' +
       '<p class="eyebrow">Commande</p><p class="cart-empty__title">Votre panier est vide.</p>' +
       '<p class="cart-empty__text">' + T.esc(T.mot('ajoutezUn')) + '</p>' +
@@ -170,11 +189,16 @@
         '<a class="link-u co-sum__edit" href="panier.html">Modifier le panier</a></div></details>';
   }
 
-  function renderForm() {
+  function renderForm(note) {
     setStep(1);
+    mark('form');
+    shown = 'form';
+    // Nouvelle commande en cours : l'écran de fin de la précédente ne doit plus revenir
+    try { sessionStorage.removeItem(LAST); } catch (e) { /* navigation privée */ }
     root.innerHTML = '<div class="co">' + '<div class="co__main">' + formHTML(draft) + '</div>' + '<aside class="co__side" aria-label="Récapitulatif de commande"></aside></div>';
     form = root.querySelector('#coForm');
     sumEl = root.querySelector('.co__side');
+    if (note) form.insertAdjacentHTML('afterbegin', '<p class="co-note" role="status" style="margin-bottom:24px;color:var(--gold-hi)">' + T.esc(note) + '</p>');
     var f = form.elements;
     ['nom', 'telephone', 'email', 'quartier', 'adresse', 'remarques'].forEach(function (k) { if (draft[k]) f[k].value = draft[k]; });
     onCity(false);
@@ -267,10 +291,26 @@
     if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: T.reduced ? 'auto' : 'smooth' }); return false; }
     return true;
   }
+  /* Mêmes règles, appliquées au brouillon enregistré (écran de vérification,
+     confirmation, retour par l'historique) : rien ne part sans être valide. */
+  function draftOk(d) {
+    d = d || {};
+    var s = function (k) { return typeof d[k] === 'string' ? d[k].trim() : ''; };
+    var z = zoneOf(d.ville), m = payOf(d.paiement);
+    if (s('nom').length < 2 || !z || !m) return false;
+    if (!phoneOk(s('telephone'), z.group === 'CEDEAO')) return false;
+    if (s('email') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s('email'))) return false;
+    if (m.senegalOnly && z.group === 'CEDEAO') return false;
+    if (!z.pickup && (!s('quartier') || s('adresse').length < 4)) return false;
+    return true;
+  }
 
   /* ============================ VÉRIFICATION ============================ */
   function snapshot() {
     saveDraft();
+    ['nom', 'telephone', 'email', 'ville', 'quartier', 'adresse', 'paiement', 'remarques'].forEach(function (k) {
+      if (typeof draft[k] !== 'string') draft[k] = '';
+    });
     var t = totals(draft.ville), z = t.zone, m = payOf(draft.paiement);
     return {
       t: t, zone: z, pay: m,
@@ -279,9 +319,11 @@
     };
   }
 
-  function renderReview() {
+  function renderReview(fromHistory, note) {
     var s = snapshot();
     setStep(1);
+    if (!fromHistory) { pushedFromForm = shown === 'form'; mark('review', shown === 'form'); }
+    shown = 'review';
     var row = function (label, value, target) {
       return '<div><dt>' + label + '</dt><dd>' + T.esc(value) + '</dd>' +
         (target ? '<dd class="co-review__edit"><button class="link-u" type="button" data-edit="' + target + '">Modifier<span class="visually-hidden"> ' + label + '</span></button></dd>' : '') + '</div>';
@@ -300,9 +342,10 @@
           row('Remarque', draft.remarques.trim() || 'Aucune', 'remarques') +
         '</dl>' +
         '<div class="co-confirm">' +
+          (note ? '<p class="co-note" role="status" style="color:var(--gold-hi)">' + T.esc(note) + '</p>' : '') +
           (cfg.modeDemo
             ? '<p class="co-note">Démonstration : WhatsApp s’ouvrira avec le message prêt, sans destinataire. Rien n’est envoyé à une boutique ; aucune commande ni aucun paiement réels.</p>'
-            : '<p class="co-note">En confirmant, votre commande est enregistrée puis envoyée à la boutique sur WhatsApp (' + T.esc(cfg.phoneDisplay) + '). Nous vous rappelons pour la valider et organiser le paiement.</p>') +
+            : '<p class="co-note">En confirmant, WhatsApp s\'ouvre avec votre commande déjà rédigée pour la boutique (' + T.esc(cfg.phoneDisplay) + '). Elle ne part qu\'une fois le message envoyé ; votre panier reste conservé jusque-là.</p>') +
           '<button class="btn btn--block" type="button" data-confirm>Confirmer la commande</button>' +
           '<button class="link-u" type="button" data-back>Revenir aux informations</button>' +
         '</div>' +
@@ -310,7 +353,11 @@
     var sec = root.querySelector('.co-review');
     sec.focus({ preventScroll: true }); scrollTop();
 
-    root.querySelector('[data-back]').addEventListener('click', function () { renderForm(); scrollTop(); });
+    root.querySelector('[data-back]').addEventListener('click', function () {
+      // Revenir par l'historique seulement si l'entrée précédente est bien le formulaire de cette page
+      if (pushedFromForm && history.state && history.state.co === 'review') history.back(); else renderForm();
+      scrollTop();
+    });
     root.querySelectorAll('[data-edit]').forEach(function (b) {
       b.addEventListener('click', function () {
         renderForm();
@@ -318,7 +365,7 @@
         if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); }
       });
     });
-    root.querySelector('[data-confirm]').addEventListener('click', function (e) { submitOrder(e.currentTarget, s); });
+    root.querySelector('[data-confirm]').addEventListener('click', function (e) { submitOrder(e.currentTarget); });
   }
 
   /* ============================ ENVOI ============================ */
@@ -344,59 +391,228 @@
   }
   function waLink(o) { return T.waLink(whatsappText(o)); }
 
-  function submitOrder(btn, s) {
+  /* ======================= COMMANDE EN ATTENTE D'ENVOI =======================
+     { order, sig, cartSig, opened, at } dans localStorage : survit au passage
+     par WhatsApp, à un rechargement, à la fermeture de l'onglet. Le panier et
+     la saisie ne sont vidés que lorsque le client déclare avoir envoyé. */
+  function cartSig() {
+    return JSON.stringify(T.cart.lines().map(function (l) { return [l.id, l.ml, l.qty, l.price]; }));
+  }
+  /* Même signature, lue directement dans le stockage : l'onglet a pu ne pas
+     encore recevoir un changement fait à l'instant dans un autre onglet. */
+  function storedCartSig() {
+    var raw = T.ls.get(T.cle('cart'), []);
+    return JSON.stringify((Array.isArray(raw) ? raw : []).map(function (i) {
+      var p = i && T.byId(i.id), s = p && p.sizes.find(function (z) { return z.ml === Number(i.ml); });
+      return p && s ? [p.id, s.ml, i.qty, T.priceOf(s)] : null;
+    }).filter(Boolean));
+  }
+  /* Signature de la commande : même panier + mêmes informations = même commande, même référence. */
+  function orderSig(s) {
+    return JSON.stringify([cartSig(), s.t.fee === undefined ? null : s.t.fee, s.t.total,
+      draft.nom.trim(), draft.telephone.trim(), (draft.email || '').trim(), s.address, s.ville,
+      s.zone && s.zone.pickup ? '' : draft.quartier.trim(), s.pay ? s.pay.id : '', draft.remarques.trim()]);
+  }
+  var knownPendingId = '';              // dernière commande en attente vue par cet onglet
+  function getPending() {
+    var p = T.ls.get(PENDING, null);
+    p = p && typeof p === 'object' && p.order && typeof p.order.id === 'string' && Array.isArray(p.order.items) && p.order.items.length ? p : null;
+    if (p) knownPendingId = p.order.id;
+    return p;
+  }
+  /* Commande de l'historique local dont l'envoi a été déclaré (dans cet onglet ou un autre) */
+  function declaredOrder(id) {
+    if (!id) return null;
+    var o = localOrders().find(function (x) { return x && x.id === id; });
+    return o && o.sentAt && Array.isArray(o.items) && o.delivery ? o : null;
+  }
+  function setPending(p) { T.ls.set(PENDING, p); }
+  function dropPending() { try { localStorage.removeItem(PENDING); } catch (e) { /* stockage indisponible */ } }
+
+  /* Historique local des commandes (clé partagée avec api.js et « Mon compte ») */
+  function localOrders() { var l = T.ls.get(ORDERS, []); return Array.isArray(l) ? l : []; }
+  function updateLocalOrder(id, patch) {
+    var list = localOrders(), hit = false;
+    list = list.map(function (o) { if (o && o.id === id) { hit = true; return Object.assign({}, o, patch); } return o; });
+    if (hit) T.ls.set(ORDERS, list);
+    return hit;
+  }
+  /* Abandon d'une commande en attente devenue obsolète (panier ou informations
+     modifiés). Elle reste dans l'historique (le client a pu l'envoyer sans le
+     déclarer), mais avec un statut qui la distingue de la nouvelle. */
+  function retirePending(p) {
+    if (!p) return;
+    updateLocalOrder(p.order.id, { status: 'Envoi non déclaré — remplacée par une commande plus récente' });
+    dropPending();
+  }
+
+  function newRef() {
+    var used = {};
+    localOrders().forEach(function (o) { if (o && o.id) used[o.id] = true; });
+    var prefix = (cfg.id || 'aura').replace(/[^a-z0-9]/gi, '').slice(0, 3).toUpperCase();
+    var id;
+    do {
+      id = prefix + '-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
+    } while (used[id]);
+    return id;
+  }
+
+  /* Ouvre WhatsApp dans le geste de l'utilisateur ; renvoie false si c'est bloqué. */
+  function openWhatsApp(link) {
+    var win = null;
+    try { win = window.open(link, '_blank'); if (win) win.opener = null; } catch (err) { win = null; }
+    return !!win;
+  }
+
+  /* ============================ ENVOI ============================ */
+  function submitOrder(btn) {
     if (submitting) return;                 // double clic, double tap
     if (!T.cart.count()) { renderEmpty(); return; }
+    var s = snapshot();                     // panier et frais relus au moment du clic
+    if (!draftOk(draft) || !s.pay || !s.zone) {
+      renderForm('Certaines informations sont à compléter avant de confirmer.');
+      validateCheckout();
+      return;
+    }
     submitting = true;
     btn.disabled = true; btn.classList.add('is-busy');
     btn.innerHTML = '<span class="spin" aria-hidden="true"></span>Ouverture de WhatsApp…';
 
-    var lines = T.cart.lines();
-    var order = {
-      id: (cfg.id || 'aura').replace(/[^a-z0-9]/gi, '').slice(0, 3).toUpperCase() + '-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase(),
-      at: new Date().toISOString(),
-      items: lines.map(function (l) { return { id: l.id, name: l.name, maison: l.maison, ml: l.ml, label: l.label, decouverte: l.decouverte, qty: l.qty, price: l.price, image: l.image }; }),
-      subtotal: s.t.sub, deliveryFee: s.t.fee === undefined ? null : s.t.fee, total: s.t.total,
-      delivery: { nom: draft.nom.trim(), telephone: draft.telephone.trim(), email: (draft.email || '').trim(),
-        adresse: s.address, quartier: s.zone && s.zone.pickup ? '' : draft.quartier.trim(), ville: s.ville },
-      payment: { method: s.pay.id, label: payLabel(s.pay, s.zone), phone: draft.telephone.trim() },
-      remarks: draft.remarques.trim(),
-      /* Le site ne sait pas si le message a été envoyé : statut neutre. */
-      status: 'Prête — à envoyer sur WhatsApp'
-    };
+    var sig = orderSig(s);
+    var p = getPending();
+    var order, isNew = false;
+    if (p && p.sig === sig) {
+      order = p.order;                      // même commande : même référence, rien de nouveau dans l'historique
+    } else {
+      if (p) retirePending(p);              // l'ancienne tentative n'a jamais été déclarée envoyée
+      isNew = true;
+      var lines = T.cart.lines();
+      order = {
+        id: newRef(),
+        at: new Date().toISOString(),
+        items: lines.map(function (l) { return { id: l.id, name: l.name, maison: l.maison, ml: l.ml, label: l.label, decouverte: l.decouverte, qty: l.qty, price: l.price, image: l.image }; }),
+        subtotal: s.t.sub, deliveryFee: s.t.fee === undefined ? null : s.t.fee, total: s.t.total,
+        delivery: { nom: draft.nom.trim(), telephone: draft.telephone.trim(), email: (draft.email || '').trim(),
+          adresse: s.address, quartier: s.zone && s.zone.pickup ? '' : draft.quartier.trim(), ville: s.ville },
+        payment: { method: s.pay.id, label: payLabel(s.pay, s.zone), phone: draft.telephone.trim() },
+        remarks: draft.remarques.trim(),
+        /* Le site ne sait pas si le message a été envoyé : statut neutre. */
+        status: 'Prête — à envoyer sur WhatsApp'
+      };
+      order.whatsapp = waLink(order);       // conservé avec la commande, pour la renvoyer depuis « Mon compte »
+    }
 
     /* WhatsApp s'ouvre dans le geste de l'utilisateur (sinon le navigateur
        bloque la fenêtre). Si c'est bloqué, l'écran suivant propose le lien. */
-    var link = waLink(order);
-    order.whatsapp = link;                  // conservé avec la commande, pour la renvoyer depuis « Mon compte »
-    var win = null;
-    try { win = window.open(link, '_blank'); if (win) win.opener = null; } catch (err) { win = null; }
+    var opened = openWhatsApp(order.whatsapp);
+    p = { order: order, sig: sig, cartSig: cartSig(), opened: opened || !!(p && p.opened && !isNew), at: Date.now() };
+    setPending(p);
 
-    Promise.resolve(T.api && T.api.saveOrder ? T.api.saveOrder(order) : null)
+    Promise.resolve(isNew && T.api && T.api.saveOrder ? T.api.saveOrder(order) : null)
       .catch(function () { /* l'envoi WhatsApp reste la voie principale */ })
       .then(function () {
-        try { sessionStorage.setItem(LAST, JSON.stringify(order)); } catch (err) { /* navigation privée */ }
-        T.cart.clear();
-        try { localStorage.removeItem(DRAFT); } catch (err) { /* idem */ }
-        draft = {};
         submitting = false;
-        renderDone(order, !!win);
+        renderPending(p, opened, true);
       });
   }
 
-  function renderDone(o, opened) {
+  function renderPending(p, justOpened, push) {
+    var o = p.order;
+    setStep(2, 'Envoi de la commande');
+    mark('pending', push);
+    shown = 'pending';
+    var n = o.items.reduce(function (k, i) { return k + i.qty; }, 0);
+    var intro = justOpened
+      ? 'Votre application WhatsApp a été ouverte. Après avoir envoyé votre message, revenez ici pour terminer.'
+      : (justOpened === false
+        ? 'WhatsApp ne s\'est pas ouvert automatiquement. Utilisez le bouton ci-dessous pour ouvrir le message déjà rédigé, envoyez-le, puis revenez ici pour terminer.'
+        : 'Votre commande est prête dans WhatsApp mais son envoi n\'a pas encore été confirmé. Après avoir envoyé votre message, revenez ici pour terminer.');
+    root.innerHTML = '<section class="co-done" tabindex="-1" aria-labelledby="coPendTitle" data-pending>' +
+      '<p class="eyebrow">Commande ' + T.esc(o.id) + ' · en attente d\'envoi</p>' +
+      '<h2 class="co-done__title" id="coPendTitle">Envoyez votre message WhatsApp</h2>' +
+      '<p class="co-done__text" role="status">' + intro + '</p>' +
+      '<p class="co-note" style="text-align:center">Ouvrir WhatsApp ne suffit pas : la boutique ne reçoit votre commande qu\'une fois le message envoyé. Votre panier reste conservé d\'ici là.</p>' +
+      '<a class="btn" href="' + T.esc(o.whatsapp) + '" target="_blank" rel="noopener" data-wa><i class="bi bi-whatsapp" aria-hidden="true"></i>' + (p.opened ? 'Rouvrir WhatsApp' : 'Ouvrir WhatsApp') + '</a>' +
+      '<div class="co-confirm" data-choices style="margin-top:20px">' +
+        '<button class="btn btn--ghost btn--block" type="button" data-sent>J\'ai envoyé ma commande</button>' +
+        '<button class="link-u" type="button" data-notsent>Je n\'ai pas envoyé ma commande</button>' +
+      '</div>' +
+      '<div class="co-confirm" data-ask hidden style="margin-top:20px;display:none">' +
+        '<p class="co-done__text" id="coAsk">Confirmez-vous avoir appuyé sur « Envoyer » dans WhatsApp ? Votre panier sera alors vidé.</p>' +
+        '<button class="btn btn--block" type="button" data-sent-yes aria-describedby="coAsk">Oui, mon message est envoyé</button>' +
+        '<button class="link-u" type="button" data-sent-no>Non, revenir</button>' +
+      '</div>' +
+      '<dl class="co-done__dl">' +
+        '<div><dt>Articles</dt><dd>' + n + '</dd></div>' +
+        '<div><dt>' + (o.delivery.quartier ? 'Livraison' : 'Retrait') + '</dt><dd>' + T.esc(o.delivery.adresse) + '</dd></div>' +
+        '<div><dt>Paiement</dt><dd>' + T.esc(o.payment.label) + '</dd></div>' +
+        '<div><dt>Total</dt><dd class="price">' + T.fmt(o.total) + (o.deliveryFee === null ? ' + livraison' : '') + '</dd></div>' +
+      '</dl>' +
+    '</section>';
+    var sec = root.querySelector('[data-pending]');
+    sec.focus({ preventScroll: true }); scrollTop();
+
+    var choices = sec.querySelector('[data-choices]'), ask = sec.querySelector('[data-ask]');
+    // .co-confirm impose display:grid : l'attribut hidden seul ne suffit pas
+    var show = function (el, on) { el.hidden = !on; el.style.display = on ? '' : 'none'; };
+    sec.querySelector('[data-wa]').addEventListener('click', function () {
+      var cur = getPending();
+      if (cur && cur.order.id === o.id && !cur.opened) { cur.opened = true; setPending(cur); }
+    });
+    sec.querySelector('[data-sent]').addEventListener('click', function () {
+      show(choices, false); show(ask, true);
+      ask.querySelector('[data-sent-yes]').focus();
+    });
+    sec.querySelector('[data-sent-no]').addEventListener('click', function () {
+      show(ask, false); show(choices, true);
+      choices.querySelector('[data-sent]').focus();
+    });
+    sec.querySelector('[data-sent-yes]').addEventListener('click', function () { declareSent(o.id); });
+    sec.querySelector('[data-notsent]').addEventListener('click', function () {
+      if (!T.cart.count()) {               // panier vidé entre-temps : plus rien à réessayer ici
+        updateLocalOrder(o.id, { status: 'Non envoyée — abandonnée' });
+        dropPending(); renderEmpty(); mark('empty'); return;
+      }
+      renderReview(false, 'Votre panier et vos informations sont conservés. Vous pouvez réessayer quand vous voulez : la référence ' + o.id + ' reste la même tant que la commande ne change pas.');
+    });
+  }
+
+  /* Le client déclare avoir envoyé : seulement maintenant, panier et saisie sont vidés. */
+  function declareSent(id) {
+    var p = getPending();
+    if (!p || p.order.id !== id) { boot(); return; }   // déjà traité ailleurs (autre onglet)
+    var o = Object.assign({}, p.order, { status: 'Envoi déclaré sur WhatsApp — en attente de la boutique', sentAt: new Date().toISOString() });
+    updateLocalOrder(o.id, { status: o.status, sentAt: o.sentAt });
+    try { sessionStorage.setItem(LAST, JSON.stringify(o)); } catch (err) { /* navigation privée */ }
+    dropPending();
+    /* Le panier n'est vidé que s'il contient encore exactement cette commande :
+       des articles ajoutés depuis (ici ou dans un autre onglet) sont conservés. */
+    var stored = storedCartSig();
+    var kept = stored !== '[]' && stored !== p.cartSig;
+    if (!kept) {
+      submitting = true;                    // l'écran ne suit pas le « cart:change » qui va partir
+      T.cart.clear();
+      submitting = false;
+      try { localStorage.removeItem(DRAFT); } catch (err) { /* idem */ }
+      draft = {};
+    }
+    knownPendingId = '';
+    renderDone(o, true, kept);
+  }
+
+  function renderDone(o, push, kept) {
     setStep(2);
+    mark('done', push);
+    shown = 'done';
     var n = o.items.reduce(function (k, i) { return k + i.qty; }, 0);
     root.innerHTML = '<section class="co-done" tabindex="-1" aria-labelledby="coDoneTitle">' +
       '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path class="check" d="M20 33 l8 8 l16 -18"/></svg>' +
       '<p class="eyebrow">Commande ' + T.esc(o.id) + '</p>' +
       // À FAIRE VALIDER par un locuteur wolof avant publication : « Jërëjëf » (merci)
       '<p class="co-done__wolof" lang="wo">Jërëjëf</p>' +
-      '<h2 class="co-done__title" id="coDoneTitle">Merci ' + T.esc(o.delivery.nom.split(' ')[0]) + ', votre commande est prête.</h2>' +
-      '<p class="co-done__text">' + (opened
-        ? 'WhatsApp s\'est ouvert avec le détail de votre commande : envoyez le message pour la transmettre à la boutique. Nous vous rappelons au ' + T.esc(o.delivery.telephone) + ' pour la confirmer.'
-        : 'Dernière étape : envoyez-la à la boutique sur WhatsApp. Le message est déjà rédigé ; nous vous rappelons ensuite au ' + T.esc(o.delivery.telephone) + ' pour la confirmer.') + '</p>' +
-      '<a class="btn" href="' + T.esc(o.whatsapp) + '" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i>' + (opened ? 'Rouvrir WhatsApp' : 'Envoyer sur WhatsApp') + '</a>' +
+      '<h2 class="co-done__title" id="coDoneTitle">Merci ' + T.esc(o.delivery.nom.split(' ')[0]) + ', votre commande est transmise.</h2>' +
+      '<p class="co-done__text">Vous avez indiqué avoir envoyé votre message WhatsApp. La boutique vous rappelle au ' + T.esc(o.delivery.telephone) + ' pour confirmer la disponibilité et le paiement. Sans nouvelles de sa part, renvoyez le message depuis « Mes commandes ».</p>' +
+      (kept ? '<p class="co-note" role="status" style="text-align:center">Votre panier contient des articles ajoutés depuis cette commande : il a été conservé pour une prochaine commande.</p>' : '') +
       '<dl class="co-done__dl">' +
         '<div><dt>Articles</dt><dd>' + n + '</dd></div>' +
         '<div><dt>' + (o.delivery.quartier ? 'Livraison' : 'Retrait') + '</dt><dd>' + T.esc(o.delivery.adresse) + '</dd></div>' +
@@ -409,17 +625,68 @@
   }
 
   /* ============================ DÉMARRAGE ============================ */
-  function boot() {
+  /* Commande en attente encore valable ? Elle l'est tant que le panier n'a pas changé. */
+  function livePending() {
+    var p = getPending();
+    if (!p) return null;
+    if (T.cart.count() && p.cartSig !== cartSig()) { retirePending(p); return 'changed'; }
+    return p;                               // panier vide (vidé ailleurs) : la commande reste à déclarer
+  }
+  function boot(state) {
+    var p = livePending();
+    if (p && p !== 'changed') { renderPending(p, null, false); return; }
     var last = null;
     try { last = JSON.parse(sessionStorage.getItem(LAST) || 'null'); } catch (e) { last = null; }
-    if (!T.cart.count()) { if (last) renderDone(last, true); else renderEmpty(); return; }
+    if (!T.cart.count()) {
+      /* Envoi déclaré dans un autre onglet pour la commande que celui-ci affichait :
+         même référence, même récapitulatif, simplement l'écran de fin. */
+      var other = !p && declaredOrder(knownPendingId);
+      if (other) {
+        knownPendingId = '';
+        try { sessionStorage.setItem(LAST, JSON.stringify(other)); } catch (e) { /* navigation privée */ }
+        renderDone(other, false);
+        return;
+      }
+      if (last && last.sentAt) { renderDone(last, false); return; }
+      /* Commande laissée par l'ancienne version (panier déjà vidé, envoi jamais
+         déclaré) : on la repropose à l'envoi plutôt que de la dire transmise. */
+      if (last && last.id && Array.isArray(last.items) && last.items.length && last.whatsapp) {
+        var legacy = { order: last, sig: 'ancienne', cartSig: '[]', opened: true, at: Date.now() };
+        setPending(legacy);
+        try { sessionStorage.removeItem(LAST); } catch (e) { /* navigation privée */ }
+        renderPending(legacy, null, false);
+        return;
+      }
+      renderEmpty(); mark('empty'); return;
+    }
+    if (p === 'changed') { renderForm('Votre panier a changé depuis la préparation de votre commande : vérifiez-la de nouveau avant de la confirmer.'); return; }
+    if (state === 'review' && draftOk(draft)) { renderReview(true); return; }
     renderForm();
   }
+
+  /* Précédent / Suivant du navigateur entre les étapes de la page */
+  addEventListener('popstate', function (e) {
+    if (submitting) return;
+    var st = e.state && e.state.co;
+    if (st === 'form' && T.cart.count()) { renderForm(); return; }
+    if (st === 'review' && T.cart.count() && draftOk(draft)) { renderReview(true); return; }
+    boot(st);
+  });
+  /* Retour sur la page depuis le cache du navigateur (après WhatsApp, par exemple) */
+  addEventListener('pageshow', function (e) { if (e.persisted && !submitting) boot(history.state && history.state.co); });
+  /* Autre onglet : commande déclarée envoyée ou remplacée */
+  addEventListener('storage', function (e) {
+    if (submitting) return;
+    var mine = shown === 'pending' || shown === 'review';
+    if (e.key === PENDING && (mine || (shown !== 'form' && getPending()))) boot(history.state && history.state.co);
+    else if (e.key === ORDERS && shown === 'pending') boot(history.state && history.state.co);
+  });
   // Si le panier change ailleurs (autre onglet), l'écran suit
   document.addEventListener('cart:change', function () {
     if (submitting) return;
-    if (!T.cart.count()) { if (!root.querySelector('.co-done')) renderEmpty(); return; }
+    if (shown === 'pending') { boot(); return; }
+    if (!T.cart.count()) { if (shown !== 'done') boot(); return; }
     if (form && root.contains(form)) paintSummary();
   });
-  boot();
+  boot(history.state && history.state.co);
 })();

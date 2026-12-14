@@ -35,6 +35,9 @@
   var OLD_STATUS = 'Envoyée sur WhatsApp — en attente de confirmation';
   function statusOf(o) { return o.status === OLD_STATUS ? 'À envoyer sur WhatsApp' : (o.status || 'En attente'); }
   function waOf(o) { return typeof o.whatsapp === 'string' && /^https:\/\/wa\.me\//.test(o.whatsapp) ? o.whatsapp : ''; }
+  /* Envoi déclaré par le client sur la page de commande (checkout.js) : le lien
+     rouvre le même message, même référence, sans créer de nouvelle commande. */
+  function declared(o) { return !!o.sentAt || /^Envoi déclaré/.test(o.status || ''); }
   function fromRemote(r) {
     return { id: r.order_ref, at: r.created_at, items: r.items || [], total: r.total_xof,
       status: STATUS[r.status] || r.status, delivery: r.delivery_address || {} };
@@ -68,7 +71,7 @@
         '<div style="text-align:right">' +
           '<p class="price">' + T.fmt(o.total) + '</p>' +
           '<p class="order__meta">' + T.esc(statusOf(o)) + '</p>' +
-          (waOf(o) ? '<p class="order__meta"><a class="link-u" href="' + T.esc(waOf(o)) + '" target="_blank" rel="noopener">Envoyer sur WhatsApp</a></p>' : '') +
+          (waOf(o) ? '<p class="order__meta"><a class="link-u" href="' + T.esc(waOf(o)) + '" target="_blank" rel="noopener">' + (declared(o) ? 'Renvoyer sur WhatsApp' : 'Envoyer sur WhatsApp') + '<span class="visually-hidden"> la commande ' + T.esc(o.id) + '</span></a></p>' : '') +
         '</div>' +
       '</article>';
     }).join('');
@@ -237,6 +240,12 @@
     if (next !== tab) { tab = next; render(current); }
   });
   document.addEventListener('wishlist:change', function () { if (tab === 'envies') render(current); });
+  /* Autre onglet : commande déclarée envoyée, nouvelle commande, liste de désirs.
+     L'onglet Coordonnées n'est pas redessiné, pour ne pas effacer une saisie en cours. */
+  addEventListener('storage', function (e) {
+    if (e.key === T.cle('orders') && tab === 'commandes') render(current);
+    if (e.key === T.cle('wishlist') && tab === 'envies') render(current);
+  });
 
   refresh();
 })();
