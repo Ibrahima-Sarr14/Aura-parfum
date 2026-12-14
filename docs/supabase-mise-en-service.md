@@ -101,7 +101,7 @@ Test automatique de ce tableau, sur le fichier servi : `node supabase/tests/supa
 
 Le dépôt est public et le site est servi tel quel. `tools/secrets_publics.py` repère, sans afficher leur valeur : `sb_secret_…`, JWT de rôle autre que `anon` (dont `service_role` et jetons d'utilisateur), valeur affectée à une variable `…SERVICE_ROLE…` / `…SECRET…`, jetons Supabase `sbp_…`, Stripe, GitHub, AWS, Slack, clés privées, adresses de base avec mot de passe. Permis : `sb_publishable_…`, ancienne clé `anon`, exemples de documentation (`sb_secret_…`), adresse locale par défaut de l'outil Supabase. Les fichiers `.env` locaux (exclus du dépôt) ne sont pas lus.
 
-- `python tools/secrets_publics.py` : tout le dépôt (pages, `assets/`, `boutique/`, `vercel.json`, `aura-vercel/`, `demos/`, documentation, tests), hors `_archive/`.
+- `python tools/secrets_publics.py` : tout le dépôt (pages, `assets/`, `boutique/`, `vercel.json`, `demos/`, documentation, tests), hors `_archive/`.
 - `python tools/construire.py` (et `--verifier`) : refuse de générer ou de valider si un secret est dans `boutique.json`, un fichier à générer, un fichier déjà présent (un `config.js` modifié à la main) ou un fichier commun (`assets/css`, `js`, `fonts`, `vendor`).
 - Tests : `python -I tools/test_secrets_publics.py` (clés fictives créées à l'exécution, essais dans une copie temporaire de `demos/comptoir`).
 

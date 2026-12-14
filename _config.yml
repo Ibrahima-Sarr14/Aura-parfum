@@ -34,7 +34,6 @@ exclude:
 
   # Ancienne configuration Vercel, inutilisée sur GitHub Pages
   - vercel.json
-  - aura-vercel/
 
   # Images de banque d'images non utilisées par le site, droits non vérifiés
   - img/HERO-IMG/

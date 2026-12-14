@@ -128,7 +128,7 @@ Aucune image existante n'a été supprimée.
 
 ## 5. Divers
 
-- Déploiement Vercel : le dossier `aura-vercel/` (renommé depuis l'ancien nom de la marque) contient une copie de `assets/js/api.js` et `vercel.json` ; gardez-le synchronisé ou supprimez-le s'il ne sert plus.
+- Déploiement Vercel : l'ancien dossier `aura-vercel/` (copie périmée de `api.js` qui écrivait directement dans les tables, `vercel.json`, `.vercelignore`) a été retiré du dépôt et archivé localement dans `_archive/aura-vercel/`. Restent à décider : `vercel.json` et `.vercelignore` à la racine (utiles seulement pour un déploiement Vercel) et l'ancien `schema.sql`.
 - Les anciens paniers / comptes de test enregistrés sous les clés de l'ancien nom ne sont pas repris (nouvelles clés `aura-*`).
 
 ---
