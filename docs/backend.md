@@ -1,6 +1,6 @@
-# Backend Supabase — étape 1 : fondations (local)
+# Backend Supabase — fondations (étapes 1, 1 bis) et commande serveur (étape 2)
 
-État : **préparé et testé en local uniquement.** Aucun projet Supabase n'existe, le site publié (p15) n'utilise rien de ce qui suit. Base de départ : commit `d70bea9`.
+État : **préparé et testé en local uniquement.** Aucun projet Supabase n'existe. Le site publié (p15) n'utilise rien de ce qui suit : sans `supabaseUrl` ni `supabaseAnonKey` dans `boutique.json`, `api.js` et `checkout.js` fonctionnent exactement comme en p15 (tout reste sur l'appareil, WhatsApp s'ouvre au clic). Étapes 1 et 1 bis : commit `5817603` ; étape 2 : non commise.
 
 ## 1. Architecture retenue
 
@@ -9,10 +9,13 @@ Site statique (GitHub Pages, inchangé)
    │  lecture du catalogue public (clé anon)          ┌───────────────────────────┐
    ├────────────────────────────────────────────────► │ PostgreSQL (Supabase)     │
    │                                                  │  RLS sur toutes les tables│
-   │  commande ──► Edge Function create-order ──────► │  place_order()            │
-   │               (étape 2, service_role côté        │   recalcule prix et frais │
-   │                serveur, jamais dans le site)     │   contrôle le stock       │
+   │  commande ──► Edge Function create-order ──────► │  create_order_checked()   │
+   │               (service_role côté serveur,        │   limite les envois       │
+   │                jamais dans le site)              │  place_order()            │
+   │                                                  │   recalcule prix et frais │
+   │                                                  │   réserve le stock        │
    │                                                  │   numérote la commande    │
+   │  « Mon compte » (jeton du client, RLS) ────────► │  lecture de SES commandes │
 Back-office (étape 4) ── compte admin ──────────────► │  admin_*()                │
                                                       └───────────────────────────┘
 ```
@@ -38,6 +41,7 @@ Principes :
 | `20261214130600_securite.sql` | retrait de tous les droits par défaut de Supabase, RLS partout, droits minimaux |
 | `20261214130700_fonctions.sql` | `place_order`, `admin_set_order_status`, `admin_set_delivery_fee`, `admin_record_stock_movement`, `admin_set_variant_price`, `variant_availability` |
 | `20261214130800_reservations.sql` | réservations de stock atomiques : `stock_reservations`, `stock_settings` (durée), nouvelles versions de `place_order` et `admin_set_order_status`, `release_expired_reservations` |
+| `20261214130900_create_order.sql` | `create_order_checked` (seule fonction appelée par create-order : limite de commandes + `place_order`), `order_rate_limits` |
 
 Qui peut quoi :
 
@@ -46,7 +50,7 @@ Qui peut quoi :
 | Catalogue, zones, paiements | lecture des éléments actifs | idem | idem + inactifs | tout |
 | Disponibilité | état seulement (`variant_availability()`) | idem | quantités (lecture) | tout |
 | Fiche client | — | la sienne (colonnes limitées) | lecture | tout |
-| Commandes | — | les siennes, lecture seule | lecture + `admin_*` | `place_order` |
+| Commandes | — (passe par create-order) | les siennes, lecture seule | lecture + `admin_*` | `create_order_checked`, `place_order` |
 | Prix | — | — | `admin_set_variant_price` (gestion) | tout |
 | Stock | — | — | `admin_record_stock_movement` (gestion) | tout |
 
@@ -71,6 +75,56 @@ Concerne uniquement les formats dont le stock est suivi ; les autres restent com
 | `annulee` | réservations actives `liberee` | une réservation close ne change plus (déclencheur) : ni double libération ni double sortie |
 
 Invariant vérifié par les tests : `inventory.reserved` = somme des réservations actives = somme des mouvements.
+
+## 2 bis. Fonction serveur `create-order` (étape 2)
+
+Fichiers : `supabase/functions/create-order/index.ts` (entrée Deno, Supabase Edge Functions) et `handler.ts` (toute la logique, sans dépendance, testée avec Node).
+
+```
+navigateur ──POST /functions/v1/create-order──► handler.ts
+  { idempotency_key, items:[{sku, qty}],          1. méthode POST, origine autorisée (CORS), JSON, ≤ 16 Ko
+    customer, delivery, payment_method, remarks } 2. forme : clé UUID, 1 à 30 lignes, SKU, quantité entière 1–10
+                                                  3. client connecté : jeton vérifié par /auth/v1/user
+                                                     (jeton invalide → 401, jamais « invité » par défaut)
+                                                  4. empreintes salées IP et téléphone (limite d'envoi)
+                                                  5. rpc create_order_checked (clé service_role)
+                                                       └ limite : 30/h par IP, 6/h par téléphone
+                                                       └ place_order : formats actifs, prix et frais de la base,
+                                                         zone, paiement, coordonnées, réservation atomique,
+                                                         numéro AUR-AAAA-NNNNNN, instantané des lignes
+◄── { ok, order: { reference, status, replay, prices_were_demo, subtotal_xof,
+                   delivery_fee_xof, total_xof, reservation_expires_at, items[] } }
+```
+
+- Le navigateur n'envoie **aucun prix** ; un champ prix, total ou identifiant de compte ajouté à la main est ignoré (jamais transmis à la base).
+- Erreurs : seuls les codes métier `AURA:*` sortent, avec un message en français ; toute autre erreur devient `erreur_interne` (aucun détail technique, journal sans donnée personnelle).
+- Idempotence : la même clé renvoie la même commande (`replay: true`), sans la recompter ni réserver de nouveau ; même clé et contenu différent → `idempotence_conflit`.
+- Secrets de la fonction : `SUPABASE_SERVICE_ROLE_KEY` (fourni par Supabase), `ORDER_HASH_SALT` (≥ 32 caractères), `ORDER_ALLOWED_ORIGINS`. Configuration incomplète → la fonction refuse toute commande (503).
+
+### Le site avec le serveur (`api.js`, `checkout.js`, `compte.js`)
+
+| | Sans clés Supabase (p15, aujourd'hui) | Avec clés Supabase |
+|---|---|---|
+| Référence | créée par le navigateur (`AUR-XXXXXXX`) | attribuée par le serveur (`AUR-AAAA-NNNNNN`) |
+| Prix du message WhatsApp | ceux du site | ceux de la base ; s'ils diffèrent de l'affichage, WhatsApp ne s'ouvre pas seul et le client voit d'abord le montant retenu |
+| Ouverture de WhatsApp | au clic | fenêtre ouverte au clic, dirigée vers le message une fois la commande enregistrée ; fermée en cas d'erreur |
+| Double clic, plusieurs onglets, coupure réseau | une seule commande (verrou local) | une seule commande (clé d'idempotence conservée jusqu'à la fin de la commande ; un essai réseau automatique) |
+| Panier | conservé jusqu'à la déclaration d'envoi | identique |
+| « Mon compte » | historique de l'appareil | historique de l'appareil + commandes du compte connecté (statut de la boutique, « Annulée » sans renvoi) |
+| Coordonnées du compte | appareil | appareil + fiche `customers` du compte |
+
+### Fonctions historiques (ancien `schema.sql`)
+
+| Fonction | Table de l'ancien schéma | Situation |
+|---|---|---|
+| Commandes | `orders` (insertion directe par le navigateur) | **remplacée** par create-order ; l'ancien envoi est supprimé de `api.js` |
+| Profil | `profiles` | **remplacée** par `customers` (lecture et mise à jour de sa seule fiche, RLS) |
+| Lettre d'information | `newsletter` | **locale uniquement** : la table n'existe pas dans le nouveau schéma ; `api.js` ne tente plus l'envoi (`REMOTE_TABLES`) |
+| Consultations (contact) | `consultations` | **locale uniquement**, même raison ; la demande part toujours par un message WhatsApp pré-rempli (inchangé) |
+| Liste de désirs | `wishlist` | **locale uniquement** (par appareil) |
+| Panier synchronisé | `carts` | **locale uniquement** (par appareil) |
+
+Pour réactiver l'une d'elles : migration avec table, RLS et droits minimaux (et, pour lettre et consultations, une fonction serveur avec limite d'envoi), puis ajouter son nom dans `REMOTE_TABLES` de `api.js`.
 
 ## 3. Catalogue : `tools/sync_catalogue.py`
 
@@ -129,9 +183,19 @@ cd C:\outils\pg ; npm install pg
 $env:PG_DIR = "C:/outils/pg"; $env:PG_URL = "postgresql://postgres@127.0.0.1:55432/postgres"
 node supabase/tests/run_local.mjs       # tests SQL
 node supabase/tests/concurrence.mjs     # concurrence réelle
+node supabase/tests/create_order.mjs    # fonction create-order de bout en bout (Node ≥ 23.6)
 ```
 
 Chaque lancement crée une base `aura_test_…` puis la supprime.
+
+`create_order.mjs` envoie de vraies requêtes HTTP à `handler.ts`, via `tests/local/passerelle.mjs`, une imitation locale de la passerelle Supabase (rôles PostgREST selon la clé, authentification avec jetons de test, aucune vraie clé).
+
+Parcours dans un navigateur, site en mode « Supabase configuré » avec la vraie fonction et une base de test :
+
+```
+node supabase/tests/serveur_local.mjs --pg-dir C:/outils/pg --pg-url postgresql://postgres@127.0.0.1:55432/postgres
+# puis http://127.0.0.1:8790/ (et non localhost : l'origine autorisée est 127.0.0.1)
+```
 
 Ce qui est validé : PGlite (PostgreSQL 19 en mémoire) et PostgreSQL 17.12 réel, y compris avec des migrations appliquées par un propriétaire non superutilisateur. **Ce qui ne l'est pas : un vrai projet Supabase** (rôles, extensions et réglages réels de la plateforme). Validation finale à faire avec `supabase db reset` (Docker) puis sur le projet.
 
@@ -144,7 +208,9 @@ Ce qui est validé : PGlite (PostgreSQL 19 en mémoire) et PostgreSQL 17.12 rée
 5. Authentication → Providers : e-mail ; activer la double authentification pour les comptes administrateurs.
 6. Inscrire le premier administrateur (SQL Editor) : `insert into public.admin_users (user_id, role) values ('<uuid du compte>', 'proprietaire');`
 7. Sauvegardes : vérifier ce que l'offre choisie inclut.
-8. Ne renseigner `supabaseUrl` et `supabaseAnonKey` dans `boutique.json` **qu'à l'étape 2**, quand `api.js` utilisera la fonction serveur : l'actuel `api.js` écrit directement dans l'ancienne table `orders` et serait refusé par ce schéma.
+8. Fonction serveur : `supabase functions deploy create-order` (vérification du jeton par la plateforme laissée active), puis `supabase secrets set ORDER_HASH_SALT=… ORDER_ALLOWED_ORIGINS=https://ibrahima-sarr14.github.io`.
+9. Planifier `select public.release_expired_reservations();` (pg_cron, toutes les 15 minutes).
+10. Seulement ensuite, renseigner `supabaseUrl` et `supabaseAnonKey` dans `boutique.json`, régénérer le site, monter la version `?v=` des pages, tester une commande réelle de bout en bout, puis publier.
 
 ## 6. Variables d'environnement (exemples, aucune vraie valeur)
 
@@ -152,7 +218,9 @@ Ce qui est validé : PGlite (PostgreSQL 19 en mémoire) et PostgreSQL 17.12 rée
 |---|---|---|
 | `SUPABASE_URL` = `https://<ref>.supabase.co` | `boutique.json → supabaseUrl` (site) et Edge Functions | oui |
 | `SUPABASE_ANON_KEY` = `<clé anon>` | `boutique.json → supabaseAnonKey` | oui (protégée par la RLS) |
-| `SUPABASE_SERVICE_ROLE_KEY` = `<secret>` | secrets des Edge Functions uniquement (`supabase secrets set`) | **non — jamais dans le dépôt ni le site** |
+| `SUPABASE_SERVICE_ROLE_KEY` = `<secret>` | fourni automatiquement aux Edge Functions | **non — jamais dans le dépôt ni le site** |
+| `ORDER_HASH_SALT` = `<chaîne aléatoire ≥ 32 caractères>` | secret de la fonction create-order | **non** |
+| `ORDER_ALLOWED_ORIGINS` = `https://ibrahima-sarr14.github.io` | secret de la fonction create-order (liste séparée par des virgules) | oui |
 | `SUPABASE_DB_PASSWORD` = `<secret>` | gestionnaire de mots de passe / CLI | **non** |
 | `PGLITE_DIR`, `PG_DIR`, `PG_URL` | poste local, tests uniquement (serveur local en accès sans mot de passe) | — |
 
@@ -161,6 +229,7 @@ Ce qui est validé : PGlite (PostgreSQL 19 en mémoire) et PostgreSQL 17.12 rée
 ## 7. Reste à faire (étapes suivantes)
 
 - Planifier `release_expired_reservations()` (pg_cron) à la création du projet ; ajuster la durée de 48 h si besoin.
-- Étape 2 : Edge Function `create-order` (limite d'envoi, appel de `place_order`), adaptation de `api.js`, `checkout.js`, `compte.js` ; suivi de commande pour les invités.
-- Anciennes tables de `schema.sql` (`newsletter`, `consultations`, `wishlist`, `carts`) : à reprendre dans une migration quand ces fonctions passeront côté serveur.
+- Étape 2 (faite en local, non commise) : valider sur un vrai projet Supabase (Deno, passerelle, authentification, CORS réels).
+- Suivi de commande pour les invités (aujourd'hui : historique de l'appareil seulement).
+- Anciennes tables de `schema.sql` (`newsletter`, `consultations`, `wishlist`, `carts`) : voir « Fonctions historiques ».
 - Paiements, documents commerciaux (numérotation sans trou), rapports : étapes ultérieures ; règles fiscales à confirmer avec un comptable.

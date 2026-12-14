@@ -10,6 +10,15 @@
    référence conservés, même après un rechargement) jusqu'à ce que le client
    déclare lui-même l'avoir envoyée. Une même commande garde sa référence
    tant que son contenu ne change pas.
+
+   Deux modes, choisis par config.js :
+   · sans Supabase (site actuel) : référence créée par le navigateur, commande
+     gardée sur l'appareil ; WhatsApp s'ouvre dès le clic ;
+   · avec Supabase : la commande est d'abord créée par la fonction serveur
+     create-order (T.api.createOrder), qui recalcule prix et frais, réserve le
+     stock et attribue la référence. Le message WhatsApp reprend les montants
+     du serveur. Un nouvel essai de la même commande réutilise la même clé
+     d'idempotence : jamais de doublon, même après une coupure réseau.
    ========================================================================= */
 (function () {
   'use strict';
@@ -22,6 +31,8 @@
   var LAST = T.cle('last-order');        // dernière commande, pour survivre à un rechargement
   var PENDING = T.cle('checkout-pending'); // commande ouverte dans WhatsApp, envoi pas encore déclaré
   var ORDERS = T.cle('orders');          // historique local (même clé que api.js)
+  var ATTEMPT = T.cle('checkout-attempt'); // { sig, key } : clé d'idempotence de la commande en cours (mode serveur)
+  var SERVER = !!(T.api && T.api.configured && T.api.createOrder);
   var PAY = cfg.payments || [];
   var steps = document.querySelectorAll('.flow-steps li');
 
@@ -378,7 +389,7 @@
     L.push('', 'Sous-total : ' + T.fmt(o.subtotal));
     L.push('Livraison : ' + (o.deliveryFee === null ? 'sur devis' : o.deliveryFee === 0 ? 'offerte' : T.fmt(o.deliveryFee)));
     L.push('Total : ' + T.fmt(o.total) + (o.deliveryFee === null ? ' (hors livraison)' : ''));
-    if (cfg.demoPrices) L.push('(Prix indiqués par le site à titre de démonstration : merci de me confirmer le prix.)');
+    if (cfg.demoPrices || o.pricesDemo) L.push('(Prix indiqués par le site à titre de démonstration : merci de me confirmer le prix.)');
     L.push('', 'Informations client :', '');
     L.push('Nom : ' + o.delivery.nom);
     L.push('Téléphone : ' + o.delivery.telephone);
@@ -427,7 +438,12 @@
     return o && o.sentAt && Array.isArray(o.items) && o.delivery ? o : null;
   }
   function setPending(p) { T.ls.set(PENDING, p); }
-  function dropPending() { try { localStorage.removeItem(PENDING); } catch (e) { /* stockage indisponible */ } }
+  /* La clé d'idempotence suit la commande en attente : une fois celle-ci
+     terminée ou abandonnée, une commande identique passée plus tard est une
+     nouvelle commande (nouvelle référence). */
+  function dropPending() {
+    try { localStorage.removeItem(PENDING); localStorage.removeItem(ATTEMPT); } catch (e) { /* stockage indisponible */ }
+  }
 
   /* Historique local des commandes (clé partagée avec api.js et « Mon compte ») */
   function localOrders() { var l = T.ls.get(ORDERS, []); return Array.isArray(l) ? l : []; }
@@ -483,6 +499,10 @@
     var order, isNew = false;
     if (p && p.sig === sig) {
       order = p.order;                      // même commande : même référence, rien de nouveau dans l'historique
+    } else if (SERVER) {
+      if (p) retirePending(p);              // l'ancienne tentative n'a jamais été déclarée envoyée
+      submitToServer(btn, s, sig);          // référence et montants attribués par le serveur
+      return;
     } else {
       if (p) retirePending(p);              // l'ancienne tentative n'a jamais été déclarée envoyée
       isNew = true;
@@ -516,13 +536,106 @@
       });
   }
 
-  function renderPending(p, justOpened, push) {
+  /* ======================= MODE SERVEUR (create-order) ======================= */
+  function skuOf(l) { return (l.id + '-' + Math.round(Number(l.ml))).toUpperCase(); }
+  /* Clé d'idempotence : la même pour la même commande (même signature), y
+     compris après une erreur réseau ou un rechargement. */
+  function attemptKey(sig) {
+    var a = T.ls.get(ATTEMPT, null);
+    if (a && a.sig === sig && typeof a.key === 'string') return a.key;
+    a = { sig: sig, key: T.api.newKey() };
+    T.ls.set(ATTEMPT, a);
+    return a.key;
+  }
+  function serverPayload(s, key) {
+    var pickup = !!(s.zone && s.zone.pickup);
+    return {
+      idempotency_key: key,
+      items: T.cart.lines().map(function (l) { return { sku: skuOf(l), qty: l.qty }; }),   // ni prix ni total
+      customer: { full_name: draft.nom.trim(), phone: draft.telephone.trim(), email: (draft.email || '').trim() },
+      delivery: { city: draft.ville, district: pickup ? '' : draft.quartier.trim(), address: pickup ? '' : draft.adresse.trim() },
+      payment_method: s.pay.id,
+      remarks: draft.remarques.trim()
+    };
+  }
+  /* Commande renvoyée par le serveur → commande locale (affichage, WhatsApp, « Mon compte »). */
+  function orderFromServer(o, s, lines, key) {
+    var bySku = {};
+    lines.forEach(function (l) { bySku[skuOf(l)] = l; });
+    var order = {
+      id: o.reference,
+      at: new Date().toISOString(),
+      server: true, key: key, pricesDemo: !!o.prices_were_demo,
+      items: o.items.map(function (i) {
+        var l = bySku[i.sku] || {};
+        return { id: l.id || '', name: i.name, maison: i.brand, ml: i.ml, label: l.label, decouverte: false,
+          qty: i.quantity, price: i.unit_price_xof, image: l.image || '' };
+      }),
+      subtotal: o.subtotal_xof, deliveryFee: o.delivery_fee_xof === undefined ? null : o.delivery_fee_xof, total: o.total_xof,
+      delivery: { nom: draft.nom.trim(), telephone: draft.telephone.trim(), email: (draft.email || '').trim(),
+        adresse: s.address, quartier: s.zone && s.zone.pickup ? '' : draft.quartier.trim(), ville: s.ville },
+      payment: { method: s.pay.id, label: payLabel(s.pay, s.zone), phone: draft.telephone.trim() },
+      remarks: draft.remarques.trim(),
+      status: 'Prête — à envoyer sur WhatsApp'
+    };
+    order.whatsapp = waLink(order);
+    return order;
+  }
+  function serverErrorText(r) {
+    if (r.network) return 'Connexion au service de commande impossible. Vérifiez votre connexion puis confirmez de nouveau : votre panier et vos informations sont conservés, et la commande ne sera pas enregistrée deux fois.';
+    if (r.error === 'stock_insuffisant' || r.error === 'article_indisponible') return (r.message || 'Un article n\'est plus disponible.') + ' Modifiez votre panier puis confirmez de nouveau.';
+    if (r.message) return r.message;
+    return 'Le service de commande est momentanément indisponible. Réessayez dans un instant' + (cfg.phoneDisplay ? ', ou contactez la boutique au ' + cfg.phoneDisplay : '') + '.';
+  }
+  function submitToServer(btn, s, sig) {
+    var lines = T.cart.lines(), cs = cartSig();   // panier tel qu'au moment du clic
+    var key = attemptKey(sig);
+    /* La fenêtre WhatsApp est ouverte tout de suite, dans le geste de
+       l'utilisateur (sinon le navigateur la bloque), puis dirigée vers le
+       message une fois la commande enregistrée. */
+    var win = null;
+    try { win = window.open('', '_blank'); } catch (err) { win = null; }
+    btn.innerHTML = '<span class="spin" aria-hidden="true"></span>Enregistrement de votre commande…';
+    T.api.createOrder(serverPayload(s, key)).then(function (r) {
+      submitting = false;
+      if (!r || !r.ok) {
+        if (win) { try { win.close(); } catch (err) { /* déjà fermée */ } }
+        if (r && r.error === 'idempotence_conflit') { try { localStorage.removeItem(ATTEMPT); } catch (err) { /* idem */ } }
+        renderReview(false, serverErrorText(r || {}));
+        return;
+      }
+      var order = orderFromServer(r.order, s, lines, key);
+      /* Prix ou frais différents de ceux affichés : WhatsApp ne s'ouvre pas
+         tout seul, le client voit d'abord les montants retenus. */
+      var shownPrices = {};
+      lines.forEach(function (l) { shownPrices[skuOf(l)] = l.price; });
+      var changed = order.total !== s.t.total || r.order.items.some(function (i) { return shownPrices[i.sku] !== i.unit_price_xof; });
+      var opened = false;
+      if (win && !changed) {
+        try { win.opener = null; win.location.href = order.whatsapp; opened = true; } catch (err) { opened = false; }
+      } else if (win) { try { win.close(); } catch (err) { /* idem */ } }
+      T.api.saveOrder(order);
+      var np = { order: order, sig: sig, cartSig: cs, opened: opened, at: Date.now() };
+      setPending(np);
+      renderPending(np, opened, true, changed
+        ? 'Les prix ou les frais ont été mis à jour par la boutique depuis l\'affichage de votre panier. Le total retenu pour votre commande est ' + T.fmt(order.total) + (order.deliveryFee === null ? ' hors livraison' : '') + ' : vérifiez-le avant d\'envoyer votre message.'
+        : '');
+    }, function () {
+      submitting = false;
+      if (win) { try { win.close(); } catch (err) { /* idem */ } }
+      renderReview(false, serverErrorText({ network: true }));
+    });
+  }
+
+  function renderPending(p, justOpened, push, note) {
     var o = p.order;
     setStep(2, 'Envoi de la commande');
     mark('pending', push);
     shown = 'pending';
     var n = o.items.reduce(function (k, i) { return k + i.qty; }, 0);
-    var intro = justOpened
+    var intro = note
+      ? 'Vérifiez le montant ci-dessous, puis ouvrez le message déjà rédigé avec le bouton, envoyez-le et revenez ici pour terminer.'
+      : justOpened
       ? 'Votre application WhatsApp a été ouverte. Après avoir envoyé votre message, revenez ici pour terminer.'
       : (justOpened === false
         ? 'WhatsApp ne s\'est pas ouvert automatiquement. Utilisez le bouton ci-dessous pour ouvrir le message déjà rédigé, envoyez-le, puis revenez ici pour terminer.'
@@ -531,6 +644,7 @@
       '<p class="eyebrow">Commande ' + T.esc(o.id) + ' · en attente d\'envoi</p>' +
       '<h2 class="co-done__title" id="coPendTitle">Envoyez votre message WhatsApp</h2>' +
       '<p class="co-done__text" role="status">' + intro + '</p>' +
+      (note ? '<p class="co-note" role="alert" style="text-align:center;color:var(--gold-hi)">' + T.esc(note) + '</p>' : '') +
       '<p class="co-note" style="text-align:center">Ouvrir WhatsApp ne suffit pas : la boutique ne reçoit votre commande qu\'une fois le message envoyé. Votre panier reste conservé d\'ici là.</p>' +
       '<a class="btn" href="' + T.esc(o.whatsapp) + '" target="_blank" rel="noopener" data-wa><i class="bi bi-whatsapp" aria-hidden="true"></i>' + (p.opened ? 'Rouvrir WhatsApp' : 'Ouvrir WhatsApp') + '</a>' +
       '<div class="co-confirm" data-choices style="margin-top:20px">' +

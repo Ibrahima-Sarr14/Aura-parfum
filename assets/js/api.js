@@ -1,14 +1,32 @@
 /* =========================================================================
-   api.js — Persistance. Toujours en localStorage ; en plus dans Supabase si
-   config.js contient supabaseUrl + supabaseAnonKey (client chargé à la demande).
-   Tables : voir supabase/schema.sql.
+   api.js — Persistance. Toujours en localStorage ; en plus côté serveur si
+   config.js contient supabaseUrl + supabaseAnonKey.
+
+   Sans ces clés (cas du site publié aujourd'hui), tout reste local, comme
+   avant : rien ne part vers un serveur.
+
+   Avec ces clés (schéma supabase/migrations, voir docs/backend.md) :
+   · une commande est créée UNIQUEMENT par la fonction serveur create-order
+     (createOrder) : le site n'envoie ni prix ni total, la base les recalcule,
+     réserve le stock et attribue la référence. Le site ne peut écrire
+     directement dans aucune table de commande, de stock ou de prix ;
+   · « Mon compte » lit les commandes du client connecté (RLS) et sa fiche
+     client (table customers) ;
+   · lettre d'information, consultations, liste de désirs et panier restent
+     locaux : leurs tables de l'ancien schema.sql n'existent pas dans le
+     nouveau schéma (voir docs/backend.md, « Fonctions historiques »).
    ========================================================================= */
 (function () {
   'use strict';
   var T = window.AURA;
   var cfg = T.config;
   var configured = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
+  var base = configured ? String(cfg.supabaseUrl).replace(/\/+$/, '') : '';
   var sbPromise = null;
+
+  /* Tables de l'ancien schema.sql encore servies par le serveur : aucune pour
+     l'instant. Une table ajoutée ici (après sa migration) reprend l'envoi. */
+  var REMOTE_TABLES = {};
 
   function client() {
     if (!configured) return Promise.resolve(null);
@@ -34,8 +52,27 @@
     try { var r = await sb.auth.getUser(); return r.data.user || null; } catch (e) { return null; }
   }
 
-  /* Insère dans Supabase si possible ; ne lève jamais (le local fait foi). */
+  /* Une session Supabase est-elle enregistrée sur cet appareil ? (sans charger
+     la bibliothèque : un invité qui commande ne télécharge rien de plus) */
+  function hasStoredSession() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (/^sb-.+-auth-token$/.test(k)) return true;
+      }
+    } catch (e) { /* stockage indisponible */ }
+    return false;
+  }
+  async function accessToken() {
+    if (!hasStoredSession()) return null;
+    var sb = await client();
+    if (!sb) return null;
+    try { var r = await sb.auth.getSession(); return (r.data.session && r.data.session.access_token) || null; } catch (e) { return null; }
+  }
+
+  /* Insère dans une table de l'ancien schéma si elle est servie ; ne lève jamais (le local fait foi). */
   async function remoteInsert(table, row) {
+    if (!REMOTE_TABLES[table]) return false;
     var sb = await client();
     if (!sb) return false;
     try { var r = await sb.from(table).insert(row); return !r.error; } catch (e) { return false; }
@@ -43,24 +80,94 @@
 
   function pushLocal(key, item) {
     var list = T.ls.get(key, []);
+    if (!Array.isArray(list)) list = [];
     list.unshift(item);
     T.ls.set(key, list);
   }
 
+  /* Identifiant d'essai de commande (UUID v4) : le même tant que la commande ne change pas. */
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+
+  /* Produit du catalogue correspondant à un SKU (même règle que tools/sync_catalogue.py). */
+  function bySku(sku) {
+    var hit = null;
+    (T.products || []).some(function (p) {
+      return (p.sizes || []).some(function (s) {
+        if ((p.id + '-' + Math.round(Number(s.ml))).toUpperCase() === sku) { hit = { p: p, s: s }; return true; }
+        return false;
+      });
+    });
+    return hit;
+  }
+
+  /* Commande du serveur → format des commandes locales (« Mon compte »). */
+  function fromServer(r) {
+    var d = r.delivery_snapshot || {};
+    return {
+      id: r.order_number, at: r.created_at, server: true, serverStatus: r.status,
+      items: (r.order_items || []).map(function (i) {
+        var m = bySku(i.sku);
+        return { id: m ? m.p.id : '', name: i.product_name, maison: i.brand_name, ml: i.ml, qty: i.quantity,
+          price: i.unit_price_xof, image: m ? m.p.images[0] : '' };
+      }),
+      subtotal: r.subtotal_xof, deliveryFee: r.delivery_fee_xof, total: r.total_xof,
+      delivery: { nom: d.full_name || '', telephone: d.phone || '', ville: d.city || '', quartier: d.district || '', adresse: d.address || '' }
+    };
+  }
+
   T.api = {
     configured: configured,
+    newKey: uuid,
+    bySku: bySku,
 
+    /* Historique local de l'appareil (les deux modes). La commande serveur,
+       elle, est créée par createOrder. */
     saveOrder: async function (order) {
-      pushLocal(T.cle('orders'), order);
-      var user = await currentUser();
-      var remote = await remoteInsert('orders', {
-        order_ref: order.id, user_id: user ? user.id : null,
-        items: order.items, total_xof: order.total, delivery_fee_xof: order.deliveryFee,
-        delivery_address: order.delivery, payment_method: order.payment.method,
-        payment_phone: order.payment.phone || null, remarks: order.remarks || null,
-        phone: order.delivery.telephone, email: order.delivery.email || null
-      });
-      return { ok: true, remote: remote };
+      var list = T.ls.get(T.cle('orders'), []);
+      if (!(Array.isArray(list) && list.some(function (o) { return o && o.id === order.id; }))) pushLocal(T.cle('orders'), order);
+      return { ok: true, remote: !!order.server };
+    },
+
+    /* Création de commande par la fonction serveur create-order.
+       payload : { idempotency_key, items: [{ sku, qty }], customer, delivery, payment_method, remarks }
+       Réponse : { ok: true, order } | { ok: false, error, message, network? }
+       Une erreur réseau est retentée une fois automatiquement : la même clé
+       d'idempotence garantit qu'aucun doublon n'est créé. */
+    createOrder: async function (payload) {
+      if (!configured) return { ok: false, error: 'indisponible', message: 'Commande en ligne indisponible.' };
+      var token = await accessToken();
+      var body = JSON.stringify(payload);
+      for (var attempt = 0; attempt < 2; attempt++) {
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+        try {
+          var res = await fetch(base + '/functions/v1/create-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey,
+              Authorization: 'Bearer ' + (token || cfg.supabaseAnonKey) },
+            body: body, signal: ctrl ? ctrl.signal : undefined, credentials: 'omit', cache: 'no-store'
+          });
+          clearTimeout(timer);
+          var data = null;
+          try { data = await res.json(); } catch (e) { data = null; }
+          if (data && data.ok === true && data.order && data.order.reference) return data;
+          if (data && data.ok === false && data.error) return { ok: false, error: data.error, message: data.message || '' };
+          if (res.status >= 500 && attempt === 0) { await new Promise(function (r) { setTimeout(r, 1200); }); continue; }
+          return { ok: false, error: 'erreur_interne', message: '' };
+        } catch (e) {
+          clearTimeout(timer);
+          if (attempt === 0) { await new Promise(function (r) { setTimeout(r, 1200); }); continue; }
+          return { ok: false, error: 'reseau', network: true, message: '' };
+        }
+      }
+      return { ok: false, error: 'reseau', network: true, message: '' };
     },
 
     saveNewsletter: async function (email) {
@@ -79,14 +186,18 @@
       };
     },
 
-    localOrders: function () { return T.ls.get(T.cle('orders'), []); },
+    localOrders: function () { var l = T.ls.get(T.cle('orders'), []); return Array.isArray(l) ? l : []; },
 
+    /* Commandes du client connecté. La RLS ne renvoie que les siennes ;
+       aucune écriture n'est possible depuis le site. */
     remoteOrders: async function () {
       var sb = await client(); var user = await currentUser();
       if (!sb || !user) return [];
       try {
-        var r = await sb.from('orders').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
-        return r.error ? [] : r.data;
+        var r = await sb.from('orders')
+          .select('order_number, status, subtotal_xof, delivery_fee_xof, total_xof, created_at, delivery_snapshot, order_items(sku, product_name, brand_name, ml, quantity, unit_price_xof)')
+          .order('created_at', { ascending: false }).limit(100);
+        return r.error ? [] : (r.data || []).map(fromServer);
       } catch (e) { return []; }
     },
 
@@ -106,27 +217,34 @@
       signOut: async function () { var sb = await client(); if (sb) await sb.auth.signOut(); }
     },
 
-    /* ---------- Profil ---------- */
+    /* ---------- Profil : fiche client du compte (table customers, RLS) ---------- */
     getProfile: async function () {
       var local = T.ls.get(T.cle('profile'), { full_name: '', phone: '', address: '' });
       var sb = await client(); var user = await currentUser();
       if (!sb || !user) return local;
       try {
-        var r = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-        return r.data || local;
+        var r = await sb.from('customers').select('full_name, phone, address').eq('auth_user_id', user.id).maybeSingle();
+        return r.data ? { full_name: r.data.full_name || '', phone: r.data.phone || '', address: r.data.address || '' } : local;
       } catch (e) { return local; }
     },
     saveProfile: async function (profile) {
       T.ls.set(T.cle('profile'), profile);
       var sb = await client(); var user = await currentUser();
       if (!sb || !user) return { remote: false };
+      /* La fiche exige un nom (2 caractères) et un téléphone (6 chiffres) : une
+         fiche incomplète reste locale, la première commande la créera. */
+      if ((profile.full_name || '').length < 2 || (profile.phone || '').replace(/\D/g, '').length < 6) return { remote: false };
+      var row = { full_name: profile.full_name, phone: profile.phone, address: profile.address || null };
       try {
-        var r = await sb.from('profiles').upsert(Object.assign({ id: user.id }, profile));
+        var cur = await sb.from('customers').select('id').eq('auth_user_id', user.id).maybeSingle();
+        var r = cur.data
+          ? await sb.from('customers').update(row).eq('id', cur.data.id)
+          : await sb.from('customers').insert(Object.assign({ auth_user_id: user.id }, row));
         return { remote: !r.error };
       } catch (e) { return { remote: false }; }
     },
 
-    /* ---------- Liste de désirs ---------- */
+    /* ---------- Liste de désirs (locale) ---------- */
     wishlist: {
       all: function () { return T.ls.get(T.cle('wishlist'), []); },
       has: function (id) { return T.ls.get(T.cle('wishlist'), []).indexOf(id) !== -1; },
@@ -136,19 +254,22 @@
         list = on ? [id].concat(list) : list.filter(function (x) { return x !== id; });
         T.ls.set(T.cle('wishlist'), list);
         document.dispatchEvent(new CustomEvent('wishlist:change', { detail: { id: id, on: on } }));
-        var sb = await client(); var user = await currentUser();
-        if (sb && user) {
-          try {
-            if (on) await sb.from('wishlist').upsert({ user_id: user.id, parfum_id: id });
-            else await sb.from('wishlist').delete().eq('user_id', user.id).eq('parfum_id', id);
-          } catch (e) { /* le local fait foi */ }
+        if (REMOTE_TABLES.wishlist) {
+          var sb = await client(); var user = await currentUser();
+          if (sb && user) {
+            try {
+              if (on) await sb.from('wishlist').upsert({ user_id: user.id, parfum_id: id });
+              else await sb.from('wishlist').delete().eq('user_id', user.id).eq('parfum_id', id);
+            } catch (e) { /* le local fait foi */ }
+          }
         }
         return on;
       }
     },
 
-    /* ---------- Panier (synchronisé pour un utilisateur connecté) ---------- */
+    /* ---------- Panier : local (synchronisation en ligne à reprendre, voir docs/backend.md) ---------- */
     syncCart: async function (items) {
+      if (!REMOTE_TABLES.carts) return;
       var sb = await client(); var user = await currentUser();
       if (!sb || !user) return;
       try { await sb.from('carts').upsert({ user_id: user.id, items: items, updated_at: new Date().toISOString() }); }

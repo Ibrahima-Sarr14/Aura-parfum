@@ -1,6 +1,6 @@
 /* compte.js — Espace client : commandes, liste de désirs, coordonnées.
-   Tout passe par T.api, donc localStorage aujourd'hui et Supabase le jour
-   où config.js reçoit ses clés — sans toucher à cette page. */
+   Tout passe par T.api : localStorage aujourd'hui ; avec les clés Supabase,
+   en plus les commandes du compte connecté (lecture seule) et sa fiche client. */
 (function () {
   'use strict';
   var T = window.AURA;
@@ -27,27 +27,43 @@
   }
 
   /* ---------- Commandes ---------- */
+  /* Statuts des commandes du serveur (supabase/migrations, type order_status) */
   var STATUS = {
-    nouvelle: 'Reçue — en attente de confirmation', confirmee: 'Confirmée', payee: 'Payée',
-    expediee: 'Expédiée', livree: 'Livrée', annulee: 'Annulée'
+    a_chiffrer: 'Reçue — frais de livraison en cours de chiffrage', en_attente: 'Reçue — en attente de confirmation',
+    confirmee: 'Confirmée', en_preparation: 'En préparation', expediee: 'Expédiée',
+    prete_retrait: 'Prête au retrait en boutique', livree: 'Livrée', annulee: 'Annulée'
   };
   /* Ancien libellé local, trop affirmatif : le site ne sait pas si le message est parti. */
   var OLD_STATUS = 'Envoyée sur WhatsApp — en attente de confirmation';
-  function statusOf(o) { return o.status === OLD_STATUS ? 'À envoyer sur WhatsApp' : (o.status || 'En attente'); }
-  function waOf(o) { return typeof o.whatsapp === 'string' && /^https:\/\/wa\.me\//.test(o.whatsapp) ? o.whatsapp : ''; }
+  /* Statut connu du serveur (compte connecté) en priorité ; sinon statut local. */
+  function statusOf(o) {
+    if (o.serverStatus && STATUS[o.serverStatus]) return STATUS[o.serverStatus];
+    return o.status === OLD_STATUS ? 'À envoyer sur WhatsApp' : (o.status || 'En attente');
+  }
+  /* Pas de renvoi pour une commande annulée ou terminée côté boutique. */
+  function waOf(o) {
+    if (o.serverStatus === 'annulee' || o.serverStatus === 'livree') return '';
+    return typeof o.whatsapp === 'string' && /^https:\/\/wa\.me\//.test(o.whatsapp) ? o.whatsapp : '';
+  }
   /* Envoi déclaré par le client sur la page de commande (checkout.js) : le lien
      rouvre le même message, même référence, sans créer de nouvelle commande. */
   function declared(o) { return !!o.sentAt || /^Envoi déclaré/.test(o.status || ''); }
-  function fromRemote(r) {
-    return { id: r.order_ref, at: r.created_at, items: r.items || [], total: r.total_xof,
-      status: STATUS[r.status] || r.status, delivery: r.delivery_address || {} };
-  }
-  /* Commandes du compte (statut à jour) + commandes de cet appareil, sans doublon, la plus récente d'abord. */
+  /* Commandes du compte (statut à jour, déjà au format local : api.js) +
+     commandes de cet appareil, sans doublon, la plus récente d'abord. Une
+     commande présente des deux côtés garde son message WhatsApp et ses images
+     locales, avec le statut et les montants du serveur. */
   function allOrders() {
-    var seen = {}, out = [];
-    remoteList.concat(T.api.localOrders()).forEach(function (o) {
-      if (!o || seen[o.id]) return;
-      seen[o.id] = true; out.push(o);
+    var byId = {}, out = [];
+    T.api.localOrders().forEach(function (o) {
+      if (!o || !o.id || byId[o.id]) return;
+      byId[o.id] = o; out.push(o);
+    });
+    remoteList.forEach(function (r) {
+      if (!r || !r.id) return;
+      var l = byId[r.id];
+      if (!l) { byId[r.id] = r; out.push(r); return; }
+      var merged = Object.assign({}, l, { serverStatus: r.serverStatus, total: r.total, at: l.at || r.at });
+      out[out.indexOf(l)] = merged; byId[r.id] = merged;
     });
     return out.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
   }
@@ -61,7 +77,7 @@
     return list.map(function (o) {
       var n = (o.items || []).reduce(function (s, i) { return s + i.qty; }, 0);
       var thumbs = (o.items || []).slice(0, 5).map(function (i) {
-        return '<img src="' + T.esc(i.image) + '" alt="" width="44" height="44" loading="lazy">';
+        return i.image ? '<img src="' + T.esc(i.image) + '" alt="" width="44" height="44" loading="lazy">' : '';
       }).join('');
       var ville = o.delivery && o.delivery.ville ? ' · ' + T.esc(o.delivery.ville) : '';
       return '<article class="order">' +
@@ -175,7 +191,7 @@
       T.api.configured ? T.api.remoteOrders() : []
     ]).then(function (r) {
       user = r[1] || null;
-      remoteList = (r[2] || []).map(fromRemote);
+      remoteList = r[2] || [];
       render(r[0]);
     });
   }
