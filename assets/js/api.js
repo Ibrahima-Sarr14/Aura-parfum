@@ -70,6 +70,18 @@
     try { var r = await sb.auth.getSession(); return (r.data.session && r.data.session.access_token) || null; } catch (e) { return null; }
   }
 
+  /* En-têtes d'appel de create-order. La clé publique va dans « apikey ».
+     « Authorization » ne porte que le jeton d'un client connecté ; pour un
+     invité, seulement l'ancienne clé anon (un JWT), jamais une clé
+     sb_publishable_… (pas un JWT : la plateforme la refuserait). */
+  function authHeaders(token) {
+    var h = { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey };
+    var key = cfg.supabaseAnonKey || '';
+    if (token) h.Authorization = 'Bearer ' + token;
+    else if (/^eyJ[\w-]*\.[\w-]+\.[\w-]*$/.test(key)) h.Authorization = 'Bearer ' + key;
+    return h;
+  }
+
   /* Insère dans une table de l'ancien schéma si elle est servie ; ne lève jamais (le local fait foi). */
   async function remoteInsert(table, row) {
     if (!REMOTE_TABLES[table]) return false;
@@ -150,8 +162,7 @@
         try {
           var res = await fetch(base + '/functions/v1/create-order', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey,
-              Authorization: 'Bearer ' + (token || cfg.supabaseAnonKey) },
+            headers: authHeaders(token),
             body: body, signal: ctrl ? ctrl.signal : undefined, credentials: 'omit', cache: 'no-store'
           });
           clearTimeout(timer);

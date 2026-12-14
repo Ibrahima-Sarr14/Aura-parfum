@@ -11,6 +11,15 @@
    · le reste                     → fichiers du site ; config.js reçoit l'adresse
                                     de cette passerelle et une clé anon de test.
    Clés et jetons : chaînes fictives générées au démarrage, jamais de vraies clés.
+
+   Deux jeux de clés, comme Supabase :
+   · keys: 'new' (défaut) — sb_publishable_… / sb_secret_… (pas des JWT) :
+     comme la vraie plateforme, une telle clé envoyée en « Authorization:
+     Bearer » est refusée (« Invalid JWT ») ; elle n'est admise que dans apikey ;
+   · keys: 'legacy' — anciennes clés anon / service_role (des JWT).
+   verifyJwt: true imite la vérification de jeton de la plateforme devant la
+   fonction (déploiement SANS --no-verify-jwt) ; par défaut : désactivée.
+   trustedIpHeader : transmis à la fonction (ORDER_TRUSTED_IP_HEADER).
    ========================================================================= */
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -24,9 +33,12 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.glb': 'model/gltf-binary' };
 
-export async function startGateway({ pool, root, port = 0, log = () => {}, onTest = null, accounts = {} }) {
-  const ANON = fakeJwt({ role: 'anon', ref: 'test' });
-  const SERVICE = fakeJwt({ role: 'service_role', ref: 'test' });
+export async function startGateway({ pool, root, port = 0, log = () => {}, onTest = null, accounts = {},
+  keys = 'new', verifyJwt = false, trustedIpHeader } = {}) {
+  const fictive = (kind) => 'sb_' + kind + '_test' + randomUUID().replace(/-/g, '');   // clé fictive, jamais réelle
+  const ANON = keys === 'new' ? fictive('publishable') : fakeJwt({ role: 'anon', ref: 'test' });
+  const SERVICE = keys === 'new' ? fictive('secret') : fakeJwt({ role: 'service_role', ref: 'test' });
+  const isJwt = (k) => /^eyJ[\w-]*\.[\w-]+\.[\w-]*$/.test(k);
   const tokens = new Map();               // jeton client → identifiant utilisateur
   const state = { mode: 'ok', calls: 0 };  // mode : ok | down | drop (réponse perdue après traitement)
   let origin = '';
@@ -42,7 +54,8 @@ export async function startGateway({ pool, root, port = 0, log = () => {}, onTes
   function roleOf(req) {
     const key = req.headers.apikey || '';
     const auth = (req.headers.authorization || '').replace(/^Bearer /, '');
-    if (key === SERVICE && auth === SERVICE) return { role: 'service_role', sub: null };
+    if (auth && !isJwt(auth)) return null;             // plateforme : « Invalid JWT »
+    if (key === SERVICE && (auth === SERVICE || (keys === 'new' && !auth))) return { role: 'service_role', sub: null };
     if (key !== ANON && key !== SERVICE) return null;
     if (tokens.has(auth)) return { role: 'authenticated', sub: tokens.get(auth) };
     if (auth === ANON || !auth) return { role: 'anon', sub: null };
@@ -90,6 +103,7 @@ export async function startGateway({ pool, root, port = 0, log = () => {}, onTes
     const fakeReq = { headers };
     if (u.pathname === '/auth/v1/user') {
       const t = (headers.authorization || '').replace(/^Bearer /, '');
+      if (headers.apikey !== ANON) return new Response(JSON.stringify({ message: 'Invalid API key' }), { status: 401 });
       return tokens.has(t) ? new Response(JSON.stringify({ id: tokens.get(t) }), { status: 200 })
         : new Response(JSON.stringify({ msg: 'invalid JWT' }), { status: 401 });
     }
@@ -103,7 +117,7 @@ export async function startGateway({ pool, root, port = 0, log = () => {}, onTes
            a.p_payment_method, a.p_remarks, a.p_auth_user_id, a.p_rate_keys]);
         return new Response(JSON.stringify(r.rows[0].r), { status: 200 });
       } catch (e) {
-        return new Response(JSON.stringify({ code: e.code, message: e.message }), { status: e.code === 'P0001' ? 400 : 500 });
+        return new Response(JSON.stringify({ code: e.code, message: e.message }), { status: e.code === '42501' ? 401 : e.code === 'P0001' ? 400 : 500 });
       }
     }
     return new Response('{}', { status: 404 });
@@ -117,6 +131,11 @@ export async function startGateway({ pool, root, port = 0, log = () => {}, onTes
 
       if (u.pathname === '/functions/v1/create-order') {
         if (req.method === 'POST') state.calls++;
+        if (verifyJwt && req.method !== 'OPTIONS') {
+          // Vérification de jeton de la plateforme : seul un JWT connu passe.
+          const a = (req.headers.authorization || '').replace(/^Bearer /, '');
+          if (!a || !isJwt(a) || !(a === ANON || a === SERVICE || tokens.has(a))) return send(res, 401, { msg: 'Invalid JWT' });
+        }
         if (state.mode === 'down' && req.method === 'POST') { req.socket.destroy(); return; }
         const body = req.method === 'POST' ? await readBody(req) : undefined;
         const r = await handler(new Request(origin + u.pathname, { method: req.method, headers: req.headers, body }));
@@ -144,6 +163,11 @@ export async function startGateway({ pool, root, port = 0, log = () => {}, onTes
         if (!who) return send(res, 401, { message: 'Invalid API key' });
         const fn = u.pathname.slice('/rest/v1/rpc/'.length);
         if (!/^[a-z_]+$/.test(fn)) return send(res, 404, {});
+        if (fn === 'create_order_checked') {   // tableau text[] : même traitement que l'appel interne de la fonction
+          const r = await internalFetch(origin + u.pathname, { headers: req.headers, body: (await readBody(req)).toString() });
+          res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8' });
+          return res.end(await r.text());
+        }
         const args = JSON.parse((await readBody(req)).toString() || '{}');
         const names = Object.keys(args).filter((k) => /^p_[a-z_]+$/.test(k));
         try {
@@ -206,11 +230,11 @@ export async function startGateway({ pool, root, port = 0, log = () => {}, onTes
   await new Promise((ok) => server.listen(port, '127.0.0.1', ok));
   origin = 'http://127.0.0.1:' + server.address().port;
   handler = createHandler({
-    supabaseUrl: origin, serviceKey: SERVICE, anonKey: ANON,
-    allowedOrigins: [origin], hashSalt: 'sel-de-test-' + randomUUID(), fetch: internalFetch, log,
+    supabaseUrl: origin, serviceKey: SERVICE, publicKey: ANON, publicKeys: [ANON],
+    allowedOrigins: [origin], hashSalt: 'sel-de-test-' + randomUUID(), fetch: internalFetch, log, trustedIpHeader,
   });
   return {
-    origin, ANON, SERVICE, state, server,
+    origin, ANON, SERVICE, keys, state, server,
     issueToken(userId) { const t = fakeJwt({ role: 'authenticated', sub: userId }); tokens.set(t, userId); return t; },
     forgeToken(userId) { return fakeJwt({ role: 'authenticated', sub: userId }); },   // jamais émis : doit être refusé
     close: () => new Promise((ok) => { server.closeAllConnections?.(); server.close(ok); }),

@@ -19,10 +19,12 @@
 
 export type Config = {
   supabaseUrl: string;          // https://<ref>.supabase.co
-  serviceKey: string;           // clé service_role (secret de la fonction, jamais dans le site)
-  anonKey: string;              // clé publique, pour interroger l'API d'authentification
+  serviceKey: string;           // clé serveur : sb_secret_… (ou ancienne service_role) — jamais dans le site
+  publicKey: string;            // clé publique (sb_publishable_… ou ancienne anon), pour l'API d'authentification
+  publicKeys?: string[];        // toutes les clés publiques du projet : envoyées en Bearer, elles valent « invité »
   allowedOrigins: string[];     // origines autorisées à appeler la fonction (CORS)
   hashSalt: string;             // sel des empreintes de limite (IP, téléphone)
+  trustedIpHeader?: string;     // en-tête IP posé par la plateforme, vérifié (ex. cf-connecting-ip) ; vide = aucun
   fetch?: typeof fetch;         // injectable pour les tests
   log?: (msg: string) => void;  // journal technique, sans donnée personnelle
 };
@@ -105,6 +107,61 @@ export function parseOrder(body: unknown) {
   };
 }
 
+/* ---------- Clés Supabase ----------------------------------------------------
+   Nouvelles clés : sb_publishable_… / sb_secret_… (pas des JWT). Anciennes :
+   anon / service_role (des JWT, abandonnées par Supabase début 2027).
+   Une clé qui n'est pas un JWT ne passe JAMAIS en « Authorization: Bearer »
+   (la plateforme la refuserait) : uniquement dans l'en-tête apikey. */
+export function isJwt(k: string): boolean {
+  return /^eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/.test(k);
+}
+export function serverHeaders(key: string): Record<string, string> {
+  return isJwt(key) ? { apikey: key, Authorization: 'Bearer ' + key } : { apikey: key };
+}
+const isSecretKey = (k: string) => k.startsWith('sb_secret_') || (isJwt(k) && jwtRole(k) === 'service_role');
+const isPublicKey = (k: string) => k.startsWith('sb_publishable_') || (isJwt(k) && jwtRole(k) === 'anon');
+
+function keyDict(raw: string, problems: string[], name: string): Record<string, string> {
+  if (!raw) return {};
+  try {
+    const o = JSON.parse(raw);
+    if (o && typeof o === 'object' && !Array.isArray(o)) {
+      return Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string' && v)) as Record<string, string>;
+    }
+  } catch { /* signalé ci-dessous, sans reproduire la valeur */ }
+  problems.push(name + ' illisible (objet JSON attendu)');
+  return {};
+}
+
+/* Clés lues dans l'environnement de la fonction. Nouvelles variables d'abord
+   (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, clé « default »), anciennes
+   en secours, sans être obligatoires. `problems` ne contient jamais de valeur. */
+export function resolveKeys(env: (k: string) => string) {
+  const problems: string[] = [];
+  const secrets = keyDict(env('SUPABASE_SECRET_KEYS'), problems, 'SUPABASE_SECRET_KEYS');
+  const publics = keyDict(env('SUPABASE_PUBLISHABLE_KEYS'), problems, 'SUPABASE_PUBLISHABLE_KEYS');
+  const serviceKey = secrets['default'] || env('SUPABASE_SERVICE_ROLE_KEY');
+  const legacyAnon = env('SUPABASE_ANON_KEY');
+  const publicKey = publics['default'] || legacyAnon;
+  if (!serviceKey) problems.push('clé serveur absente (SUPABASE_SECRET_KEYS ou SUPABASE_SERVICE_ROLE_KEY)');
+  else if (!isSecretKey(serviceKey)) problems.push('clé serveur non reconnue (sb_secret_… ou service_role attendue)');
+  if (!publicKey) problems.push('clé publique absente (SUPABASE_PUBLISHABLE_KEYS ou SUPABASE_ANON_KEY)');
+  else if (!isPublicKey(publicKey)) problems.push('clé publique non reconnue (sb_publishable_… ou anon attendue)');
+  const publicKeys = [...Object.values(publics), legacyAnon].filter((k) => k && isPublicKey(k));
+  return { serviceKey, publicKey, publicKeys, problems };
+}
+
+/* Adresse IP fiable : SEULEMENT celle d'un en-tête posé par la plateforme et
+   désigné par la configuration (ORDER_TRUSTED_IP_HEADER). x-forwarded-for n'est
+   jamais lu : sa première valeur peut être fournie par le navigateur. */
+const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+const IPV6 = /^[0-9a-f:]{2,39}$/i;
+export function trustedIp(req: Request, header: string | undefined): string | null {
+  if (!header) return null;
+  const v = (req.headers.get(header) || '').trim();
+  return IPV4.test(v) || (IPV6.test(v) && v.includes(':')) ? v.toLowerCase() : null;
+}
+
 async function sha256hex(text: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, '0')).join('');
@@ -154,14 +211,23 @@ export function createHandler(cfg: Config) {
     return reply(status, { ok: false, error: PUBLIC_ERRORS[code] ? code : 'erreur_interne', message }, origin);
   }
 
-  /* Client connecté : identifiant vérifié par le service d'authentification.
-     Jeton invalide ou expiré → refus (le site se reconnecte), jamais « invité ». */
+  const publicKeys = new Set([cfg.publicKey, ...(cfg.publicKeys || [])].filter(Boolean));
+
+  /* Identité du client :
+     · aucun en-tête Authorization, ou une clé PUBLIQUE du projet → invité
+       (une clé publique n'est jamais une identité) ;
+     · un jeton utilisateur (JWT de rôle « authenticated ») → vérifié par le
+       service d'authentification de Supabase ; refusé s'il est invalide ou expiré ;
+     · toute autre valeur → refus. Jamais « invité » par défaut. */
   async function userId(req: Request): Promise<string | null | 'invalid'> {
-    const auth = req.headers.get('authorization') || '';
-    const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-    if (!token || jwtRole(token) !== 'authenticated') return null;
+    const auth = req.headers.get('authorization');
+    if (auth === null || auth.trim() === '') return null;
+    if (!/^Bearer /.test(auth)) return 'invalid';
+    const token = auth.slice(7).trim();
+    if (publicKeys.has(token)) return null;
+    if (!isJwt(token) || jwtRole(token) !== 'authenticated') return 'invalid';
     const r = await doFetch(base + '/auth/v1/user', {
-      headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + token },
+      headers: { apikey: cfg.publicKey, Authorization: 'Bearer ' + token },
     });
     if (!r.ok) return 'invalid';
     const u = await r.json().catch(() => null);
@@ -199,16 +265,18 @@ export function createHandler(cfg: Config) {
       }
 
       // Empreintes salées (aucune IP ni aucun numéro en clair dans la base).
-      const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'inconnue';
+      // Sans IP fiable, toutes les commandes partagent un même compteur « IP »
+      // (30 par heure au total) : prudent, une IP inventée ne contourne rien.
+      const ip = trustedIp(req, cfg.trustedIpHeader);
+      if (!ip && cfg.trustedIpHeader) log('create-order: en-tête IP de confiance absent ou invalide');
       const tel = order.customer.phone.replace(/\D/g, '').replace(/^(00)?221(?=\d{9}$)/, '');
-      const rateKeys = ['ip:' + await sha256hex(cfg.hashSalt + '|ip|' + ip)];
+      const rateKeys = ['ip:' + await sha256hex(cfg.hashSalt + '|ip|' + (ip || 'commun'))];
       if (tel) rateKeys.push('tel:' + await sha256hex(cfg.hashSalt + '|tel|' + tel));
 
       const r = await doFetch(base + '/rest/v1/rpc/create_order_checked', {
         method: 'POST',
         headers: {
-          apikey: cfg.serviceKey,
-          Authorization: 'Bearer ' + cfg.serviceKey,
+          ...serverHeaders(cfg.serviceKey),   // sb_secret_… : en-tête apikey seulement
           'Content-Type': 'application/json',
           Prefer: 'return=representation',
         },

@@ -128,7 +128,43 @@ def role_jwt(cle):
         return None
 
 
+# Secrets serveur connus : ne doivent JAMAIS figurer dans boutique.json (le
+# fichier est dans le dépôt public et une partie est recopiée dans config.js).
+SECRETS_CONNUS = [
+    (re.compile(r"sb_secret_[A-Za-z0-9_\-]{8,}"), "clé secrète Supabase (sb_secret_…)"),
+    (re.compile(r"sbp_[A-Za-z0-9]{20,}"), "jeton d'accès personnel Supabase (sbp_…)"),
+    (re.compile(r"(sk|rk)_(live|test)_[A-Za-z0-9]{10,}"), "clé secrète de paiement (Stripe)"),
+    (re.compile(r"(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"), "jeton GitHub"),
+    (re.compile(r"AKIA[0-9A-Z]{16}"), "clé d'accès AWS"),
+    (re.compile(r"xox[abprs]-[A-Za-z0-9-]{10,}"), "jeton Slack"),
+    (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"), "clé privée"),
+    (re.compile(r"postgres(ql)?://[^\s:/@]+:[^\s@/]+@", re.I), "adresse de base de données avec mot de passe"),
+]
+JWT = re.compile(r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
+
+
+def secrets_dans(v, chemin, r):
+    """Signale tout secret serveur connu dans une valeur de boutique.json (récursif)."""
+    if isinstance(v, dict):
+        for k, x in v.items():
+            secrets_dans(x, (chemin + "." if chemin else "") + str(k), r)
+    elif isinstance(v, list):
+        for i, x in enumerate(v, 1):
+            secrets_dans(x, "%s[%d]" % (chemin, i), r)
+    elif isinstance(v, str):
+        for motif, nom in SECRETS_CONNUS:
+            if motif.search(v):
+                r.err(chemin, "%s : secret serveur, ne jamais l'écrire ici (il serait publié). "
+                              "Le retirer, puis le révoquer dans le service concerné." % nom)
+        for jeton in JWT.findall(v):
+            role = role_jwt(jeton)
+            if role and role != "anon":
+                r.err(chemin, "jeton de rôle « %s » : secret serveur, ne jamais l'écrire ici. "
+                              "Le retirer, puis le révoquer." % role)
+
+
 def verifier(c, r):
+    secrets_dans(c, "", r)
     if not (isinstance(c.get("id"), str) and re.match(r"^[a-z0-9][a-z0-9-]{1,30}$", c["id"])):
         r.err("id", "obligatoire : identifiant court en minuscules, chiffres et tirets (ex. « aura »)."
               " Il préfixe le panier et les favoris gardés dans le navigateur : ne plus le changer après la mise en ligne")
@@ -195,8 +231,12 @@ def verifier(c, r):
         r.err("supabaseUrl / supabaseAnonKey", "remplir les deux, ou laisser les deux vides")
     if su and not re.match(r"^https://\S+$", su):
         r.err("supabaseUrl", "adresse https:// attendue")
-    if sk and role_jwt(sk) == "service_role":
-        r.err("supabaseAnonKey", "c'est une clé service_role, secrète : ne jamais la publier. Utilisez la clé « anon ».")
+    # Seule une clé PUBLIQUE est admise : publishable (sb_publishable_…) ou
+    # ancienne clé « anon » (JWT de rôle anon). Les clés secrètes sont déjà
+    # signalées par secrets_dans().
+    if sk and not sk.startswith("sb_secret_") and role_jwt(sk) in (None, "anon") \
+            and not (sk.startswith("sb_publishable_") or role_jwt(sk) == "anon"):
+        r.err("supabaseAnonKey", "clé publique attendue : « sb_publishable_… » (ou l'ancienne clé « anon »)")
 
     pay = c.get("payments")
     if not (isinstance(pay, list) and pay):

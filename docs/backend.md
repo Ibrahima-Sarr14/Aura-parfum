@@ -86,7 +86,8 @@ navigateur ──POST /functions/v1/create-order──► handler.ts
     customer, delivery, payment_method, remarks } 2. forme : clé UUID, 1 à 30 lignes, SKU, quantité entière 1–10
                                                   3. client connecté : jeton vérifié par /auth/v1/user
                                                      (jeton invalide → 401, jamais « invité » par défaut)
-                                                  4. empreintes salées IP et téléphone (limite d'envoi)
+                                                  4. empreintes salées IP (en-tête de confiance seulement,
+                                                     sinon compteur commun) et téléphone
                                                   5. rpc create_order_checked (clé service_role)
                                                        └ limite : 30/h par IP, 6/h par téléphone
                                                        └ place_order : formats actifs, prix et frais de la base,
@@ -99,7 +100,8 @@ navigateur ──POST /functions/v1/create-order──► handler.ts
 - Le navigateur n'envoie **aucun prix** ; un champ prix, total ou identifiant de compte ajouté à la main est ignoré (jamais transmis à la base).
 - Erreurs : seuls les codes métier `AURA:*` sortent, avec un message en français ; toute autre erreur devient `erreur_interne` (aucun détail technique, journal sans donnée personnelle).
 - Idempotence : la même clé renvoie la même commande (`replay: true`), sans la recompter ni réserver de nouveau ; même clé et contenu différent → `idempotence_conflit`.
-- Secrets de la fonction : `SUPABASE_SERVICE_ROLE_KEY` (fourni par Supabase), `ORDER_HASH_SALT` (≥ 32 caractères), `ORDER_ALLOWED_ORIGINS`. Configuration incomplète → la fonction refuse toute commande (503).
+- Clés : nouvelles (`sb_publishable_…` / `sb_secret_…`, variables `SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS`) ou anciennes (`anon` / `service_role`), fournies par Supabase. Secrets à définir : `ORDER_HASH_SALT` (≥ 32 caractères), `ORDER_ALLOWED_ORIGINS`, et, après vérification seulement, `ORDER_TRUSTED_IP_HEADER`. Configuration incomplète → la fonction refuse toute commande (503).
+- Déploiement **avec `--no-verify-jwt`** : la fonction vérifie elle-même les jetons des clients (détail : `docs/supabase-mise-en-service.md`).
 
 ### Le site avec le serveur (`api.js`, `checkout.js`, `compte.js`)
 
@@ -184,6 +186,9 @@ $env:PG_DIR = "C:/outils/pg"; $env:PG_URL = "postgresql://postgres@127.0.0.1:554
 node supabase/tests/run_local.mjs       # tests SQL
 node supabase/tests/concurrence.mjs     # concurrence réelle
 node supabase/tests/create_order.mjs    # fonction create-order de bout en bout (Node ≥ 23.6)
+$env:CLES = "legacy"; node supabase/tests/create_order.mjs; Remove-Item Env:CLES   # idem, anciennes clés
+node supabase/tests/create_order_cles.mjs   # nouvelles clés, index.ts, jetons, verify_jwt, adresse IP
+python -I tools/test_construire_secrets.py  # détection des secrets dans boutique.json
 ```
 
 Chaque lancement crée une base `aura_test_…` puis la supprime.
@@ -200,6 +205,8 @@ node supabase/tests/serveur_local.mjs --pg-dir C:/outils/pg --pg-url postgresql:
 Ce qui est validé : PGlite (PostgreSQL 19 en mémoire) et PostgreSQL 17.12 réel, y compris avec des migrations appliquées par un propriétaire non superutilisateur. **Ce qui ne l'est pas : un vrai projet Supabase** (rôles, extensions et réglages réels de la plateforme). Validation finale à faire avec `supabase db reset` (Docker) puis sur le projet.
 
 ## 5. Créer le projet Supabase (procédure future, sur décision)
+
+Procédure détaillée, incompatibilités à corriger d'abord (nouvelles clés Supabase) et contrôles : **`docs/supabase-mise-en-service.md`**. Contrôle de la base après migration (lecture seule) : `supabase/verifier_projet.sql`.
 
 1. Créer le projet sur supabase.com (région la plus proche, par ex. Europe de l'Ouest), mot de passe de base généré et rangé dans un gestionnaire de mots de passe.
 2. `supabase login`, `supabase link --project-ref <ref>`.

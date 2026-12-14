@@ -19,7 +19,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const db = await openDb();
 console.log('Moteur : ' + db.engine);
 await prepare(db);
-const gw = await startGateway({ pool: db.pool, root });
+// Clés : CLES=new (sb_publishable_… / sb_secret_…, défaut) ou CLES=legacy (anon / service_role).
+// L'IP de confiance est cf-connecting-ip (une par requête) ; x-forwarded-for est fourni mais jamais lu.
+const gw = await startGateway({ pool: db.pool, root, keys: process.env.CLES || 'new', trustedIpHeader: 'cf-connecting-ip' });
+console.log('Clés : ' + (gw.keys === 'new' ? 'nouvelles (sb_publishable_… / sb_secret_…)' : 'anciennes (anon / service_role)'));
 
 const A = 'a0000000-0000-4000-8000-00000000000a', B = 'b0000000-0000-4000-8000-00000000000b', G = 'd0000000-0000-4000-8000-00000000000d';
 await db.exec(`insert into public.admin_users (user_id, role) values ('${G}', 'gestion');`);
@@ -48,12 +51,16 @@ function body(o = {}) {
     ...(o.extra || {}),
   };
 }
+// En-têtes du site : clé publique dans apikey ; Authorization seulement pour un
+// jeton client (ou l'ancienne clé anon, qui est un JWT).
+const pub = (token) => ({ apikey: gw.ANON,
+  ...(token ? { Authorization: 'Bearer ' + token } : gw.keys === 'legacy' ? { Authorization: 'Bearer ' + gw.ANON } : {}) });
 async function post(b, { token, origin = gw.origin, raw, headers = {} } = {}) {
   try {
     const r = await fetch(gw.origin + '/functions/v1/create-order', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: gw.ANON, Authorization: 'Bearer ' + (token || gw.ANON),
-        Origin: origin, 'X-Forwarded-For': ip(), ...headers },
+      headers: { 'Content-Type': 'application/json', ...pub(token),
+        Origin: origin, 'cf-connecting-ip': ip(), 'X-Forwarded-For': '203.0.113.7', ...headers },
       body: raw ?? JSON.stringify(b),
     });
     const text = await r.text();
@@ -72,7 +79,7 @@ ok(1, 'commande normale : 200, référence serveur, montants recalculés par la 
   r.status === 200 && /^AUR-\d{4}-\d{6}$/.test(o.reference) && o.subtotal_xof === 2 * p && o.delivery_fee_xof === 3000
   && o.total_xof === 2 * p + 3000 && o.replay === false, r.text);
 ok(1, 'réponse minimale : ni identifiant interne, ni coordonnées client',
-  r.json && !('order_id' in o) && !/Client Test|exemple\.test|Adresse de test|customer/.test(r.text), r.text);
+  r.json && o && !('order_id' in o) && !/Client Test|exemple\.test|Adresse de test|customer/.test(r.text), r.text);
 const db1 = o && await orderOf(o.reference);
 ok(1, 'instantané en base : lignes, prix et statut « en_attente »', db1 && db1.n_items === 1 && db1.total_xof === o.total_xof && db1.status === 'en_attente');
 r = await post(body({ city: 'Retrait en boutique — Parcelles Assainies', address: '' }));
@@ -194,7 +201,7 @@ const tA = gw.issueToken(A), tB = gw.issueToken(B);
 const rA = await post(body({ phone: '77 100 00 01' }), { token: tA });
 const rB = await post(body({ phone: '77 100 00 02' }), { token: tB });
 const get = async (path, token) => {
-  const x = await fetch(gw.origin + path, { headers: { apikey: gw.ANON, Authorization: 'Bearer ' + (token || gw.ANON) } });
+  const x = await fetch(gw.origin + path, { headers: pub(token) });
   return { status: x.status, json: await x.json().catch(() => null) };
 };
 const ordA = await get('/rest/v1/orders', tA), ordB = await get('/rest/v1/orders', tB);
@@ -218,7 +225,7 @@ r = await post(body());
 gw.state.mode = 'ok';
 ok(12, 'service injoignable : erreur réseau côté site, aucune commande créée',
   r.network && (await q1(`select count(*)::int n from public.orders`)).n === before.n, JSON.stringify(r));
-const broken = createHandler({ supabaseUrl: 'http://127.0.0.1:9', serviceKey: 'x', anonKey: 'y', allowedOrigins: ['https://site.test'],
+const broken = createHandler({ supabaseUrl: 'http://127.0.0.1:9', serviceKey: 'x', publicKey: 'y', allowedOrigins: ['https://site.test'],
   hashSalt: 's', fetch: async () => { throw new TypeError('fetch failed'); }, log: () => {} });
 const br = await broken(new Request('https://f.test/', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://site.test' }, body: JSON.stringify(body()) }));
 const brJson = await br.json();
@@ -226,16 +233,16 @@ ok(12, 'base injoignable depuis la fonction : 500 erreur_interne, sans détail t
   br.status === 500 && brJson.error === 'erreur_interne' && !/fetch|127\.0\.0\.1|TypeError/.test(JSON.stringify(brJson)), JSON.stringify(brJson));
 
 // ---------------------------------------------------------------- 13. Données sensibles et requêtes malformées
-const rpcAnon = await fetch(gw.origin + '/rest/v1/rpc/place_order', { method: 'POST', headers: { apikey: gw.ANON, Authorization: 'Bearer ' + gw.ANON, 'Content-Type': 'application/json' },
+const rpcAnon = await fetch(gw.origin + '/rest/v1/rpc/place_order', { method: 'POST', headers: { ...pub(), 'Content-Type': 'application/json' },
   body: JSON.stringify({ p_idempotency_key: randomUUID(), p_items: [{ sku: SKU, qty: 1 }], p_customer: {}, p_delivery: {}, p_payment_method: 'wave' }) });
-const rpcAnon2 = await fetch(gw.origin + '/rest/v1/rpc/create_order_checked', { method: 'POST', headers: { apikey: gw.ANON, Authorization: 'Bearer ' + tA, 'Content-Type': 'application/json' },
+const rpcAnon2 = await fetch(gw.origin + '/rest/v1/rpc/create_order_checked', { method: 'POST', headers: { ...pub(tA), 'Content-Type': 'application/json' },
   body: JSON.stringify({ p_idempotency_key: randomUUID(), p_items: [{ sku: SKU, qty: 1 }], p_customer: {}, p_delivery: {}, p_payment_method: 'wave',
     p_remarks: null, p_auth_user_id: A, p_rate_keys: null }) });
 ok(13, 'appel direct des fonctions de commande avec la clé publique : refusé', rpcAnon.status === 401 && rpcAnon2.status === 401,
   JSON.stringify([rpcAnon.status, await rpcAnon.text(), rpcAnon2.status, await rpcAnon2.text()]));
-const ins = await fetch(gw.origin + '/rest/v1/orders', { method: 'POST', headers: { apikey: gw.ANON, Authorization: 'Bearer ' + gw.ANON, 'Content-Type': 'application/json' },
+const ins = await fetch(gw.origin + '/rest/v1/orders', { method: 'POST', headers: { ...pub(), 'Content-Type': 'application/json' },
   body: JSON.stringify({ order_number: 'AUR-2026-999999', total_xof: 1 }) });
-const insA = await fetch(gw.origin + '/rest/v1/orders', { method: 'POST', headers: { apikey: gw.ANON, Authorization: 'Bearer ' + tA, 'Content-Type': 'application/json' },
+const insA = await fetch(gw.origin + '/rest/v1/orders', { method: 'POST', headers: { ...pub(tA), 'Content-Type': 'application/json' },
   body: JSON.stringify({ order_number: 'AUR-2026-999998', total_xof: 1 }) });
 ok(13, 'écriture directe dans « orders » (visiteur ou client) : refusée', ins.status === 401 && insA.status === 401);
 const reads = await Promise.all(['customers', 'orders', 'inventory', 'stock_reservations', 'stock_movements', 'order_rate_limits'].map((t) => get('/rest/v1/' + t)));
