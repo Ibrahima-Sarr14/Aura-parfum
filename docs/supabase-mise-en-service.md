@@ -31,7 +31,7 @@ Contexte : Supabase remplace les clés `anon` / `service_role` (des JWT) par des
 | I3 | Clé publique traitée comme un jeton ; `verify_jwt` incompatible. | Voir « Identité et `verify_jwt` » ci-dessous. `api.js` : invité → `apikey` seul ; client connecté → `Bearer <jeton du client>` ; ancienne clé `anon` → `Bearer` comme avant. |
 | I4 | La limite par IP lisait la 1re valeur de `x-forwarded-for` (falsifiable). | Voir « Adresse IP » ci-dessous. |
 | I5 | `construire.py` ne détectait que `service_role`. | `secrets_dans()` parcourt **tout** `boutique.json` : `sb_secret_…`, JWT de rôle autre que `anon` (dont `service_role`), jeton personnel Supabase `sbp_…`, clés Stripe, GitHub, AWS, Slack, clés privées, adresses de base avec mot de passe. `supabaseAnonKey` doit être `sb_publishable_…` ou un JWT `anon`. Tests : `tools/test_construire_secrets.py`. |
-| I6 | supabase-js chargé depuis jsDelivr sans empreinte d'intégrité ; compatibilité avec les nouvelles clés. | **Non modifié** (voir § 1 ter). |
+| I6 | supabase-js chargé depuis jsDelivr sans empreinte d'intégrité ; compatibilité avec les nouvelles clés. | Version **2.120.0** servie par le site (`assets/vendor/`), empreinte SRI ; reste à vérifier sur le projet de test (voir § 1 ter). |
 | I7 | Les tests locaux ne peuvent pas viser un vrai projet. | **Stratégie préparée** (voir § 8 bis). |
 
 ### Identité et `verify_jwt` (I3)
@@ -53,16 +53,47 @@ Pourquoi : la vérification de jeton de la plateforme ne comprend pas les clés 
 - Par défaut (aucun réglage), aucune IP n'est jugée fiable : **toutes les commandes partagent un même compteur « IP » de 30 commandes par heure**. C'est prudent (une IP inventée ne contourne rien) mais, en cas d'abus, des clients légitimes peuvent recevoir « trop de commandes » pendant au plus une heure (ils peuvent toujours écrire sur WhatsApp). La limite par téléphone (6 par heure) reste active.
 - `ORDER_TRUSTED_IP_HEADER=cf-connecting-ip` active un compteur par IP, **seulement après vérification sur le projet de test** (phase 6, test 15) : l'en-tête doit être présent sur chaque requête et **écrasé** quand le navigateur en envoie un faux. La documentation Supabase ne le garantit pas ; des retours de la communauté indiquent qu'il est posé par Cloudflare devant les fonctions. Une valeur absente ou qui n'est pas une adresse IP retombe sur le compteur commun.
 
-### 1 ter. supabase-js et jsDelivr (I6)
+### 1 ter. supabase-js et nouvelles clés (I6)
 
-Constat (test local, clé publishable fictive) : pour la **connexion** (`/auth/v1/token`), supabase-js 2.49.9 envoie la clé `sb_publishable_…` en `Authorization: Bearer`. Les autres appels du compte partent avec le jeton du client (correct), et la commande passe par `api.js` (corrigé). Comportement du vrai Supabase face à cet envoi : **non vérifié** ; la documentation indique que la plateforme refuse une telle clé en Bearer à certains endroits.
+Mesure locale (clé `sb_publishable_…` fictive, faux serveur 127.0.0.1, en-têtes capturés) :
 
-Risques : compatibilité de la connexion avec les nouvelles clés ; chargement d'un script tiers sans empreinte d'intégrité (si jsDelivr ou le paquet était compromis, le script s'exécuterait sur la page « Mon compte »). Il n'est chargé que sur cette page et quand Supabase est configuré (jamais en mode p15).
+| Appel | 2.49.9 (avant) | 2.120.0 (retenue) |
+|---|---|---|
+| Fonction, sans session | `Bearer <clé publishable>` | **pas d'`Authorization`**, `apikey` seul |
+| REST (tables), sans session | `Bearer <clé publishable>` | `Bearer <clé publishable>` (inchangé) |
+| Connexion, renouvellement (`/auth/v1/token`) | `Bearer <clé publishable>` | `Bearer <clé publishable>` (inchangé) |
+| Compte, REST, fonction, déconnexion avec session | `Bearer <jeton du client>` | `Bearer <jeton du client>` |
 
-Solution proposée, **avant** de brancher le site (phase 7), sans autre changement du site :
-1. Choisir la version 2.x la plus récente documentée comme compatible avec les clés publishable, et la tester sur le projet de test (connexion, inscription, déconnexion).
-2. Copier le fichier `supabase.js` de cette version dans le dépôt (`assets/vendor/`) et le charger depuis le site, ou, à défaut, ajouter l'attribut `integrity` (SRI) avec l'empreinte publiée et `crossorigin="anonymous"`.
-3. Seule la ligne de chargement de `api.js` change.
+Cause : la bibliothèque met la clé en `Bearer` quand il n'y a pas de session (`fetchWithAuth`), et toujours pour le client d'authentification (`_initSupabaseAuthClient`). Depuis 2.110.4, elle ne le fait plus pour les fonctions avec une clé `sb_publishable_`/`sb_secret_`. Aucune version publiée (dernière : 2.120.0) ne le supprime pour REST et Auth : c'est le comportement de la bibliothèque officielle, que la documentation montre avec une clé publishable. L'acceptation de cet envoi par la plateforme réelle est **non vérifiée** (phase 7).
+
+Sans incidence sur la sécurité de la commande : `create-order` est appelée par `api.js` lui-même (pas par la bibliothèque) et une clé publique n'y est jamais une identité (I3).
+
+Fait (local) :
+1. `assets/vendor/supabase-js-2.120.0.umd.js` : copie exacte du fichier npm `dist/umd/supabase.js` ; licences dans `supabase-js-2.120.0.LICENSE.txt` ; `.gitattributes` empêche toute conversion de fin de ligne.
+2. `api.js` le charge avec `integrity` (SHA-384) : un fichier modifié n'est pas exécuté (`Mon compte` passe alors en mode indisponible, la commande invitée reste possible). Plus aucun script tiers.
+3. Toujours chargé seulement quand Supabase est configuré (jamais en mode p15).
+
+Test automatique de ce tableau, sur le fichier servi : `node supabase/tests/supabase_js_entetes.mjs` (15 contrôles, dont l'empreinte SRI). Il fige ce que la bibliothèque **envoie** ; il ne dit rien de ce que la plateforme **accepte**.
+
+**Incertain tant que le projet de test n'est pas branché (phase 7)** :
+
+| Comportement | Ce qui est sûr | Ce qui reste à vérifier |
+|---|---|---|
+| Connexion, inscription, renouvellement (`/auth/v1/token`, `/signup`) avec `Bearer <clé publishable>` | c'est l'envoi de la bibliothèque officielle, dans toutes les versions | que la passerelle l'accepte (documentation muette) |
+| Lecture de tables sans session avec `Bearer <clé publishable>` | le site ne lit aucune table sans session | idem ; sans incidence pour la boutique aujourd'hui |
+| Appels avec session (`Bearer <jeton du client>`) | conforme à la documentation | durée du jeton, renouvellement automatique dans un vrai navigateur |
+| Fonction `create-order` | appelée par `api.js` (invité : `apikey` seul ; connecté : jeton du client) | réponse réelle de la plateforme avec `--no-verify-jwt` |
+| Clé `sb_secret_…` | la bibliothèque **l'accepterait sans erreur** : seule la vérification du dépôt l'empêche d'être publiée (ci-dessous) | refus par la plateforme d'une clé secrète venant d'un navigateur |
+
+### 1 quater. Aucun secret dans les fichiers publics
+
+Le dépôt est public et le site est servi tel quel. `tools/secrets_publics.py` repère, sans afficher leur valeur : `sb_secret_…`, JWT de rôle autre que `anon` (dont `service_role` et jetons d'utilisateur), valeur affectée à une variable `…SERVICE_ROLE…` / `…SECRET…`, jetons Supabase `sbp_…`, Stripe, GitHub, AWS, Slack, clés privées, adresses de base avec mot de passe. Permis : `sb_publishable_…`, ancienne clé `anon`, exemples de documentation (`sb_secret_…`), adresse locale par défaut de l'outil Supabase. Les fichiers `.env` locaux (exclus du dépôt) ne sont pas lus.
+
+- `python tools/secrets_publics.py` : tout le dépôt (pages, `assets/`, `boutique/`, `vercel.json`, `aura-vercel/`, `demos/`, documentation, tests), hors `_archive/`.
+- `python tools/construire.py` (et `--verifier`) : refuse de générer ou de valider si un secret est dans `boutique.json`, un fichier à générer, un fichier déjà présent (un `config.js` modifié à la main) ou un fichier commun (`assets/css`, `js`, `fonts`, `vendor`).
+- Tests : `python -I tools/test_secrets_publics.py` (clés fictives créées à l'exécution, essais dans une copie temporaire de `demos/comptoir`).
+
+Reste à faire sur le projet de test (phase 7) : connexion, inscription, renouvellement de session, déconnexion, lecture « Mon compte » avec la clé publishable.
 
 ## 2. Phase 1 — Projet de test (le propriétaire, lui-même)
 

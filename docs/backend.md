@@ -189,6 +189,9 @@ node supabase/tests/create_order.mjs    # fonction create-order de bout en bout 
 $env:CLES = "legacy"; node supabase/tests/create_order.mjs; Remove-Item Env:CLES   # idem, anciennes clés
 node supabase/tests/create_order_cles.mjs   # nouvelles clés, index.ts, jetons, verify_jwt, adresse IP
 python -I tools/test_construire_secrets.py  # détection des secrets dans boutique.json
+python -I tools/test_secrets_publics.py     # secrets dans les fichiers publics (construire.py les refuse)
+python -I tools/secrets_publics.py          # analyse tout le dépôt : aucun secret serveur
+node supabase/tests/supabase_js_entetes.mjs # en-têtes envoyés par supabase-js (fichier servi, SRI)
 ```
 
 Chaque lancement crée une base `aura_test_…` puis la supprime.

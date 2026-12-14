@@ -35,10 +35,13 @@
       if (window.supabase && window.supabase.createClient) {
         return resolve(window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey));
       }
-      /* Version figée : une mise à jour du CDN ne peut pas casser la boutique. Pour passer à une
-         version plus récente, la tester d'abord (connexion, commande, compte), puis changer le numéro. */
+      /* Version figée, servie par le site lui-même (copie exacte du fichier npm
+         dist/umd/supabase.js, licences à côté). L'empreinte SRI bloque toute copie
+         modifiée. Pour changer de version : la tester d'abord (connexion, commande,
+         compte), remplacer le fichier, puis le nom et l'empreinte ci-dessous. */
       var s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.9/dist/umd/supabase.js';
+      s.src = 'assets/vendor/supabase-js-2.120.0.umd.js';
+      s.integrity = 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV';
       s.onload = function () { resolve(window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)); };
       s.onerror = function () { resolve(null); };
       document.head.appendChild(s);
