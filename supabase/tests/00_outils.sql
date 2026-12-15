@@ -62,12 +62,19 @@ end;
 $$;
 
 -- Simule le jeton d'un visiteur (null) ou d'un utilisateur connecté.
-create function tests.login(p_user uuid)
+-- p_aal : niveau d'authentification du jeton (null = revendication absente,
+-- comme un jeton aal1). Les administrateurs ont besoin d'aal2 (migration 11).
+create function tests.login(p_user uuid, p_aal text default null)
 returns void language sql as $$
   select set_config('request.jwt.claims',
     case when p_user is null then '{"role":"anon"}'
-         else json_build_object('sub', p_user, 'role', 'authenticated')::text end, false)
+         else (jsonb_build_object('sub', p_user, 'role', 'authenticated')
+               || case when p_aal is null then '{}'::jsonb else jsonb_build_object('aal', p_aal) end)::text end, false)
 $$;
+
+-- Administrateur ayant validé sa double authentification (jeton aal2).
+create function tests.login_admin(p_user uuid)
+returns void language sql as $$ select tests.login(p_user, 'aal2') $$;
 
 -- Photographie du catalogue après le premier import (contrôle d'idempotence).
 create function tests.snapshot_catalogue()

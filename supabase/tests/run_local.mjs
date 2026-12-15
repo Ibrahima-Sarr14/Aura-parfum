@@ -51,8 +51,16 @@ export async function openDb() {
     ? pathToFileURL(join(dir, 'node_modules', '@electric-sql', 'pglite', 'dist', 'index.js')).href
     : '@electric-sql/pglite');
   const db = new PGlite();
-  return { engine: 'PGlite ' + (await db.query('show server_version')).rows[0].server_version,
-           exec: (sql) => db.exec(sql), query: (sql, p) => db.query(sql, p), close: async () => db.close() };
+  // Une seule connexion : un verrou sérialise tout (requêtes directes et
+  // « connexions » du pool). Permet les tests HTTP, mais SANS concurrence réelle.
+  let tail = Promise.resolve();
+  const lock = () => { let free; const held = new Promise((r) => { free = r; }); const ready = tail; tail = tail.then(() => held); return ready.then(() => free); };
+  const raw = (sql, p) => (p && p.length ? db.query(sql, p) : db.exec(sql).then((rs) => rs[rs.length - 1] || { rows: [] }));
+  const locked = (fn) => async (...a) => { const free = await lock(); try { return await fn(...a); } finally { free(); } };
+  const pool = { connect: async () => { const free = await lock(); return { query: raw, release: free }; }, end: async () => {} };
+  return { engine: 'PGlite ' + (await db.query('show server_version')).rows[0].server_version + ' (une connexion, requêtes sérialisées)',
+           serialized: true, pool,
+           exec: locked((sql) => db.exec(sql)), query: locked(raw), close: async () => db.close() };
 }
 
 /* Base prête : imitation Supabase, migrations, outils de test, catalogue importé deux fois. */

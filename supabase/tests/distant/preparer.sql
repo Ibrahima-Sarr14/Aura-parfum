@@ -25,11 +25,13 @@
 --          actives des commandes de TEST (pour le test pg_cron) ;
 --        aura_test.etat() : état des formats de test.
 --   3. Libère les réservations expirées (reprise d'un essai précédent).
---   4. Fixe le stock FICTIF de trois formats (par mouvements « ajustement »,
+--   4. Fixe le stock FICTIF de quatre formats (par mouvements « ajustement »,
 --      tracés dans stock_movements avec la note « TEST I7 ») :
 --        MFK-GRAND-SOIR-70                    0 unité   (format épuisé)
 --        MFK-BACCARAT-ROUGE-540-EXTRAIT-70    1 unité   (dernière unité, concurrence)
---        ALHARAMAIN-AMBER-OUD-DUBAI-NIGHT-75  3 unités  (réservation et expiration)
+--        ALHARAMAIN-AMBER-OUD-DUBAI-NIGHT-75  4 unités  (réservation plafonnée à 50 %, report, expiration)
+--        LATTAFA-ASAD-100                     30 unités (demandes de disponibilité de 7 à 10 unités :
+--                                                        étapes protection et administration du kit)
 --      et vérifie que XERJOFF-NAXOS-100 n'est pas suivi (commandes ordinaires).
 --
 -- Jamais : suppression de table ou de ligne, réinitialisation, changement de
@@ -112,7 +114,7 @@ as $$
          (select a.availability from public.variant_availability() a where a.variant_id = v.id)
     from public.product_variants v join public.inventory i on i.variant_id = v.id
    where v.sku in ('MFK-GRAND-SOIR-70', 'MFK-BACCARAT-ROUGE-540-EXTRAIT-70',
-                   'ALHARAMAIN-AMBER-OUD-DUBAI-NIGHT-75', 'XERJOFF-NAXOS-100')
+                   'ALHARAMAIN-AMBER-OUD-DUBAI-NIGHT-75', 'LATTAFA-ASAD-100', 'XERJOFF-NAXOS-100')
    order by v.sku
 $$;
 
@@ -131,7 +133,8 @@ declare
 begin
   for c in select * from (values ('MFK-GRAND-SOIR-70', 0),
                                  ('MFK-BACCARAT-ROUGE-540-EXTRAIT-70', 1),
-                                 ('ALHARAMAIN-AMBER-OUD-DUBAI-NIGHT-75', 3)) as t(sku, cible) loop
+                                 ('ALHARAMAIN-AMBER-OUD-DUBAI-NIGHT-75', 4),
+                                 ('LATTAFA-ASAD-100', 30)) as t(sku, cible) loop
     select v.id into v_id from public.product_variants v where v.sku = c.sku and v.is_active;
     if v_id is null then
       raise exception 'REFUS : format de test % absent ou inactif. Catalogue non importé ?', c.sku;
@@ -159,5 +162,6 @@ $$;
 commit;
 
 -- Résultat attendu : GRAND-SOIR 0 (epuise), BACCARAT 1 (stock_limite),
--- AMBER-OUD 3 (disponible), NAXOS non suivi (non_suivi), aucune réservation active.
+-- AMBER-OUD 4 (disponible), LATTAFA-ASAD 30 (disponible), NAXOS non suivi (non_suivi),
+-- aucune réservation active.
 select * from aura_test.etat();

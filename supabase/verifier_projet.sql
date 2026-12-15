@@ -12,20 +12,21 @@ pub_tables as (
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r'),
 pub_funcs as (
-  select p.oid, p.proname, p.prosecdef, p.proconfig
+  select p.oid, p.proname, p.prosecdef, p.proconfig, p.prosrc
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public'),
 attendu(nom) as (values
   ('brands'), ('products'), ('product_variants'), ('variant_price_history'),
   ('inventory'), ('stock_movements'), ('customers'), ('delivery_zones'),
   ('payment_methods'), ('orders'), ('order_items'), ('order_status_history'),
-  ('admin_users'), ('stock_settings'), ('stock_reservations'), ('order_rate_limits')),
+  ('admin_users'), ('stock_settings'), ('stock_reservations'), ('order_rate_limits'),
+  ('order_protection_settings'), ('data_retention_log')),
 controles(ordre, controle, ok, detail) as (
   select 1, 'PostgreSQL 15 ou plus récent',
          current_setting('server_version_num')::int >= 150000,
          current_setting('server_version')
   union all
-  select 2, 'les 16 tables existent',
+  select 2, 'les 18 tables existent',
          not exists (select 1 from attendu a where not exists (select 1 from pub_tables t where t.relname = a.nom)),
          coalesce((select string_agg(a.nom, ', ') from attendu a
                     where not exists (select 1 from pub_tables t where t.relname = a.nom)), 'aucune manquante')
@@ -77,7 +78,8 @@ controles(ordre, controle, ok, detail) as (
   select 10, 'fonctions exécutables par authenticated : liste fermée',
          (select coalesce(array_agg(proname::text order by proname), '{}') from pub_funcs
            where has_function_privilege('authenticated', oid, 'EXECUTE'))
-         = array['admin_record_stock_movement', 'admin_release_expired_reservations', 'admin_set_delivery_fee',
+         = array['admin_accept_availability_request', 'admin_anonymize_customer', 'admin_anonymize_inactive_customers',
+                 'admin_record_stock_movement', 'admin_release_expired_reservations', 'admin_set_delivery_fee',
                  'admin_set_order_status', 'admin_set_variant_price',
                  'is_admin', 'order_transition_allowed', 'owns_order', 'variant_availability', 'variant_sale_price'],
          (select string_agg(proname, ', ' order by proname) from pub_funcs where has_function_privilege('authenticated', oid, 'EXECUTE'))
@@ -119,6 +121,42 @@ controles(ordre, controle, ok, detail) as (
                         and i.reserved <> coalesce((select sum(r.quantity) from public.stock_reservations r
                                                      where r.variant_id = i.variant_id and r.status = 'active'), 0)),
          ''
+  union all
+  select 19, 'administration : double authentification exigée (is_admin vérifie aal2)',
+         (select prosrc from pub_funcs where proname = 'is_admin') like '%''aal2''%',
+         'migration 11'
+  union all
+  select 21, 'demandes de disponibilité : aucun paiement tant que la boutique n''a pas accepté',
+         exists (select 1 from pg_constraint where conrelid = 'public.orders'::regclass and conname = 'orders_request_unpaid_ck')
+         and exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid where t.typname = 'order_status' and e.enumlabel = 'a_verifier'),
+         'migrations 10 et 11'
+  union all
+  select 20, 'protection des commandes : réglages présents (une ligne)',
+         (select count(*) from public.order_protection_settings) = 1,
+         (select 'par commande ' || hold_max_units_per_order || ', par téléphone ' || hold_max_units_per_phone
+                 || ', par source ' || hold_max_units_per_source || ', non confirmées ' || hold_max_units_unconfirmed
+                 || ', commandes/h téléphone ' || orders_per_hour_phone || ', source ' || orders_per_hour_source
+                 || ', demandes/24 h téléphone ' || requests_per_day_phone || ', source ' || requests_per_day_source
+                 || ', demandes en attente ' || requests_pending_max
+            from public.order_protection_settings)
+  union all
+  select 22, 'commandes : colonnes internes illisibles par le site (source_keys, stock_hold_skipped, idempotency_key, request_hash)',
+         not has_table_privilege('authenticated', 'public.orders', 'SELECT')
+         and not has_column_privilege('authenticated', 'public.orders', 'source_keys', 'SELECT')
+         and not has_column_privilege('authenticated', 'public.orders', 'stock_hold_skipped', 'SELECT')
+         and not has_column_privilege('authenticated', 'public.orders', 'idempotency_key', 'SELECT')
+         and not has_column_privilege('authenticated', 'public.orders', 'request_hash', 'SELECT')
+         and has_column_privilege('authenticated', 'public.orders', 'is_availability_request', 'SELECT'),
+         'migration 13'
+  union all
+  select 23, 'fonctions admin_* : aucune ne renvoie une ligne complète de commande (colonnes internes)',
+         to_regtype('public.admin_order_result') is not null
+         and not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace
+                          and p.proname like 'admin\_%' and p.prorettype = 'public.orders'::regtype)
+         and not exists (select 1 from pg_attribute a
+                          where a.attrelid = (select typrelid from pg_type where oid = to_regtype('public.admin_order_result'))
+                            and a.attname in ('source_keys', 'stock_hold_skipped', 'idempotency_key', 'request_hash')),
+         'migration 15'
   union all
   select 18, 'administrateur propriétaire déclaré',
          exists (select 1 from public.admin_users where role = 'proprietaire' and is_active),

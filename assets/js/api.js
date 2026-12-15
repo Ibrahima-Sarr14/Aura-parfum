@@ -139,6 +139,9 @@
 
   T.api = {
     configured: configured,
+    /* Client Supabase (clé publique seulement), pour l'espace d'administration.
+       Il n'ajoute aucun droit : la RLS et is_admin() (aal2) décident de tout. */
+    client: client,
     newKey: uuid,
     bySku: bySku,
 
@@ -202,14 +205,20 @@
 
     localOrders: function () { var l = T.ls.get(T.cle('orders'), []); return Array.isArray(l) ? l : []; },
 
-    /* Commandes du client connecté. La RLS ne renvoie que les siennes ;
-       aucune écriture n'est possible depuis le site. */
+    /* Commandes du client connecté, et de lui seul. La RLS laisse aussi un
+       administrateur (session aal2) lire TOUTES les commandes, pour la page
+       d'administration : l'espace client filtre donc explicitement sur la
+       fiche client du compte (customers.auth_user_id = compte connecté).
+       Sans fiche, aucune commande. Aucune écriture n'est possible depuis le site. */
     remoteOrders: async function () {
       var sb = await client(); var user = await currentUser();
-      if (!sb || !user) return [];
+      if (!sb || !user || !user.id) return [];
       try {
+        var c = await sb.from('customers').select('id').eq('auth_user_id', user.id).maybeSingle();
+        if (c.error || !c.data || !c.data.id) return [];
         var r = await sb.from('orders')
           .select('order_number, status, subtotal_xof, delivery_fee_xof, total_xof, created_at, delivery_snapshot, order_items(sku, product_name, brand_name, ml, quantity, unit_price_xof)')
+          .eq('customer_id', c.data.id)
           .order('created_at', { ascending: false }).limit(100);
         return r.error ? [] : (r.data || []).map(fromServer);
       } catch (e) { return []; }

@@ -29,6 +29,7 @@
   /* ---------- Commandes ---------- */
   /* Statuts des commandes du serveur (supabase/migrations, type order_status) */
   var STATUS = {
+    a_verifier: 'Demande de disponibilité — non confirmée, en attente de vérification par la boutique',
     a_chiffrer: 'Reçue — frais de livraison en cours de chiffrage', en_attente: 'Reçue — en attente de confirmation',
     confirmee: 'Confirmée', en_preparation: 'En préparation', expediee: 'Expédiée',
     prete_retrait: 'Prête au retrait en boutique', livree: 'Livrée', annulee: 'Annulée'

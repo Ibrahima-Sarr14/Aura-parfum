@@ -5,7 +5,7 @@
 --
 -- Reproduit ce dont les migrations dépendent :
 --   · rôles anon, authenticated, service_role (service_role contourne la RLS) ;
---   · schéma auth, table auth.users, fonction auth.uid() (lit le jeton JWT
+--   · schéma auth, table auth.users, fonctions auth.uid() et auth.jwt() (lisent le jeton JWT
 --     simulé dans request.jwt.claims, comme PostgREST) ;
 --   · droits par défaut de Supabase : TOUT nouvel objet du schéma public est
 --     accordé à anon et authenticated. C'est ce qui rend indispensable la
@@ -34,8 +34,18 @@ as $$
   )::uuid
 $$;
 
+-- auth.jwt() : revendications du jeton (même lecture que Supabase), dont « aal ».
+create function auth.jwt() returns jsonb
+language sql stable
+as $$
+  select coalesce(
+    nullif(current_setting('request.jwt.claim', true), ''),
+    nullif(current_setting('request.jwt.claims', true), '')
+  )::jsonb
+$$;
+
 grant usage on schema auth to anon, authenticated, service_role;
-grant execute on function auth.uid() to anon, authenticated, service_role;
+grant execute on function auth.uid(), auth.jwt() to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
 
 alter default privileges in schema public grant all on tables    to anon, authenticated, service_role;

@@ -14,7 +14,9 @@ import { openDb, prepare } from './run_local.mjs';
 import { startGateway } from './local/passerelle.mjs';
 import { createHandler } from '../functions/create-order/handler.ts';
 
-if (!process.env.PG_URL) { console.error('PG_URL requis (serveur PostgreSQL local).'); process.exit(2); }
+if (!process.env.PG_URL && !process.env.PGLITE_DIR) { console.error('PG_URL (serveur PostgreSQL local) ou PGLITE_DIR requis.'); process.exit(2); }
+// Avec PGlite (PGLITE_DIR, sans PG_URL) : requêtes sérialisées, aucune concurrence réelle.
+// Les essais simultanés y passent l'un après l'autre : seul PostgreSQL les vérifie vraiment.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const db = await openDb();
 console.log('Moteur : ' + db.engine);
@@ -26,6 +28,9 @@ console.log('Clés : ' + (gw.keys === 'new' ? 'nouvelles (sb_publishable_… / s
 
 const A = 'a0000000-0000-4000-8000-00000000000a', B = 'b0000000-0000-4000-8000-00000000000b', G = 'd0000000-0000-4000-8000-00000000000d';
 await db.exec(`insert into public.admin_users (user_id, role) values ('${G}', 'gestion');`);
+// Sections 1 à 14 : réservation atomique elle-même, sans le plafond par format
+// (migration 11), qui est testé à part en section 15 et dans 80_protection.sql.
+await db.exec('update public.order_protection_settings set hold_max_share_per_variant = 100;');
 const results = [];
 const ok = (n, label, cond, detail) => results.push({ n, label, ok: !!cond, detail });
 const q1 = async (sql, p) => (await db.query(sql, p)).rows[0];
@@ -36,7 +41,7 @@ const freeSkus = (await db.query(`select v.sku from public.product_variants v jo
   where v.is_active and not i.is_tracked order by v.sku`)).rows.map((r) => r.sku);
 const SKU = freeSkus[0];
 const price = async (sku) => (await q1(`select public.variant_sale_price(v) p from public.product_variants v where sku = $1`, [sku])).p;
-const receive = (sku, n) => db.query(`select tests.login('${G}'); set role authenticated;
+const receive = (sku, n) => db.query(`select tests.login_admin('${G}'); set role authenticated;
   select public.admin_record_stock_movement((select id from public.product_variants where sku = '${sku}'), 'reception', ${n}, 'Test create-order', null);
   reset role;`);
 
@@ -204,7 +209,14 @@ const get = async (path, token) => {
   const x = await fetch(gw.origin + path, { headers: pub(token) });
   return { status: x.status, json: await x.json().catch(() => null) };
 };
-const ordA = await get('/rest/v1/orders', tA), ordB = await get('/rest/v1/orders', tB);
+// Colonnes nommées, comme le site (api.js) : depuis la migration 13, « select=* »
+// sur orders est refusé aux clients (droits par colonne) — vérifié juste après.
+const COLS = 'id,order_number,status,total_xof,created_at,delivery_snapshot';
+const ordA = await get('/rest/v1/orders?select=' + COLS, tA), ordB = await get('/rest/v1/orders?select=' + COLS, tB);
+const tout = await get('/rest/v1/orders', tA), interne = await get('/rest/v1/orders?select=order_number,source_keys', tA);
+ok(11, 'client : « select=* » et colonne interne (source_keys) refusés (42501), aucune donnée renvoyée',
+  [401, 403].includes(tout.status) && tout.json && tout.json.code === '42501' && [401, 403].includes(interne.status) && interne.json && interne.json.code === '42501',  // PostgREST : 401 (anon) ou 403 (authenticated)
+  JSON.stringify([tout.status, interne.status]));
 ok(11, 'commande d\'un client connecté rattachée à son compte',
   rA.status === 200 && (await q1(`select c.auth_user_id u from public.orders o join public.customers c on c.id = o.customer_id where order_number = $1`, [rA.json.order.reference])).u === A);
 ok(11, 'chaque client ne lit que ses commandes',
@@ -277,6 +289,72 @@ o = r.json.order;
 ok(14, 'réponse suffisante pour rédiger le message WhatsApp (référence, articles, prix, frais, total)',
   r.status === 200 && o.items.length === 2 && o.items.every((i) => i.name && i.brand && i.ml && i.unit_price_xof > 0 && i.quantity && i.line_total_xof === i.unit_price_xof * i.quantity)
   && o.subtotal_xof === o.items.reduce((s, i) => s + i.line_total_xof, 0) && typeof o.prices_were_demo === 'boolean', r.text);
+
+// ---------------------------------------------------------------- 15. Protection du stock (migration 11)
+const HOLD_SKU = freeSkus[8];
+await db.exec('update public.order_protection_settings set hold_max_share_per_variant = 50;');   // réglage par défaut
+await receive(HOLD_SKU, 30);
+const heldUnconfirmed = async () => (await q1(`select coalesce(sum(quantity), 0)::int n from public.stock_reservations
+  where status = 'active' and expires_at is not null`)).n;
+r = await post(body({ items: [{ sku: HOLD_SKU, qty: 7 }] }));
+inv = await q1(`select reserved from public.inventory i join public.product_variants v on v.id = i.variant_id where sku = $1`, [HOLD_SKU]);
+ok(15, '7 unités (plafond 6 par commande) : 200, DEMANDE de disponibilité (a_verifier), rien de réservé',
+  r.status === 200 && r.json.order.status === 'a_verifier' && r.json.order.kind === 'demande_disponibilite'
+  && r.json.order.stock_confirmation_pending === true && r.json.order.reservation_expires_at === null && inv.reserved === 0, r.text);
+r = await post(body({ items: [{ sku: HOLD_SKU, qty: 2 }] }));
+ok(15, 'commande ordinaire : réservée, stock_confirmation_pending = false',
+  r.status === 200 && r.json.order.stock_confirmation_pending === false && !!r.json.order.reservation_expires_at, r.text);
+const bot = [];
+for (let i = 0; i < 12; i++) bot.push((await post(body({ items: [{ sku: HOLD_SKU, qty: 5 }] }))).status);
+inv = await q1(`select on_hand, reserved from public.inventory i join public.product_variants v on v.id = i.variant_id where sku = $1`, [HOLD_SKU]);
+const held = await heldUnconfirmed();
+const cap = (await q1('select hold_max_units_unconfirmed n from public.order_protection_settings')).n;
+ok(15, 'robot, 12 numéros et 12 IP différents : aucune requête refusée (commandes ou demandes), au plus 50 % du format tenu, plafond global respecté',
+  bot.every((x) => x === 200) && inv.reserved <= 15 && held <= cap, JSON.stringify({ bot, inv, held, cap }));
+ok(15, '… il reste au moins la moitié du stock pour les vrais clients', inv.on_hand - inv.reserved >= 15, JSON.stringify(inv));
+
+// Aucune survente : 1 commande réservée et 4 demandes pour 3 unités ; la
+// boutique confirme la commande et accepte les demandes une à une.
+const CONF_SKU = freeSkus[9];
+await receive(CONF_SKU, 3);
+const pend = [];
+for (let i = 0; i < 5; i++) pend.push((await post(body({ items: [{ sku: CONF_SKU, qty: 1 }] }))).json.order);
+const V = 'c0000000-0000-4000-8000-00000000000c';
+await db.exec(`insert into public.admin_users (user_id, role) values ('${V}', 'vente') on conflict do nothing;`);
+const conf = [];
+for (const o of pend) {
+  const id = (await q1('select id from public.orders where order_number = $1', [o.reference])).id;
+  const call = o.status === 'a_verifier' ? `public.admin_accept_availability_request('${id}')` : `public.admin_set_order_status('${id}', 'confirmee')`;
+  conf.push(await db.query(`select tests.login_admin('${V}'); set role authenticated; select ${call}; reset role;`)
+    .then(() => 'ok', async (e) => { await db.exec('reset role;'); return /stock_insuffisant/.test(e.message) ? 'stock_insuffisant' : e.message; }));
+}
+inv = await q1(`select on_hand, reserved from public.inventory i join public.product_variants v on v.id = i.variant_id where sku = $1`, [CONF_SKU]);
+ok(15, '1 commande + 4 demandes pour 3 unités : 3 validations réussies, 2 refusées (stock_insuffisant), réservé = 3, jamais au-delà',
+  pend.filter((o) => o.status === 'a_verifier').length === 4
+  && conf.filter((x) => x === 'ok').length === 3 && conf.filter((x) => x === 'stock_insuffisant').length === 2 && inv.reserved === 3,
+  JSON.stringify({ statuts: pend.map((o) => o.status), conf, inv }));
+
+// ---------------------------------------------------------------- 16. Message au client selon le statut
+const MSG_SKU = freeSkus[10];
+await receive(MSG_SKU, 4);
+const m1 = (await post(body({ items: [{ sku: MSG_SKU, qty: 1 }] }))).json.order;
+ok(16, 'commande réservée : « commande », message de réservation', m1.kind === 'commande' && m1.status === 'en_attente'
+  && /Commande enregistrée/.test(m1.status_message) && /réservés/.test(m1.status_message), JSON.stringify(m1));
+const m2 = (await post(body({ items: [{ sku: SKU, qty: 1 }] }))).json.order;
+ok(16, 'commande d\'un format non suivi : message « confirmer la disponibilité et le paiement »', m2.kind === 'commande'
+  && /confirmer la disponibilité et le paiement/.test(m2.status_message), m2.status_message);
+const m3 = (await post(body({ items: [{ sku: SKU, qty: 1 }], city: 'Autre pays de la CEDEAO', phone: '+22507' + String(Math.floor(Math.random() * 1e8)).padStart(8, '0') }))).json.order;
+ok(16, 'livraison sur devis : « a_chiffrer », message sur les frais avant tout paiement', m3 && m3.status === 'a_chiffrer'
+  && /frais de livraison/.test(m3.status_message) && /avant tout paiement/.test(m3.status_message), JSON.stringify(m3));
+const demKey = randomUUID(), demBody = body({ key: demKey, items: [{ sku: MSG_SKU, qty: 3 }] });
+const m4 = (await post(demBody)).json.order;
+ok(16, 'demande : « demande_disponibilite », « pas encore une commande confirmée », aucun paiement', m4.kind === 'demande_disponibilite'
+  && m4.status === 'a_verifier' && /pas encore une commande confirmée/.test(m4.status_message) && /Aucun paiement/.test(m4.status_message)
+  && m4.reservation_expires_at === null, JSON.stringify(m4));
+const m5 = (await post(demBody)).json.order;
+ok(16, 'rejeu de la demande : même référence, même statut et même message', m5.replay === true && m5.reference === m4.reference
+  && m5.kind === 'demande_disponibilite' && m5.status_message === m4.status_message, JSON.stringify(m5));
+ok(16, 'aucun message ne présente une demande comme confirmée', !/commande enregistrée/i.test(m4.status_message));
 
 // ---------------------------------------------------------------- Invariants
 const bad = await q1(`select count(*)::int n from public.inventory i

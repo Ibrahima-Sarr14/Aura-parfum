@@ -1,0 +1,13 @@
+-- =========================================================================
+-- AURA PARFUM — Migration 10 : statut « demande de disponibilité »
+--
+-- Seule dans son fichier : PostgreSQL n'autorise pas l'emploi d'une valeur
+-- d'énumération dans la transaction qui l'ajoute (les règles qui l'utilisent
+-- sont dans la migration 11).
+--
+-- a_verifier : demande enregistrée SANS réservation de stock, parce qu'elle
+-- dépasse un plafond anti-abus. Ce n'est pas une commande confirmée : la
+-- boutique vérifie le stock puis l'accepte (admin_accept_availability_request,
+-- qui réserve) ou l'annule. Aucun paiement tant qu'elle est à ce statut.
+-- =========================================================================
+alter type public.order_status add value if not exists 'a_verifier' before 'en_attente';

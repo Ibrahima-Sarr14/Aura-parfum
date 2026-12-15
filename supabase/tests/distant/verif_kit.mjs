@@ -37,7 +37,7 @@ const refus = async (env, etape = 'lecture') => {
 /* ---------- Faux Supabase en mémoire (aucun socket) ----------------------- */
 function fauxSupabase(defauts = {}) {
   const prix = { [SKU_LIBRE]: 157500, [SKU_EPUISE]: 154000, [SKU_DERNIERE]: 259000, [SKU_EXPIRATION]: 46000 };
-  const stock = { [SKU_EPUISE]: 0, [SKU_DERNIERE]: 1, [SKU_EXPIRATION]: 3 };      // suivis (preparer.sql)
+  const stock = { [SKU_EPUISE]: 0, [SKU_DERNIERE]: 1, [SKU_EXPIRATION]: 4 };      // suivis (preparer.sql)
   const reserve = { [SKU_EPUISE]: 0, [SKU_DERNIERE]: 0, [SKU_EXPIRATION]: 0 };
   const cles = new Map(), commandes = [], parTel = {}, sessions = new Map(), urls = [];
   let n = 0;
@@ -69,13 +69,18 @@ function fauxSupabase(defauts = {}) {
       if (it.some((x) => x.sku in stock && stock[x.sku] - reserve[x.sku] < x.qty)) return rep(409, { ok: false, error: 'stock_insuffisant' });
       const tel = corps.customer.phone; parTel[tel] = (parTel[tel] || 0) + 1;
       if (parTel[tel] > 6) return rep(429, { ok: false, error: 'trop_de_commandes' });
-      for (const x of it) if (x.sku in stock) reserve[x.sku] += x.qty;
+      // Plafond par format (migration 11) : les commandes non confirmées tiennent au plus 50 % (au moins 1).
+      const reporte = it.some((x) => x.sku in stock && reserve[x.sku] + x.qty > Math.max(1, Math.floor(stock[x.sku] / 2)));
+      if (!reporte) for (const x of it) if (x.sku in stock) reserve[x.sku] += x.qty;
       const items = it.map((x) => ({ sku: x.sku, quantity: x.qty, unit_price_xof: defauts.prixClient && x.unit_price_xof ? x.unit_price_xof : prix[x.sku] }));
       const sub = items.reduce((s, x) => s + x.unit_price_xof * x.quantity, 0);
-      const order = { reference: 'AUR-2026-' + String(++n).padStart(6, '0'), status: 'nouvelle', replay: false, subtotal_xof: sub, delivery_fee_xof: 3000,
+      const order = { reference: 'AUR-2026-' + String(++n).padStart(6, '0'), status: reporte ? 'a_verifier' : 'en_attente', replay: false,
+        kind: reporte ? 'demande_disponibilite' : 'commande',
+        status_message: reporte ? 'Demande de disponibilité enregistrée. Ce n\'est pas encore une commande confirmée.' : 'Commande enregistrée.', subtotal_xof: sub, delivery_fee_xof: 3000,
         total_xof: defauts.prixClient && corps.total_xof ? corps.total_xof : sub + 3000, items,
-        reservation_expires_at: it.some((x) => x.sku in stock) ? new Date(Date.now() + 48 * 3600e3).toISOString() : null };
-      cles.set(corps.idempotency_key, { h: empreinte, o: order }); commandes.push({ ...order, owner: user && user.id, res: it.filter((x) => x.sku in stock) });
+        stock_confirmation_pending: reporte,
+        reservation_expires_at: !reporte && it.some((x) => x.sku in stock) ? new Date(Date.now() + 48 * 3600e3).toISOString() : null };
+      cles.set(corps.idempotency_key, { h: empreinte, o: order }); commandes.push({ ...order, owner: user && user.id, res: reporte ? [] : it.filter((x) => x.sku in stock) });
       return rep(200, { ok: true, order });
     }
     if (p.startsWith('/auth/v1/')) {
@@ -203,6 +208,15 @@ const py = spawn('python', ['-I', join(RACINE, 'tools', 'secrets_publics.py')], 
 let pyOut = ''; py.stdout.on('data', (c) => { pyOut += c; }); py.stderr.on('data', (c) => { pyOut += c; });
 const pyCode = await new Promise((ok) => py.on('exit', ok));
 check('détecteur de secrets du dépôt : aucun secret (kit et serveur inclus)', pyCode === 0, pyOut.trim().split('\n').slice(-2).join(' '));
+{
+  // D11 : le kit reproduit la requête de « Mon compte » ; si api.js change, ce contrôle le signale.
+  const api = readFileSync(join(RACINE, 'assets', 'js', 'api.js'), 'utf8');
+  const fn = (api.match(/remoteOrders:\s*async function[\s\S]*?\n    \},/) || [''])[0];
+  const kit = readFileSync(join(ICI, 'tests_distants.mjs'), 'utf8');
+  check('D11 : « Mon compte » de api.js = fiche du compte connecté puis ses commandes (requête reproduite par le kit)',
+    /from\('customers'\)\.select\('id'\)\.eq\('auth_user_id', user\.id\)/.test(fn) && /\.eq\('customer_id', c\.data\.id\)/.test(fn) && /!c\.data/.test(fn)
+    && kit.includes("'customers?select=id&auth_user_id=eq.'") && kit.includes("'orders?select=order_number&customer_id=eq.'"), fn ? '' : 'remoteOrders introuvable');
+}
 
 console.log('— Scripts SQL sur une base locale (PGlite / PostgreSQL local, schéma Auth imité)');
 if (!process.env.PGLITE_DIR && !process.env.PG_URL) {
@@ -224,8 +238,8 @@ if (!process.env.PGLITE_DIR && !process.env.PG_URL) {
   m = await essai(avec(REF, 'projet-de-test-' + REF));
   const e = await etat();
   check('preparer.sql adapté : exécuté', m === null, m);
-  check('stocks fictifs : 0 / 1 / 3, NAXOS non suivi', e[SKU_EPUISE].on_hand === 0 && e[SKU_EPUISE].is_tracked && e[SKU_DERNIERE].on_hand === 1
-    && e[SKU_EXPIRATION].on_hand === 3 && !e[SKU_LIBRE].is_tracked, JSON.stringify(e));
+  check('stocks fictifs : 0 / 1 / 4, NAXOS non suivi', e[SKU_EPUISE].on_hand === 0 && e[SKU_EPUISE].is_tracked && e[SKU_DERNIERE].on_hand === 1
+    && e[SKU_EXPIRATION].on_hand === 4 && !e[SKU_LIBRE].is_tracked, JSON.stringify(e));
   const prixAvant = (await db.query('select sku, price_xof, promo_xof from public.product_variants order by sku')).rows;
   m = await essai(avec(REF, 'projet-de-test-' + REF));
   check('ré-exécution : même résultat (idempotent)', m === null && JSON.stringify(await etat()) === JSON.stringify(e), m);
@@ -240,7 +254,7 @@ if (!process.env.PGLITE_DIR && !process.env.PG_URL) {
   const passer = (cle, sku, q, remarque) => db.query(`select public.create_order_checked($1::uuid, $2::jsonb, $3::jsonb, $4::jsonb, 'wave', $5, null, array[]::text[]) r`,
     [cle, JSON.stringify([{ sku, qty: q }]), JSON.stringify({ full_name: 'Client Test', phone: '770000001', email: 'c@exemple.test' }),
      JSON.stringify({ city: 'Dakar', district: 'Q', address: 'Adresse 1' }), remarque]);
-  await passer('11111111-1111-4111-8111-111111111111', SKU_EXPIRATION, 3, 'TEST I7 — commande fictive');
+  await passer('11111111-1111-4111-8111-111111111111', SKU_EXPIRATION, 2, 'TEST I7 — commande fictive');   // 2 sur 4 : réservées (plafond 50 %)
   await passer('22222222-2222-4222-8222-222222222222', SKU_LIBRE, 1, 'TEST I7 — commande fictive');
   const v = (await db.query('select aura_test.vieillir_reservations() n')).rows[0].n;
   const l = (await db.query('select public.release_expired_reservations() n')).rows[0].n;
@@ -257,5 +271,97 @@ if (!process.env.PGLITE_DIR && !process.env.PG_URL) {
   await db.close();
 }
 
-console.log(`\n${ok} réussi(s), ${ko} échec(s) sur ${ok + ko} contrôles du kit I7 (valeurs fictives, aucun réseau).`);
+console.log('— Étapes protection et administration contre la passerelle LOCALE (PGlite + vraie fonction create-order)');
+if (!process.env.PGLITE_DIR && !process.env.PG_URL) {
+  console.log('  NON TESTÉ  PGLITE_DIR ou PG_URL non fourni');
+} else {
+  const { openDb, prepare } = await import('../run_local.mjs');
+  const { startGateway } = await import('../local/passerelle.mjs');
+  // Une base neuve par passage ; « defaut » affaiblit volontairement la base pour vérifier que le kit le signale.
+  async function passage(defaut) {
+    const db = await openDb();
+    const log = console.log; console.log = () => {}; await prepare(db); console.log = log;
+    await db.exec(readFileSync(join(ICI, 'preparer.sql'), 'utf8')
+      .replace('REMPLACER_PAR_LA_REF_DU_PROJET_DE_TEST', REF).replace('REMPLACER_PAR_projet-de-test-<ref>', 'projet-de-test-' + REF));
+    const ADM = 'c0000000-0000-4000-8000-00000000000c';
+    await db.exec(`insert into public.admin_users (user_id, role) values ('${ADM}', 'vente') on conflict do nothing;`);
+    if (defaut) await db.exec(defaut);
+    const TOTP = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';                       // secret base32 FICTIF
+    const gw = await startGateway({ pool: db.pool, root: RACINE, port: 0, accounts: {
+      'a@exemple.test': { id: 'a0000000-0000-4000-8000-00000000000a', password: MDP.A },
+      'b@exemple.test': { id: 'b0000000-0000-4000-8000-00000000000b', password: MDP.B },
+      'admin@exemple.test': { id: ADM, password: 'mdp-fictif-admin-789', totp: 'verified', totpSecret: TOTP } } });
+    const urls = [];
+    // Seule traduction : https://<ref>.supabase.co → 127.0.0.1 (passerelle), et l'en-tête sb-project-ref de la plateforme.
+    const versLocal = async (url, init) => {
+      urls.push(url);
+      if (!url.startsWith('https://' + REF + '.supabase.co/')) throw new Error('hors cible');
+      const r = await globalThis.fetch(gw.origin + url.slice(('https://' + REF + '.supabase.co').length), init);
+      const h = new Headers(r.headers); h.set('sb-project-ref', REF);
+      return new Response(r.status === 204 ? null : await r.arrayBuffer(), { status: r.status, headers: h });
+    };
+    const env = { ...COMPLET, AURA_TEST_PUBLISHABLE_KEY: gw.ANON, AURA_TEST_ORIGINE: gw.origin, AURA_TEST_SECRET_KEY: '',
+      AURA_TEST_ADMIN_EMAIL: 'admin@exemple.test', AURA_TEST_ADMIN_MOT_DE_PASSE: 'mdp-fictif-admin-789', AURA_TEST_ADMIN_TOTP_SECRET: TOTP };
+    const sortie = [], res = {};
+    for (const etape of ['protection', 'administration']) {
+      res[etape] = await executer({ env, etape, fetch: versLocal, journal: (m) => sortie.push(m) });
+    }
+    await db.query(readFileSync(join(ICI, 'controle_protection.sql'), 'utf8'));
+    const sql = (await db.query('select * from pg_temp.aura_controle_protection()')).rows;
+    const restes = (await db.query(`select count(*)::int n from public.orders where remarks like 'TEST I7 — contrôle%'`)).rows[0].n;
+    const regl = (await db.query('select requests_per_day_phone a, requests_per_day_source b, requests_pending_max c, hold_max_units_unconfirmed d from public.order_protection_settings')).rows[0];
+    await gw.close(); await db.close();
+    return { res, sql, restes, regl, urls, sortie, echecs: sortie.filter((l) => /^\s*ÉCHEC/.test(l)) };
+  }
+  const bon = await passage(null);
+  const lignesD = (r, d) => r.lignes.filter((l) => l.label.startsWith(d + ' ') && l.etat === 'RÉUSSI').length;
+  check('protection : 0 échec', bon.res.protection.echecs === 0 && bon.res.protection.reussis >= 15, bon.echecs.join(' | '));
+  check('administration (aal1 refusé, TOTP réel, aal2, liste, acceptation, annulation, réponse perdue, déconnexion) : 0 échec, rien de NON TESTÉ',
+    bon.res.administration.echecs === 0 && bon.res.administration.nonTestes === 0 && bon.res.administration.reussis >= 20, bon.echecs.join(' | '));
+  check('chaque requête vise uniquement https://<ref>.supabase.co/', bon.urls.length > 30 && bon.urls.every((u) => u.startsWith('https://' + REF + '.supabase.co/')));
+  check('journal sans mot de passe ni secret TOTP', !bon.sortie.join('\n').includes('mdp-fictif') && !bon.sortie.join('\n').includes('JBSWY3DPEHPK3PXP'));
+  check('D11 vérifié (client A, compte B, administrateur aal2, compte sans fiche) : ' + (lignesD(bon.res.protection, 'D11') + lignesD(bon.res.administration, 'D11')) + ' contrôles RÉUSSI',
+    lignesD(bon.res.protection, 'D11') === 7 && lignesD(bon.res.administration, 'D11') === 3);
+  check('D12 vérifié (client, aal1, fonctions internes, 14 champs, frais de livraison) : ' + (lignesD(bon.res.protection, 'D12') + lignesD(bon.res.administration, 'D12')) + ' contrôles RÉUSSI',
+    lignesD(bon.res.protection, 'D12') === 6 && lignesD(bon.res.administration, 'D12') === 13);
+  check('controle_protection.sql : 12 contrôles OK (dont migration 15 : 10, 11, 12)', bon.sql.length === 12 && bon.sql.every((x) => x.resultat === 'OK'),
+    bon.sql.filter((x) => x.resultat !== 'OK').map((x) => x.ordre + ' ' + x.detail).join(' | '));
+  check('controle_protection.sql : rien de conservé (aucune commande de contrôle, réglages 3 / 15 / 50 / 40)',
+    bon.restes === 0 && JSON.stringify(bon.regl) === JSON.stringify({ a: 3, b: 15, c: 50, d: 40 }), bon.restes + ' ' + JSON.stringify(bon.regl));
+  const ko1 = await passage('grant select on public.orders to authenticated; update public.order_protection_settings set requests_per_day_phone = 4;');
+  check('défauts « colonnes internes lisibles » et « seuil téléphone à 4 » : signalés par le kit',
+    ko1.echecs.some((l) => l.includes('source_keys')) && ko1.echecs.some((l) => l.includes('select=*')) && ko1.echecs.some((l) => l.includes('trop_de_demandes')),
+    ko1.echecs.join(' | '));
+  check('… et par controle_protection.sql (contrôles 2, 3 et 8 en ÉCHEC)',
+    JSON.stringify(ko1.sql.filter((x) => x.resultat !== 'OK').map((x) => x.ordre)) === '[2,3,8]', JSON.stringify(ko1.sql.map((x) => x.ordre + x.resultat)));
+
+  // Base sans la migration 15 (fonctions d'origine, réponse = ligne complète) et RLS trop ouverte : D12 et isolation doivent tomber.
+  const ko2 = await passage(`
+    drop function public.admin_set_order_status(uuid, public.order_status, text);
+    drop function public.admin_set_delivery_fee(uuid, integer);
+    drop function public.admin_accept_availability_request(uuid, text);
+    alter function public._admin_set_order_status(uuid, public.order_status, text) rename to admin_set_order_status;
+    alter function public._admin_set_delivery_fee(uuid, integer) rename to admin_set_delivery_fee;
+    alter function public._admin_accept_availability_request(uuid, text) rename to admin_accept_availability_request;
+    grant execute on function public.admin_set_order_status(uuid, public.order_status, text) to authenticated;
+    grant execute on function public.admin_set_delivery_fee(uuid, integer) to authenticated;
+    grant execute on function public.admin_accept_availability_request(uuid, text) to authenticated;
+    create policy orders_fuite_verif on public.orders for select to authenticated using (true);`);
+  const a2 = (t) => ko2.echecs.some((l) => l.includes(t));
+  check('défaut « migration 15 absente » : réponses complètes signalées (acceptation, annulation, frais de livraison)',
+    a2('D12 acceptation : réponse limitée') && a2('D12 acceptation : aucune colonne interne') && a2('D12 annulation') && a2('D12 frais de livraison : réponse'), ko2.echecs.join(' | '));
+  check('défaut « RLS ouverte à tous les comptes » : isolation signalée (RLS ≠ « Mon compte », B lit la commande de A)',
+    a2('D11 compte A : « Mon compte » = exactement') && a2('D11 RLS : le compte B ne lit pas'), ko2.echecs.join(' | '));
+  check('… et par controle_protection.sql (contrôles 10, 11 et 12 en ÉCHEC)',
+    JSON.stringify(ko2.sql.filter((x) => x.resultat !== 'OK').map((x) => x.ordre)) === '[10,11,12]', JSON.stringify(ko2.sql.map((x) => x.ordre + x.resultat)));
+
+  // Fonction interne rendue exécutable par le site : refus signalé (HTTP et SQL).
+  const ko3 = await passage('grant execute on function public._admin_set_order_status(uuid, public.order_status, text) to authenticated;');
+  check('défaut « fonction interne _admin_set_order_status exécutable » : signalé par le kit',
+    ko3.echecs.some((l) => l.includes('fonction interne _admin_set_order_status refusée')) && ko3.echecs.some((l) => l.includes('restée « à vérifier »')), ko3.echecs.join(' | '));
+  check('… et par controle_protection.sql (contrôles 11 et 12 en ÉCHEC)',
+    JSON.stringify(ko3.sql.filter((x) => x.resultat !== 'OK').map((x) => x.ordre)) === '[11,12]', JSON.stringify(ko3.sql.map((x) => x.ordre + x.resultat)));
+}
+
+console.log(`\n${ok} réussi(s), ${ko} échec(s) sur ${ok + ko} contrôles du kit I7 (valeurs fictives, aucun réseau extérieur).`);
 process.exit(ko ? 1 : 0);

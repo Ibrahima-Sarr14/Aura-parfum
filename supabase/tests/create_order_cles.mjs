@@ -13,7 +13,9 @@ import { openDb, prepare } from './run_local.mjs';
 import { startGateway } from './local/passerelle.mjs';
 import { createHandler, resolveKeys, serverHeaders } from '../functions/create-order/handler.ts';
 
-if (!process.env.PG_URL) { console.error('PG_URL requis (serveur PostgreSQL local).'); process.exit(2); }
+if (!process.env.PG_URL && !process.env.PGLITE_DIR) { console.error('PG_URL (serveur PostgreSQL local) ou PGLITE_DIR requis.'); process.exit(2); }
+// Avec PGlite (PGLITE_DIR, sans PG_URL) : requêtes sérialisées, aucune concurrence réelle.
+// Les essais simultanés y passent l'un après l'autre : seul PostgreSQL les vérifie vraiment.
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
 const db = await openDb();
@@ -194,25 +196,34 @@ const ownerOf = async (ref) => (await q1(`select c.auth_user_id u from public.or
   for (const v of ['pas-une-ip', '1.2.3.4, 5.6.7.8', '999.1.1.1', '']) bad.push(v);
   await gw.close();
 
-  // b) Aucun en-tête de confiance (réglage par défaut) : compteur IP commun, prudent.
+  // b) Aucun en-tête de confiance (réglage par défaut) : aucune limite par IP
+  //    (migration 11 : plus de compteur commun qui bloquerait tous les clients),
+  //    les IP fournies par le navigateur sont ignorées, la limite par téléphone reste.
+  const ipBuckets = async () => (await q1(`select count(*)::int n from public.order_rate_limits where bucket like 'ip:%'`)).n;
+  const before = await ipBuckets();
   const gw2 = await startGateway({ pool: db.pool, root, keys: 'new' });
   const st = [];
   for (let i = 0; i < 31; i++) {
     st.push((await post(gw2, body(), { 'cf-connecting-ip': '198.18.' + i + '.1', 'X-Forwarded-For': '198.19.' + i + '.1' })).status);
   }
-  ok('I4', 'sans en-tête de confiance : IP falsifiées ignorées, compteur commun (31e commande refusée)',
-    st.slice(0, 30).every((s) => s === 200) && st[30] === 429, st.join(','));
+  ok('I4', 'sans en-tête de confiance : 31 clients dans l\'heure acceptés (aucun compteur commun), IP falsifiées sans effet',
+    st.every((s) => s === 200) && (await ipBuckets()) === before, st.join(','));
+  const tel2 = phone(), st2 = [];
+  for (let i = 0; i < 7; i++) st2.push((await post(gw2, body({ phone: tel2 }), { 'cf-connecting-ip': '198.20.' + i + '.1' })).status);
+  ok('I4', 'sans en-tête de confiance : changer d\'IP falsifiée ne contourne pas la limite par téléphone (7e refusée)',
+    st2.slice(0, 6).every((s) => s === 200) && st2[6] === 429, st2.join(','));
   await gw2.close();
 
-  // c) En-tête de confiance absent ou invalide : même compteur commun, rien de contourné.
+  // c) En-tête de confiance configuré mais absent ou invalide : aucune IP retenue,
+  //    aucun compteur IP créé, commandes acceptées (limite par téléphone seule).
   const gw3 = await startGateway({ pool: db.pool, root, keys: 'new', trustedIpHeader: 'cf-connecting-ip' });
   const st3 = [];
   for (let i = 0; i < 31; i++) {
     const v = bad[i % bad.length];
     st3.push((await post(gw3, body(), v ? { 'cf-connecting-ip': v } : {})).status);
   }
-  ok('I4', 'en-tête de confiance absent ou invalide (« pas-une-ip », liste, 999.1.1.1) : compteur commun, 31e refusée',
-    st3.slice(0, 30).every((s) => s === 200) && st3[30] === 429, st3.join(','));
+  ok('I4', 'en-tête de confiance absent ou invalide (« pas-une-ip », liste, 999.1.1.1) : valeur ignorée, aucun compteur IP, 31 acceptées',
+    st3.every((s) => s === 200) && (await ipBuckets()) === before, st3.join(','));
   await gw3.close();
 
   const buckets = (await db.query('select bucket from public.order_rate_limits')).rows.map((x) => x.bucket);

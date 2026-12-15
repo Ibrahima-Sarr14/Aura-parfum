@@ -5,8 +5,9 @@
    identifier le client connecté, puis appeler la fonction SQL
    public.create_order_checked (limite de commandes + place_order), qui fait
    tout le métier dans UNE transaction : formats actifs, prix et frais
-   recalculés depuis la base, réservation atomique du stock, numéro de
-   commande, idempotence, instantané des lignes.
+   recalculés depuis la base, réservation atomique du stock (plafonnée pour
+   les commandes non confirmées, migration 11), numéro de commande,
+   idempotence, instantané des lignes.
 
    Le navigateur n'envoie AUCUN prix : un champ prix éventuel est ignoré
    (jamais transmis à la base). Rien ici ne recalcule les règles métier déjà
@@ -53,6 +54,10 @@ const PUBLIC_ERRORS: Record<string, [number, string]> = {
   adresse_invalide: [400, 'L\'adresse de livraison est incomplète.'],
   remarques_trop_longues: [400, 'Les remarques sont trop longues.'],
   trop_de_commandes: [429, 'Trop de commandes envoyées en peu de temps. Réessayez dans une heure ou contactez la boutique.'],
+  // Demandes de disponibilité (migration 12) : aucun seuil n'est révélé ; WhatsApp reste ouvert.
+  demande_en_double: [409, 'Une demande identique est déjà en cours de vérification pour ce numéro. Inutile de la renvoyer : la boutique vous contacte.'],
+  trop_de_demandes: [429, 'Plusieurs demandes de disponibilité ont déjà été envoyées récemment. Pour une nouvelle demande, écrivez directement à la boutique sur WhatsApp.'],
+  demandes_saturees: [429, 'Les demandes de disponibilité sont momentanément très nombreuses. Écrivez directement à la boutique sur WhatsApp : elle vous répondra.'],
   requete_invalide: [400, 'Requête non valable.'],
 };
 
@@ -265,12 +270,15 @@ export function createHandler(cfg: Config) {
       }
 
       // Empreintes salées (aucune IP ni aucun numéro en clair dans la base).
-      // Sans IP fiable, toutes les commandes partagent un même compteur « IP »
-      // (30 par heure au total) : prudent, une IP inventée ne contourne rien.
+      // Limite par IP SEULEMENT avec une IP vérifiée (en-tête désigné par la
+      // configuration) : sans elle, aucun compteur commun, qui bloquerait tous
+      // les clients à cause d'un seul abus. Le stock reste protégé par les
+      // plafonds de la base (stock tenu par les commandes non confirmées).
       const ip = trustedIp(req, cfg.trustedIpHeader);
       if (!ip && cfg.trustedIpHeader) log('create-order: en-tête IP de confiance absent ou invalide');
       const tel = order.customer.phone.replace(/\D/g, '').replace(/^(00)?221(?=\d{9}$)/, '');
-      const rateKeys = ['ip:' + await sha256hex(cfg.hashSalt + '|ip|' + (ip || 'commun'))];
+      const rateKeys: string[] = [];
+      if (ip) rateKeys.push('ip:' + await sha256hex(cfg.hashSalt + '|ip|' + ip));
       if (tel) rateKeys.push('tel:' + await sha256hex(cfg.hashSalt + '|tel|' + tel));
 
       const r = await doFetch(base + '/rest/v1/rpc/create_order_checked', {
@@ -306,18 +314,44 @@ export function createHandler(cfg: Config) {
   };
 }
 
+/* Message destiné au client, selon le statut renvoyé par la base. Une demande
+   de disponibilité (a_verifier) n'est JAMAIS présentée comme une commande
+   confirmée, et aucun paiement n'est demandé avant la confirmation. */
+export function customerMessage(status: string, reserved: boolean): string {
+  switch (status) {
+    case 'a_verifier':
+      return 'Demande de disponibilité enregistrée. Ce n\'est pas encore une commande confirmée : '
+        + 'la boutique vérifie le stock et vous contacte avant toute confirmation. Aucun paiement ne vous sera demandé d\'ici là.';
+    case 'a_chiffrer':
+      return 'Commande enregistrée. Les frais de livraison vers votre destination sont à chiffrer : '
+        + 'la boutique vous les communique et confirme votre commande avant tout paiement.';
+    case 'en_attente':
+      return reserved
+        ? 'Commande enregistrée. Vos articles sont réservés jusqu\'à l\'échéance indiquée ; la boutique vous contacte pour confirmer la commande et le paiement.'
+        : 'Commande enregistrée. La boutique vous contacte pour confirmer la disponibilité et le paiement.';
+    default:
+      return 'Commande enregistrée. La boutique vous contacte pour la suite.';
+  }
+}
+
 /* Ce que le site reçoit : de quoi afficher et rédiger le message WhatsApp.
    Pas d'identifiant interne, pas de coordonnées client (il les a déjà). */
 export function publicOrder(s: Record<string, any>) {
+  const request = s.status === 'a_verifier';
   return {
     reference: s.order_number,
     status: s.status,
+    // « demande_disponibilite » : pas une commande confirmée, rien de réservé, aucun paiement.
+    kind: request ? 'demande_disponibilite' : 'commande',
+    status_message: customerMessage(s.status, !!s.reservation_expires_at),
     replay: !!s.replay,
     prices_were_demo: !!s.prices_were_demo,
     subtotal_xof: s.subtotal_xof,
     delivery_fee_xof: s.delivery_fee_xof,
     total_xof: s.total_xof,
     reservation_expires_at: s.reservation_expires_at || null,
+    // Vrai pour une demande de disponibilité : le stock sera vérifié et réservé par la boutique.
+    stock_confirmation_pending: request,
     items: (s.items || []).map((i: Record<string, any>) => ({
       sku: i.sku, name: i.name, brand: i.brand, ml: i.ml,
       unit_price_xof: i.unit_price_xof, quantity: i.quantity, line_total_xof: i.line_total_xof,

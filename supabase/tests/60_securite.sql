@@ -51,7 +51,8 @@ select tests.ok('fonctions exécutables par un visiteur : liste fermée',
 select tests.ok('fonctions exécutables par un client connecté : liste fermée',
   (select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE'))
-  = array['admin_record_stock_movement', 'admin_release_expired_reservations', 'admin_set_delivery_fee',
+  = array['admin_accept_availability_request', 'admin_anonymize_customer', 'admin_anonymize_inactive_customers',
+          'admin_record_stock_movement', 'admin_release_expired_reservations', 'admin_set_delivery_fee',
           'admin_set_order_status', 'admin_set_variant_price',
           'is_admin', 'order_transition_allowed', 'owns_order', 'variant_availability', 'variant_sale_price'],
   (select string_agg(p.proname, ', ' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace

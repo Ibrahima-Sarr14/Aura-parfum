@@ -11,7 +11,7 @@ select set_config('t.l125', (select id::text from public.product_variants where 
 select set_config('t.phi', (select id::text from public.product_variants where sku = 'DIPTYQUE-PHILOSYKOS-100'), false);
 
 -- Stock fictif : 1 × Layton 75, 2 × Layton 125
-select tests.login('d0000000-0000-4000-8000-00000000000d');
+select tests.login_admin('d0000000-0000-4000-8000-00000000000d');
 set role authenticated;
 select public.admin_record_stock_movement(current_setting('t.l75')::uuid, 'reception', 1, 'Test réservations', null);
 select public.admin_record_stock_movement(current_setting('t.l125')::uuid, 'reception', 2, 'Test réservations', null);
@@ -54,7 +54,7 @@ select tests.ok('nouvelle tentative, même clé : même commande, aucune réserv
   and (select reserved from public.inventory where variant_id = current_setting('t.l75')::uuid) = 1);
 
 -- ---- Double confirmation ----
-select tests.login('c0000000-0000-4000-8000-00000000000c');
+select tests.login_admin('c0000000-0000-4000-8000-00000000000c');
 set role authenticated;
 select tests.lives('confirmation', $$select public.admin_set_order_status((current_setting('t.r1')::jsonb ->> 'order_id')::uuid, 'confirmee')$$);
 select tests.throws('seconde confirmation refusée',
@@ -71,7 +71,7 @@ select tests.login(null);
 set role service_role;
 select set_config('t.r3', tests.commande('res-3', '[{"sku":"PDM-LAYTON-125","qty":1}]')::text, false);
 reset role;
-select tests.login('c0000000-0000-4000-8000-00000000000c');
+select tests.login_admin('c0000000-0000-4000-8000-00000000000c');
 set role authenticated;
 select tests.lives('annulation', $$select public.admin_set_order_status((current_setting('t.r3')::jsonb ->> 'order_id')::uuid, 'annulee', 'Test : annulée par le client')$$);
 select tests.throws('seconde annulation refusée',
@@ -102,7 +102,7 @@ select tests.ok('réservation dépassée libérée au passage : la nouvelle comm
   current_setting('t.r5')::jsonb ->> 'status' = 'en_attente'
   and (select status = 'expiree' from public.stock_reservations where order_id = (current_setting('t.r4')::jsonb ->> 'order_id')::uuid)
   and (select reserved from public.inventory where variant_id = current_setting('t.l125')::uuid) = 2);
-select tests.login('c0000000-0000-4000-8000-00000000000c');
+select tests.login_admin('c0000000-0000-4000-8000-00000000000c');
 set role authenticated;
 select tests.throws('confirmer une commande dont la réservation a expiré et le stock est repris : refusé',
   $$select public.admin_set_order_status((current_setting('t.r4')::jsonb ->> 'order_id')::uuid, 'confirmee')$$, 'AURA:stock_insuffisant');
@@ -119,7 +119,7 @@ select tests.ok('expiration planifiée relancée : rien à libérer (pas de doub
 reset role;
 select tests.ok('après expiration : Layton 125 réservé 1 fois (commande confirmée r1)',
   (select reserved from public.inventory where variant_id = current_setting('t.l125')::uuid) = 1);
-select tests.login('c0000000-0000-4000-8000-00000000000c');
+select tests.login_admin('c0000000-0000-4000-8000-00000000000c');
 set role authenticated;
 select tests.lives('le stock revenu, la commande expirée peut être confirmée (nouvelle réservation)',
   $$select public.admin_set_order_status((current_setting('t.r4')::jsonb ->> 'order_id')::uuid, 'confirmee')$$);
@@ -129,7 +129,7 @@ select tests.ok('… une seule réservation active pour cette commande, sans exp
      and status = 'active' and expires_at is null) = 1);
 
 -- ---- Expédition ----
-select tests.login('c0000000-0000-4000-8000-00000000000c');
+select tests.login_admin('c0000000-0000-4000-8000-00000000000c');
 set role authenticated;
 select public.admin_set_order_status((current_setting('t.r1')::jsonb ->> 'order_id')::uuid, 'en_preparation');
 select tests.lives('expédition avec réservations valides', $$select public.admin_set_order_status((current_setting('t.r1')::jsonb ->> 'order_id')::uuid, 'expediee')$$);
@@ -152,16 +152,16 @@ select tests.login(null);
 set role service_role;
 select set_config('t.r7', tests.commande('res-7', '[{"sku":"DIPTYQUE-PHILOSYKOS-100","qty":1}]')::text, false);
 reset role;
-select tests.login('c0000000-0000-4000-8000-00000000000c');
+select tests.login_admin('c0000000-0000-4000-8000-00000000000c');
 set role authenticated;
 select public.admin_set_order_status((current_setting('t.r7')::jsonb ->> 'order_id')::uuid, 'confirmee');
 select public.admin_set_order_status((current_setting('t.r7')::jsonb ->> 'order_id')::uuid, 'en_preparation');
 reset role;
-select tests.login('d0000000-0000-4000-8000-00000000000d');
+select tests.login_admin('d0000000-0000-4000-8000-00000000000d');
 set role authenticated;
 select public.admin_record_stock_movement(current_setting('t.phi')::uuid, 'reception', 5, 'Test réservations', null);
 reset role;
-select tests.login('c0000000-0000-4000-8000-00000000000c');
+select tests.login_admin('c0000000-0000-4000-8000-00000000000c');
 set role authenticated;
 select tests.throws('expédition d''un format suivi sans réservation valide : refusée',
   $$select public.admin_set_order_status((current_setting('t.r7')::jsonb ->> 'order_id')::uuid, 'expediee')$$, 'AURA:reservation_invalide');

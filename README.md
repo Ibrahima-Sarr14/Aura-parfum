@@ -92,6 +92,8 @@ Ouvrez simplement `index.html` en double-clic. Aucune dépendance HTTP, aucun CO
 | **Panier** | `/panier.html` | Produits, quantités, checkout (livraison + paiement), commande → WhatsApp |
 | **Compte** | `/compte.html` | Authentification, commandes, wishlist, profil (localStorage-synced) |
 
+Page interne, hors menu et non indexée : **`/administration.html`**. Elle est réservée aux administrateurs déclarés dans `admin_users`, avec double authentification obligatoire (TOTP, session `aal2`). Aujourd'hui, elle ne traite que les **demandes de disponibilité** : liste paginée, filtres, recherche, acceptation et annulation. La gestion des commandes ordinaires n'y est pas encore (voir « État du backend »).
+
 ## Stack & Architecture
 
 ```
@@ -102,6 +104,7 @@ assets/
                     6 gris + spacing scale + ombres + transitions standard
     home.css        (400 lignes) — hero scrub, bento, marquee, rail, ritual, journal, footer
     pages.css       (500 lignes) — internal pages (filters, catalog, quiz, articles, contact, account, checkout)
+    admin.css       — page d'administration (administration.html)
   
   js/
     config.js       (60 lignes) — Supabase keys (empty = localStorage only), WhatsApp, coords, delivery zones
@@ -124,9 +127,10 @@ assets/
       panier.js     (10 lignes) — T.cart.mountPage()
       checkout.js   (400 lignes) — commande : coordonnées, livraison, paiement, confirmation, message WhatsApp
       compte.js     (150 lignes) — tabs auth/commandes/souhaits/profil, localStorage sync
+      administration.js — connexion, second facteur TOTP, demandes de disponibilité (liste, acceptation, annulation)
 
 supabase/
-  migrations/       — 9 migrations : catalogue, stock, clients, commandes, sécurité (RLS, droits minimaux), réservations, create_order
+  migrations/       — 15 migrations : catalogue, stock, clients, commandes, sécurité (RLS, droits minimaux), réservations, create_order, protection (plafonds de stock, double authentification des administrateurs, anonymisation), anti-abus des demandes de disponibilité, colonnes internes des commandes illisibles par le site, index de conservation, réponses limitées des fonctions d'administration
   functions/create-order/ — fonction serveur : seule voie de création des commandes (prix et totaux recalculés en base)
   seed.sql          — import du catalogue
   verifier_projet.sql — contrôle en lecture seule d'un projet après migration
@@ -160,6 +164,30 @@ docs/
   design-plan.md    — direction artistique & décisions
   critique.md       — rétrospective du virage design
 ```
+
+### État du backend (2026-12-15)
+
+Le backend Supabase est **écrit et testé localement, mais jamais mis en service** : aucun projet Supabase n'existe, aucune migration n'a été appliquée à distance. Tant que les clés de `config.js` sont vides, le site fonctionne en localStorage et par WhatsApp.
+
+Les tests ont trois niveaux, qui ne prouvent pas la même chose :
+
+| Niveau | Ce qui est testé | État |
+|---|---|---|
+| PGlite (PostgreSQL 19 en WebAssembly, une seule connexion) | les 15 migrations, 428 tests SQL, la vraie fonction `create-order` derrière une passerelle qui imite PostgREST et Supabase Auth | exécuté, réussi |
+| PostgreSQL réel | migrations 1 à 11 sur PostgreSQL 17.12 (phase antérieure) ; scénarios de concurrence `concurrence.mjs` | migrations 12 à 15 et concurrence de la migration 12 : **non exécutés** (aucun PostgreSQL installé) |
+| Supabase réel | kit `supabase/tests/distant/` | **jamais exécuté** |
+
+Ce qui existe :
+- création des commandes par la seule fonction serveur `create-order` ;
+- RLS et droits minimaux ; colonnes internes des commandes illisibles par le site ;
+- réservations de stock ; demandes de disponibilité au-delà des plafonds ;
+- page d'administration des demandes avec double authentification.
+
+Ce qui **n'existe pas encore** :
+- **aucune notification** (ni e-mail, ni SMS, ni WhatsApp automatique) : une nouvelle commande ou demande n'est vue qu'en ouvrant l'administration ;
+- **aucun écran pour les commandes ordinaires** : confirmation, livraison, paiement et frais de livraison se gèrent par les fonctions SQL `admin_*`, pas par la page ;
+- **aucune planification** : `pg_cron` n'est pas configuré. La libération des réservations expirées et la purge des empreintes (au-delà de 7 jours) ne s'exécutent qu'à chaque nouvelle commande ou à la main ;
+- `supabase/config.toml` n'est pas fourni (voir `docs/supabase-mise-en-service.md`) : la fonction doit être déployée avec `--no-verify-jwt`.
 
 ### Flux de données
 
@@ -248,13 +276,13 @@ Helpers (`core.js`) : `T.priceOf(size)`, `T.buyable(p, size)`, `T.priceFrom(p)` 
 
 - ✅ Pas de Vite/bundler : vanilla, code prêt à brancher un back sans refactor.
 - ✅ Supabase optionnel : migrations fournies (`supabase/migrations/`), clés vides = localStorage seul.
-- ✅ Pas de vraie paiement : checkout UX designed, backend absent (formulaires en localStorage).
+- ✅ Pas de vrai paiement : parcours de commande conçu, paiement réglé hors ligne (Wave / Orange Money). Le backend Supabase est écrit mais pas en service : sans clés, les formulaires restent en localStorage.
 - ✅ Carte contact en SVG stylisé monochrome (pas de Mapbox/Google Maps).
 
 ## Ouverture & Pérennité
 
 Le site est **autonome** : données embarquées, zéro dépendance réseau au chargement (GSAP, Lenis et polices en local) ; seul le client Supabase est chargé à la demande si les clés sont renseignées. Tous les scripts passent `node --check` (syntaxe valide). Prêt pour :
-- ✅ Supabase (auth + RLS).
+- ✅ Supabase (auth + RLS) : code et tests locaux prêts, mise en service à faire (`docs/supabase-mise-en-service.md`).
 - ✅ Paiement (Wave / Orange Money).
 - ✅ i18n FR/EN.
 - ✅ Self-host (fonts woff2, asset CDN).
