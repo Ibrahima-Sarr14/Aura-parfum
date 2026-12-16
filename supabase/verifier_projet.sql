@@ -35,34 +35,85 @@ controles(ordre, controle, ok, detail) as (
          not exists (select 1 from pub_tables where not relrowsecurity),
          coalesce((select string_agg(relname, ', ') from pub_tables where not relrowsecurity), 'toutes')
   union all
+  -- Contrôles 4, 5 et 7 : droits RÉELS lus dans le catalogue (aclexplode), et non
+  -- dans information_schema, qui ne montre que les droits des rôles dont
+  -- l'utilisateur courant est membre (vide pour supabase_read_only_user).
+  -- Un droit compte s'il est accordé au rôle, à PUBLIC, ou à un rôle dont il est
+  -- membre (même sans héritage : anon et authenticated sont « noinherit » mais
+  -- pourraient en prendre les droits par SET ROLE).
   select 4, 'visiteur (anon) : SELECT sur le catalogue public seulement',
-         (select coalesce(array_agg(table_name || ':' || privilege_type order by table_name, privilege_type), '{}')
-            from information_schema.role_table_grants where grantee = 'anon' and table_schema = 'public')
+         (select coalesce(array_agg(d order by d collate "C"), '{}') from (
+            select distinct c.relname || ':' || x.privilege_type as d
+              from pg_class c cross join lateral aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) x
+             where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm', 'f')
+               and (x.grantee = 0 or pg_has_role('anon', x.grantee, 'MEMBER'))) s)
          = array['brands:SELECT', 'delivery_zones:SELECT', 'payment_methods:SELECT', 'product_variants:SELECT', 'products:SELECT'],
-         (select string_agg(table_name || ':' || privilege_type, ', ' order by table_name)
-            from information_schema.role_table_grants where grantee = 'anon' and table_schema = 'public')
+         coalesce((select string_agg(d, ', ' order by d collate "C") from (
+            select distinct c.relname || ':' || x.privilege_type || case when x.grantee = 0 then ' (PUBLIC)' else '' end as d
+              from pg_class c cross join lateral aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) x
+             where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm', 'f')
+               and (x.grantee = 0 or pg_has_role('anon', x.grantee, 'MEMBER'))) s), 'aucun droit')
   union all
   select 5, 'client connecté : aucune écriture au niveau des tables',
-         not exists (select 1 from information_schema.role_table_grants
-                      where grantee = 'authenticated' and table_schema = 'public' and privilege_type <> 'SELECT'),
-         coalesce((select string_agg(table_name || ':' || privilege_type, ', ')
-                     from information_schema.role_table_grants
-                    where grantee = 'authenticated' and table_schema = 'public' and privilege_type <> 'SELECT'), 'aucune')
+         not exists (select 1
+                       from pg_class c cross join lateral aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) x
+                      where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm', 'f')
+                        and (x.grantee = 0 or pg_has_role('authenticated', x.grantee, 'MEMBER'))
+                        and x.privilege_type <> 'SELECT'),
+         coalesce((select string_agg(d, ', ' order by d collate "C") from (
+            select distinct c.relname || ':' || x.privilege_type || case when x.grantee = 0 then ' (PUBLIC)' else '' end as d
+              from pg_class c cross join lateral aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) x
+             where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm', 'f')
+               and (x.grantee = 0 or pg_has_role('authenticated', x.grantee, 'MEMBER'))
+               and x.privilege_type <> 'SELECT') s), 'aucune')
   union all
+  -- Contrôle 6 : droits RÉELS par colonne (aclexplode sur pg_attribute.attacl),
+  -- même règle que 4, 5 et 7 (rôle, PUBLIC, ou rôle dont authenticated est membre).
+  -- Anomalie : une écriture (INSERT, UPDATE) hors des 9 droits de la fiche client,
+  -- ou un droit quelconque sur une colonne interne de orders.
+  -- Les droits de TABLE (qui couvrent toutes les colonnes) relèvent du contrôle 5.
   select 6, 'client connecté : écriture limitée aux colonnes de sa fiche',
-         (select coalesce(array_agg(distinct table_name || ':' || privilege_type || ':' || column_name), '{}')
-            from information_schema.column_privileges
-           where grantee = 'authenticated' and table_schema = 'public' and privilege_type in ('INSERT', 'UPDATE'))
-         <@ array['customers:INSERT:address', 'customers:INSERT:auth_user_id', 'customers:INSERT:email',
-                  'customers:INSERT:full_name', 'customers:INSERT:phone', 'customers:UPDATE:address',
-                  'customers:UPDATE:email', 'customers:UPDATE:full_name', 'customers:UPDATE:phone'],
-         'colonnes de customers uniquement'
+         not exists (select 1
+                       from pg_attribute a join pg_class c on c.oid = a.attrelid
+                       cross join lateral aclexplode(a.attacl) x
+                      where c.relnamespace = 'public'::regnamespace and a.attnum > 0 and not a.attisdropped
+                        and (x.grantee = 0 or pg_has_role('authenticated', x.grantee, 'MEMBER'))
+                        and ((x.privilege_type in ('INSERT', 'UPDATE')
+                              and c.relname || ':' || x.privilege_type || ':' || a.attname <> all (array[
+                                  'customers:INSERT:address', 'customers:INSERT:auth_user_id', 'customers:INSERT:email',
+                                  'customers:INSERT:full_name', 'customers:INSERT:phone', 'customers:UPDATE:address',
+                                  'customers:UPDATE:email', 'customers:UPDATE:full_name', 'customers:UPDATE:phone']))
+                             or (c.relname = 'orders'
+                                 and a.attname in ('source_keys', 'stock_hold_skipped', 'idempotency_key', 'request_hash')))),
+         coalesce((select string_agg(d, ', ' order by d collate "C") from (
+            select distinct c.relname || ':' || x.privilege_type || ':' || a.attname || ' ('
+                   || case when x.grantee = 0 then 'PUBLIC' else pg_get_userbyid(x.grantee) end || ')' as d
+              from pg_attribute a join pg_class c on c.oid = a.attrelid
+              cross join lateral aclexplode(a.attacl) x
+             where c.relnamespace = 'public'::regnamespace and a.attnum > 0 and not a.attisdropped
+               and (x.grantee = 0 or pg_has_role('authenticated', x.grantee, 'MEMBER'))
+               and ((x.privilege_type in ('INSERT', 'UPDATE')
+                     and c.relname || ':' || x.privilege_type || ':' || a.attname <> all (array[
+                         'customers:INSERT:address', 'customers:INSERT:auth_user_id', 'customers:INSERT:email',
+                         'customers:INSERT:full_name', 'customers:INSERT:phone', 'customers:UPDATE:address',
+                         'customers:UPDATE:email', 'customers:UPDATE:full_name', 'customers:UPDATE:phone']))
+                    or (c.relname = 'orders'
+                        and a.attname in ('source_keys', 'stock_hold_skipped', 'idempotency_key', 'request_hash')))) s),
+                  'colonnes de customers uniquement')
   union all
   select 7, 'aucune séquence accessible au site',
-         not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
-                      where n.nspname = 'public' and c.relkind = 'S'
-                        and (has_sequence_privilege('anon', c.oid, 'USAGE') or has_sequence_privilege('authenticated', c.oid, 'USAGE'))),
-         ''
+         not exists (select 1
+                       from pg_class c cross join lateral aclexplode(coalesce(c.relacl, acldefault('s', c.relowner))) x
+                      where c.relnamespace = 'public'::regnamespace and c.relkind = 'S'
+                        and (x.grantee = 0 or pg_has_role('anon', x.grantee, 'MEMBER')
+                             or pg_has_role('authenticated', x.grantee, 'MEMBER'))),
+         coalesce((select string_agg(d, ', ' order by d collate "C") from (
+            select distinct c.relname || ':' || x.privilege_type || ' ('
+                   || case when x.grantee = 0 then 'PUBLIC' else pg_get_userbyid(x.grantee) end || ')' as d
+              from pg_class c cross join lateral aclexplode(coalesce(c.relacl, acldefault('s', c.relowner))) x
+             where c.relnamespace = 'public'::regnamespace and c.relkind = 'S'
+               and (x.grantee = 0 or pg_has_role('anon', x.grantee, 'MEMBER')
+                    or pg_has_role('authenticated', x.grantee, 'MEMBER'))) s), 'aucune')
   union all
   select 8, 'fonctions SECURITY DEFINER : search_path vide',
          not exists (select 1 from pub_funcs where prosecdef and not coalesce('search_path=""' = any (proconfig), false)),
@@ -140,14 +191,40 @@ controles(ordre, controle, ok, detail) as (
                  || ', demandes en attente ' || requests_pending_max
             from public.order_protection_settings)
   union all
+  -- Contrôle 22 : interdictions lues dans les ACL (même règle que 4 à 7 : rôle,
+  -- PUBLIC, ou rôle dont authenticated est membre, même « noinherit » via SET ROLE) :
+  -- aucun SELECT sur la table orders, aucun SELECT sur les 4 colonnes internes.
+  -- Exigence (droit EFFECTIF du site) : is_availability_request reste lisible.
   select 22, 'commandes : colonnes internes illisibles par le site (source_keys, stock_hold_skipped, idempotency_key, request_hash)',
-         not has_table_privilege('authenticated', 'public.orders', 'SELECT')
-         and not has_column_privilege('authenticated', 'public.orders', 'source_keys', 'SELECT')
-         and not has_column_privilege('authenticated', 'public.orders', 'stock_hold_skipped', 'SELECT')
-         and not has_column_privilege('authenticated', 'public.orders', 'idempotency_key', 'SELECT')
-         and not has_column_privilege('authenticated', 'public.orders', 'request_hash', 'SELECT')
+         not exists (select 1 from aclexplode((select coalesce(relacl, acldefault('r', relowner)) from pg_class
+                                               where oid = 'public.orders'::regclass)) x
+                      where x.privilege_type = 'SELECT'
+                        and (x.grantee = 0 or pg_has_role('authenticated', x.grantee, 'MEMBER')))
+         and not exists (select 1 from pg_attribute a cross join lateral aclexplode(a.attacl) x
+                          where a.attrelid = 'public.orders'::regclass and not a.attisdropped
+                            and a.attname in ('source_keys', 'stock_hold_skipped', 'idempotency_key', 'request_hash')
+                            and x.privilege_type = 'SELECT'
+                            and (x.grantee = 0 or pg_has_role('authenticated', x.grantee, 'MEMBER')))
          and has_column_privilege('authenticated', 'public.orders', 'is_availability_request', 'SELECT'),
-         'migration 13'
+         coalesce((select string_agg(d, ', ' order by d collate "C") from (
+            select 'orders:SELECT (table entière, '
+                   || case when x.grantee = 0 then 'PUBLIC' else pg_get_userbyid(x.grantee) end || ')' as d
+              from aclexplode((select coalesce(relacl, acldefault('r', relowner)) from pg_class
+                                where oid = 'public.orders'::regclass)) x
+             where x.privilege_type = 'SELECT'
+               and (x.grantee = 0 or pg_has_role('authenticated', x.grantee, 'MEMBER'))
+            union
+            select 'orders:SELECT:' || a.attname || ' ('
+                   || case when x.grantee = 0 then 'PUBLIC' else pg_get_userbyid(x.grantee) end || ')'
+              from pg_attribute a cross join lateral aclexplode(a.attacl) x
+             where a.attrelid = 'public.orders'::regclass and not a.attisdropped
+               and a.attname in ('source_keys', 'stock_hold_skipped', 'idempotency_key', 'request_hash')
+               and x.privilege_type = 'SELECT'
+               and (x.grantee = 0 or pg_has_role('authenticated', x.grantee, 'MEMBER'))
+            union
+            select 'is_availability_request illisible'
+             where not has_column_privilege('authenticated', 'public.orders', 'is_availability_request', 'SELECT')) s),
+                  'migration 13')
   union all
   select 23, 'fonctions admin_* : aucune ne renvoie une ligne complète de commande (colonnes internes)',
          to_regtype('public.admin_order_result') is not null
