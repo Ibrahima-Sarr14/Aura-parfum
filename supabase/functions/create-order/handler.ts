@@ -160,11 +160,47 @@ export function resolveKeys(env: (k: string) => string) {
    désigné par la configuration (ORDER_TRUSTED_IP_HEADER). x-forwarded-for n'est
    jamais lu : sa première valeur peut être fournie par le navigateur. */
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
-const IPV6 = /^[0-9a-f:]{2,39}$/i;
+
+function isValidIPv6(value: string): boolean {
+  if (!value || !value.includes(':') || value.includes('%')) return false;
+
+  const compressionCount = value.split('::').length - 1;
+  if (compressionCount > 1) return false;
+
+  const compressed = compressionCount === 1;
+  const parts = compressed ? value.split('::') : [value];
+  const left = parts[0];
+  const right = compressed ? parts[1] : '';
+
+  const leftParts = left ? left.split(':') : [];
+  const rightParts = right ? right.split(':') : [];
+  const groups = [...leftParts, ...rightParts];
+
+  if (groups.some((part) => !part)) return false;
+
+  let ipv4Groups = 0;
+  const last = groups[groups.length - 1];
+
+  if (last && last.includes('.')) {
+    if (!IPV4.test(last)) return false;
+    ipv4Groups = 2;
+    groups.pop();
+  }
+
+  if (!groups.every((part) => /^[0-9a-f]{1,4}$/i.test(part))) return false;
+
+  const totalGroups = groups.length + ipv4Groups;
+
+  if (compressed) return totalGroups < 8;
+  return totalGroups === 8;
+}
+
 export function trustedIp(req: Request, header: string | undefined): string | null {
   if (!header) return null;
+
   const v = (req.headers.get(header) || '').trim();
-  return IPV4.test(v) || (IPV6.test(v) && v.includes(':')) ? v.toLowerCase() : null;
+
+  return IPV4.test(v) || isValidIPv6(v) ? v.toLowerCase() : null;
 }
 
 async function sha256hex(text: string): Promise<string> {
