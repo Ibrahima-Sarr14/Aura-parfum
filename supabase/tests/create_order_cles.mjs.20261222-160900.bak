@@ -1,0 +1,60 @@
+
+import assert from 'node:assert/strict';
+import { createHandler, resolveKeys, serverHeaders, trustedIp } from '../functions/create-order/handler.ts';
+
+const results = [];
+
+const ok = (group, label, condition, details = '') => {
+  const success = Boolean(condition);
+  results.push({ group, label, success, details });
+
+  console.log(
+    `${success ? '✓' : '✗'} [${group}] ${label}${details ? ` — ${details}` : ''}`
+  );
+};
+
+// -----------------------------------------------------------------------------
+// Tests unitaires directs de trustedIp : IPv4 et IPv6.
+// -----------------------------------------------------------------------------
+
+{
+  const cases = [
+    ['IPv4 valide', '203.0.113.10', '203.0.113.10'],
+    ['IPv6 complète', '2001:db8:85a3:0:0:8a2e:370:7334', '2001:db8:85a3:0:0:8a2e:370:7334'],
+    ['IPv6 abrégée', '2001:db8::1', '2001:db8::1'],
+    ['IPv6 locale', '::1', '::1'],
+    ['IPv6 entièrement abrégée', '::', '::'],
+    ['IPv6 terminée par compression', '2001:db8::', '2001:db8::'],
+    ['IPv6 double compression', '2001::db8::1', null],
+    ['IPv6 trop de groupes', '1:2:3:4:5:6:7:8:9', null],
+    ['IPv6 caractère invalide', '2001:db8::xyz', null],
+    ['IPv6 zone interdite', 'fe80::1%eth0', null],
+    ['IPv6 groupe trop long', '12345::1', null],
+    ['IPv6 compression incorrecte', '2001:::1', null],
+    ['IPv6 deux-points isolé', ':', null],
+    ['Liste IP interdite', '1.2.3.4, 5.6.7.8', null],
+    ['Adresse vide', '', null],
+  ];
+
+  for (const [label, value, expected] of cases) {
+    const req = new Request('https://test.local', {
+      headers: { 'cf-connecting-ip': value }
+    });
+
+    const actual = trustedIp(req, 'cf-connecting-ip');
+
+    ok(
+      'IP',
+      label,
+      actual === expected,
+      `attendu=${expected}, obtenu=${actual}`
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Tests des clés Supabase.
+// -----------------------------------------------------------------------------
+// Conserve ici les tests I1, I2, I3 et I4 déjà présents dans ta version.
+// ----------------------------------------------------------------------------- 
+

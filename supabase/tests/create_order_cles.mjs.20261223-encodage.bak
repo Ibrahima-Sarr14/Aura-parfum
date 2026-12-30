@@ -1,0 +1,275 @@
+/* =========================================================================
+   create_order_cles.mjs â€” Tests des corrections de compatibilitÃ© Supabase
+   (clÃ©s sb_publishable_â€¦ / sb_secret_â€¦, jetons, verify_jwt, adresse IP).
+     PG_DIR=C:/outils/pg PG_URL=postgresql://postgres@127.0.0.1:55432/postgres \
+       node supabase/tests/create_order_cles.mjs
+   index.ts est exÃ©cutÃ© avec Node et un objet Deno simulÃ© (env + serve) : le
+   code est le vrai, le moteur Deno ne l'est pas. ClÃ©s FICTIVES uniquement.
+   ========================================================================= */
+import { randomUUID } from 'node:crypto';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openDb, prepare } from './run_local.mjs';
+import { startGateway } from './local/passerelle.mjs';
+import { createHandler, resolveKeys, serverHeaders, trustedIp } from '../functions/create-order/handler.ts';
+
+if (!process.env.PG_URL && !process.env.PGLITE_DIR) { console.error('PG_URL (serveur PostgreSQL local) ou PGLITE_DIR requis.'); process.exit(2); }
+// Avec PGlite (PGLITE_DIR, sans PG_URL) : requÃªtes sÃ©rialisÃ©es, aucune concurrence rÃ©elle.
+// Les essais simultanÃ©s y passent l'un aprÃ¨s l'autre : seul PostgreSQL les vÃ©rifie vraiment.
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, '..', '..');
+const db = await openDb();
+console.log('Moteur : ' + db.engine);
+await prepare(db);
+
+const results = [];
+const ok = (g, label, cond, detail) => results.push({ g, label, ok: !!cond, detail });
+// Tests unitaires directs de trustedIp : IPv4 et IPv6.
+{
+  const cases = [
+    ['IPv4 valide', '203.0.113.10', '203.0.113.10'],
+    ['IPv6 complète', '2001:db8:85a3:0:0:8a2e:370:7334', '2001:db8:85a3:0:0:8a2e:370:7334'],
+    ['IPv6 abrégée', '2001:db8::1', '2001:db8::1'],
+    ['IPv6 locale', '::1', '::1'],
+    ['IPv6 entièrement abrégée', '::', '::'],
+    ['IPv6 terminée par compression', '2001:db8::', '2001:db8::'],
+    ['IPv6 avec IPv4 intégrée', '::ffff:192.0.2.1', '::ffff:192.0.2.1'],
+    ['IPv6 compressée avec IPv4 intégrée', '2001:db8::192.0.2.1', '2001:db8::192.0.2.1'],
+    ['IPv6 avec IPv4 intégrée invalide', '::ffff:999.0.2.1', null],
+    ['IPv6 double compression', '2001::db8::1', null],
+    ['IPv6 trop de groupes', '1:2:3:4:5:6:7:8:9', null],
+    ['IPv6 caractère invalide', '2001:db8::xyz', null],
+    ['IPv6 zone interdite', 'fe80::1%eth0', null],
+    ['IPv6 groupe trop long', '12345::1', null],
+    ['IPv6 compression incorrecte', '2001:::1', null],
+    ['IPv6 deux-points isolé', ':', null],
+    ['Liste IP interdite', '1.2.3.4, 5.6.7.8', null],
+    ['Adresse vide', '', null],
+  ];
+
+  for (const [label, value, expected] of cases) {
+    const req = new Request('https://test.local', {
+      headers: { 'cf-connecting-ip': value }
+    });
+
+    const actual = trustedIp(req, 'cf-connecting-ip');
+
+    ok('IP', label, actual === expected, `attendu=${expected}, obtenu=${actual}`);
+  }
+}
+const q1 = async (sql, p) => (await db.query(sql, p)).rows[0];
+const count = async () => (await q1('select count(*)::int n from public.orders')).n;
+const SKU = (await q1(`select v.sku from public.product_variants v join public.inventory i on i.variant_id = v.id
+  where v.is_active and not i.is_tracked order by v.sku limit 1`)).sku;
+const A = 'a0000000-0000-4000-8000-00000000000a';
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const fakeJwt = (claims) => b64({ alg: 'none', typ: 'JWT' }) + '.' + b64(claims) + '.x' + randomUUID();
+const fictive = (kind) => 'sb_' + kind + '_test' + randomUUID().replace(/-/g, '');
+let n = 0;
+const phone = () => '77' + String(3000000 + (++n)).padStart(7, '0');
+const body = (o = {}) => ({
+  idempotency_key: randomUUID(), items: [{ sku: SKU, qty: 1 }],
+  customer: { full_name: 'Client Test', phone: o.phone || phone(), email: 'client@exemple.test' },
+  delivery: { city: 'Dakar', district: 'Quartier test', address: 'Adresse de test 12' }, payment_method: 'wave',
+});
+async function post(gw, b, headers = {}) {
+  const r = await fetch(gw.origin + '/functions/v1/create-order', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: gw.ANON, Origin: gw.origin, ...headers },
+    body: JSON.stringify(b) });
+  const text = await r.text(); let json = null; try { json = JSON.parse(text); } catch { /* non JSON */ }
+  return { status: r.status, json, text };
+}
+const ownerOf = async (ref) => (await q1(`select c.auth_user_id u from public.orders o join public.customers c on c.id = o.customer_id
+  where order_number = $1`, [ref])).u;
+
+// =============================================================== I2 â€” Lecture des clÃ©s
+{
+  const S = fictive('secret'), P = fictive('publishable'), P2 = fictive('publishable');
+  const LS = fakeJwt({ role: 'service_role' }), LA = fakeJwt({ role: 'anon' });
+  const env = (o) => (k) => o[k] || '';
+  let k = resolveKeys(env({ SUPABASE_SECRET_KEYS: JSON.stringify({ default: S }), SUPABASE_PUBLISHABLE_KEYS: JSON.stringify({ default: P, web: P2 }) }));
+  ok('I2', 'nouvelles variables seules : clÃ© serveur et clÃ© publique Â« default Â» retenues',
+    k.problems.length === 0 && k.serviceKey === S && k.publicKey === P && k.publicKeys.includes(P2));
+  k = resolveKeys(env({ SUPABASE_SERVICE_ROLE_KEY: LS, SUPABASE_ANON_KEY: LA }));
+  ok('I2', 'anciennes variables seules : acceptÃ©es en secours', k.problems.length === 0 && k.serviceKey === LS && k.publicKey === LA);
+  k = resolveKeys(env({ SUPABASE_SECRET_KEYS: JSON.stringify({ default: S }), SUPABASE_PUBLISHABLE_KEYS: JSON.stringify({ default: P }),
+    SUPABASE_SERVICE_ROLE_KEY: LS, SUPABASE_ANON_KEY: LA }));
+  ok('I2', 'les deux prÃ©sentes : nouvelles clÃ©s prioritaires, ancienne clÃ© anon reconnue comme publique',
+    k.serviceKey === S && k.publicKey === P && k.publicKeys.includes(LA));
+  k = resolveKeys(env({ SUPABASE_PUBLISHABLE_KEYS: JSON.stringify({ default: P }) }));
+  ok('I2', 'clÃ© publique prÃ©sente, clÃ© serveur absente : configuration refusÃ©e', k.problems.some((x) => /clé serveur absente/.test(x)));
+  k = resolveKeys(env({ SUPABASE_SECRET_KEYS: JSON.stringify({ default: P }), SUPABASE_PUBLISHABLE_KEYS: JSON.stringify({ default: P }) }));
+  ok('I2', 'clÃ© publique placÃ©e comme clÃ© serveur : refusÃ©e', k.problems.some((x) => /clé serveur non reconnue/.test(x)));
+  k = resolveKeys(env({ SUPABASE_SECRET_KEYS: JSON.stringify({ default: S }), SUPABASE_PUBLISHABLE_KEYS: JSON.stringify({ default: S }) }));
+  ok('I2', 'clÃ© secrÃ¨te placÃ©e comme clÃ© publique : refusÃ©e', k.problems.some((x) => /clé publique non reconnue/.test(x)));
+  k = resolveKeys(env({ SUPABASE_SECRET_KEYS: '{' + S, SUPABASE_PUBLISHABLE_KEYS: JSON.stringify({ default: P }) }));
+  ok('I2', 'variable illisible : refusÃ©e, et le message ne reproduit aucune clÃ©',
+    k.problems.length >= 2 && !k.problems.join(' ').includes(S) && !k.problems.join(' ').includes(P), k.problems.join(' | '));
+}
+
+// =============================================================== I1 â€” Transmission de la clÃ© serveur
+{
+  const S = fictive('secret'), LS = fakeJwt({ role: 'service_role' });
+  ok('I1', 'sb_secret_â€¦ : en-tÃªte apikey seulement, jamais Bearer',
+    JSON.stringify(serverHeaders(S)) === JSON.stringify({ apikey: S }));
+  ok('I1', 'ancienne clÃ© service_role (JWT) : apikey + Bearer, comme avant', serverHeaders(LS).Authorization === 'Bearer ' + LS);
+  const seen = [];
+  const h = createHandler({ supabaseUrl: 'https://exemple.test', serviceKey: S, publicKey: fictive('publishable'), allowedOrigins: ['https://site.test'],
+    hashSalt: 'sel-de-test-0123456789-0123456789', log: () => {},
+    fetch: async (url, init) => { seen.push({ url: String(url), h: init.headers }); return new Response('{"message":"x"}', { status: 400 }); } });
+  await h(new Request('https://f.test/', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://site.test' }, body: JSON.stringify(body()) }));
+  const rpc = seen.find((x) => /create_order_checked/.test(x.url));
+  ok('I1', 'appel rÃ©el de la fonction vers la base : apikey = clÃ© serveur, aucun Authorization',
+    rpc && rpc.h.apikey === S && !('Authorization' in rpc.h) && !('authorization' in rpc.h));
+  const gw = await startGateway({ pool: db.pool, root, keys: 'new' });
+  const asBearer = await fetch(gw.origin + '/rest/v1/rpc/variant_availability', { method: 'POST',
+    headers: { apikey: gw.SERVICE, Authorization: 'Bearer ' + gw.SERVICE, 'Content-Type': 'application/json' }, body: '{}' });
+  const asKey = await fetch(gw.origin + '/rest/v1/rpc/variant_availability', { method: 'POST',
+    headers: { apikey: gw.SERVICE, 'Content-Type': 'application/json' }, body: '{}' });
+  ok('I1', 'passerelle (comme Supabase) : sb_secret_ en Bearer refusÃ©, en apikey acceptÃ©', asBearer.status === 401 && asKey.status === 200,
+    JSON.stringify([asBearer.status, asKey.status]));
+  await gw.close();
+}
+
+// =============================================================== I2 â€” index.ts (vrai code, Deno simulÃ©)
+{
+  const gw = await startGateway({ pool: db.pool, root, keys: 'new' });
+  let v = 0;
+  async function loadIndex(vars) {
+    let served = null;
+    const logs = [];
+    const origErr = console.error;
+    globalThis.Deno = { env: { get: (k) => vars[k] }, serve: (fn) => { served = fn; } };
+    console.error = (m) => logs.push(String(m));
+    try { await import(pathToFileURL(resolve(root, 'supabase/functions/create-order/index.ts')).href + '?v=' + (++v)); }
+    finally { console.error = origErr; }
+    return { call: async (req) => { console.error = (m) => logs.push(String(m)); try { return await served(req); } finally { console.error = origErr; } }, logs };
+  }
+  const base = { SUPABASE_URL: gw.origin, SUPABASE_SECRET_KEYS: JSON.stringify({ default: gw.SERVICE }),
+    SUPABASE_PUBLISHABLE_KEYS: JSON.stringify({ default: gw.ANON }), ORDER_ALLOWED_ORIGINS: 'https://site.test',
+    ORDER_HASH_SALT: 'sel-de-test-' + randomUUID() + randomUUID() };
+  const req = () => new Request('https://f.test/', { method: 'POST',
+    headers: { 'content-type': 'application/json', origin: 'https://site.test', apikey: gw.ANON }, body: JSON.stringify(body()) });
+  let before = await count();
+  let f = await loadIndex(base);
+  let r = await f.call(req()); let j = await r.json();
+  ok('I2', 'index.ts, nouvelles clÃ©s seules : commande enregistrÃ©e', r.status === 200 && j.ok && (await count()) === before + 1, JSON.stringify(j));
+  const scenarios = [
+    ['clÃ© serveur absente', { ...base, SUPABASE_SECRET_KEYS: '' }],
+    ['clÃ© publique prÃ©sente mais clÃ© serveur absente (anciennes variables vides aussi)', { ...base, SUPABASE_SECRET_KEYS: '', SUPABASE_SERVICE_ROLE_KEY: '' }],
+    ['clÃ© publique Ã  la place de la clÃ© serveur', { ...base, SUPABASE_SECRET_KEYS: JSON.stringify({ default: gw.ANON }) }],
+    ['sel trop court', { ...base, ORDER_HASH_SALT: 'court' }],
+    ['aucune origine autorisÃ©e', { ...base, ORDER_ALLOWED_ORIGINS: '' }],
+    ['nom d\'en-tÃªte IP invalide', { ...base, ORDER_TRUSTED_IP_HEADER: 'x forwarded' }],
+  ];
+  for (const [label, vars] of scenarios) {
+    before = await count();
+    f = await loadIndex(vars);
+    r = await f.call(req()); j = await r.json();
+    ok('I2', 'index.ts, ' + label + ' : 503, aucune commande, aucune clÃ© dans la rÃ©ponse ni le journal',
+      r.status === 503 && j.error === 'erreur_interne' && (await count()) === before
+      && !JSON.stringify(j).includes('sb_') && !f.logs.join(' ').includes(gw.SERVICE) && !f.logs.join(' ').includes(gw.ANON),
+      r.status + ' ' + f.logs.join(' | '));
+  }
+  await gw.close();
+}
+
+// =============================================================== I3 â€” Jetons et identitÃ©
+{
+  const gw = await startGateway({ pool: db.pool, root, keys: 'new', trustedIpHeader: 'cf-connecting-ip' });
+  const ipH = () => ({ 'cf-connecting-ip': '198.51.100.' + (1 + (n % 250)) });
+  const tA = gw.issueToken(A);
+  let r = await post(gw, body(), ipH());
+  ok('I3', 'invitÃ© sans Authorization (clÃ© publishable en apikey) : commande invitÃ©e', r.status === 200 && (await ownerOf(r.json.order.reference)) === null, r.text);
+  r = await post(gw, body(), { ...ipH(), Authorization: 'Bearer ' + gw.ANON });
+  ok('I3', 'clÃ© publique envoyÃ©e en Bearer : traitÃ©e comme invitÃ©, jamais comme une identitÃ©',
+    r.status === 200 && (await ownerOf(r.json.order.reference)) === null, r.text);
+  r = await post(gw, body(), { ...ipH(), Authorization: 'Bearer ' + tA });
+  ok('I3', 'jeton utilisateur valide : commande rattachÃ©e au compte', r.status === 200 && (await ownerOf(r.json.order.reference)) === A, r.text);
+  const refus = [
+    ['jeton utilisateur forgÃ© (non Ã©mis)', 'Bearer ' + gw.forgeToken(A)],
+    ['jeton expirÃ© ou rÃ©voquÃ© (refusÃ© par l\'authentification)', 'Bearer ' + fakeJwt({ role: 'authenticated', sub: A, exp: 1 })],
+    ['clÃ© secrÃ¨te envoyÃ©e par le navigateur', 'Bearer ' + gw.SERVICE],
+    ['JWT de rÃ´le service_role', 'Bearer ' + fakeJwt({ role: 'service_role' })],
+    ['valeur quelconque', 'Bearer n-importe-quoi'],
+    ['schÃ©ma autre que Bearer', 'Basic ' + Buffer.from('a:b').toString('base64')],
+  ];
+  for (const [label, auth] of refus) {
+    const before = await count();
+    r = await post(gw, body(), { ...ipH(), Authorization: auth });
+    ok('I3', label + ' : 401, aucune commande', r.status === 401 && r.json.error === 'session_expiree' && (await count()) === before, r.text);
+  }
+  await gw.close();
+
+  // Pourquoi --no-verify-jwt : la vÃ©rification de la plateforme refuse un invitÃ© qui n'envoie que la clÃ© publishable.
+  const strict = await startGateway({ pool: db.pool, root, keys: 'new', verifyJwt: true });
+  r = await post(strict, body());
+  ok('I3', 'dÃ©ploiement AVEC verify_jwt (nouvelles clÃ©s) : l\'invitÃ© est refusÃ© par la plateforme â†’ --no-verify-jwt requis',
+    r.status === 401 && /Invalid JWT/.test(r.text), r.text);
+  await strict.close();
+}
+
+// =============================================================== I4 â€” Adresse IP
+{
+  // a) En-tÃªte de confiance configurÃ© : x-forwarded-for falsifiÃ© ne change rien.
+  const gw = await startGateway({ pool: db.pool, root, keys: 'new', trustedIpHeader: 'cf-connecting-ip' });
+  const statuses = [];
+  for (let i = 0; i < 31; i++) {
+    const r = await post(gw, body(), { 'cf-connecting-ip': '203.0.113.50', 'X-Forwarded-For': '10.9.' + i + '.1, 203.0.113.50' });
+    statuses.push(r.status);
+  }
+  ok('I4', 'mÃªme IP de confiance, x-forwarded-for diffÃ©rent Ã  chaque fois : 30 acceptÃ©es, la 31e refusÃ©e (429)',
+    statuses.slice(0, 30).every((s) => s === 200) && statuses[30] === 429, statuses.join(','));
+  const r2 = await post(gw, body(), { 'cf-connecting-ip': '203.0.113.51', 'X-Forwarded-For': '203.0.113.50' });
+  ok('I4', 'autre IP de confiance, mÃªme x-forwarded-for : acceptÃ©e (x-forwarded-for jamais lu)', r2.status === 200, r2.text);
+  const tel = phone(), tels = [];
+  for (let i = 0; i < 7; i++) tels.push((await post(gw, body({ phone: tel }), { 'cf-connecting-ip': '203.0.113.' + (60 + i) })).status);
+  ok('I4', 'limite par tÃ©lÃ©phone toujours active : 7e commande du mÃªme numÃ©ro refusÃ©e', tels.slice(0, 6).every((s) => s === 200) && tels[6] === 429, tels.join(','));
+  const bad = [];
+  for (const v of ['pas-une-ip', '1.2.3.4, 5.6.7.8', '999.1.1.1', '']) bad.push(v);
+  await gw.close();
+
+  // b) Aucun en-tÃªte de confiance (rÃ©glage par dÃ©faut) : aucune limite par IP
+  //    (migration 11 : plus de compteur commun qui bloquerait tous les clients),
+  //    les IP fournies par le navigateur sont ignorÃ©es, la limite par tÃ©lÃ©phone reste.
+  const ipBuckets = async () => (await q1(`select count(*)::int n from public.order_rate_limits where bucket like 'ip:%'`)).n;
+  const before = await ipBuckets();
+  const gw2 = await startGateway({ pool: db.pool, root, keys: 'new' });
+  const st = [];
+  for (let i = 0; i < 31; i++) {
+    st.push((await post(gw2, body(), { 'cf-connecting-ip': '198.18.' + i + '.1', 'X-Forwarded-For': '198.19.' + i + '.1' })).status);
+  }
+  ok('I4', 'sans en-tÃªte de confiance : 31 clients dans l\'heure acceptÃ©s (aucun compteur commun), IP falsifiÃ©es sans effet',
+    st.every((s) => s === 200) && (await ipBuckets()) === before, st.join(','));
+  const tel2 = phone(), st2 = [];
+  for (let i = 0; i < 7; i++) st2.push((await post(gw2, body({ phone: tel2 }), { 'cf-connecting-ip': '198.20.' + i + '.1' })).status);
+  ok('I4', 'sans en-tÃªte de confiance : changer d\'IP falsifiÃ©e ne contourne pas la limite par tÃ©lÃ©phone (7e refusÃ©e)',
+    st2.slice(0, 6).every((s) => s === 200) && st2[6] === 429, st2.join(','));
+  await gw2.close();
+
+  // c) En-tÃªte de confiance configurÃ© mais absent ou invalide : aucune IP retenue,
+  //    aucun compteur IP crÃ©Ã©, commandes acceptÃ©es (limite par tÃ©lÃ©phone seule).
+  const gw3 = await startGateway({ pool: db.pool, root, keys: 'new', trustedIpHeader: 'cf-connecting-ip' });
+  const st3 = [];
+  for (let i = 0; i < 31; i++) {
+    const v = bad[i % bad.length];
+    st3.push((await post(gw3, body(), v ? { 'cf-connecting-ip': v } : {})).status);
+  }
+  ok('I4', 'en-tÃªte de confiance absent ou invalide (Â« pas-une-ip Â», liste, 999.1.1.1) : valeur ignorÃ©e, aucun compteur IP, 31 acceptÃ©es',
+    st3.every((s) => s === 200) && (await ipBuckets()) === before, st3.join(','));
+  await gw3.close();
+
+  const buckets = (await db.query('select bucket from public.order_rate_limits')).rows.map((x) => x.bucket);
+  ok('I4', 'compteurs : empreintes uniquement, aucune IP ni numÃ©ro en clair',
+    buckets.length > 0 && buckets.every((b) => /^(ip|tel):[0-9a-f]{64}$/.test(b)));
+}
+
+// =============================================================== SynthÃ¨se
+const inv = await q1(`select count(*)::int n from public.inventory where reserved > on_hand or reserved < 0`);
+ok('â€”', 'stock cohÃ©rent aprÃ¨s tous les essais', inv.n === 0);
+for (const t of results) console.log(`  ${t.ok ? 'RÃ‰USSI' : 'Ã‰CHEC '}  [${t.g}] ${t.label}${t.ok || !t.detail ? '' : '  [' + String(t.detail).slice(0, 300) + ']'}`);
+const failed = results.filter((t) => !t.ok).length;
+console.log(`\n${results.length - failed} rÃ©ussi(s), ${failed} Ã©chec(s) sur ${results.length} tests de compatibilitÃ© des clÃ©s.`);
+await db.close();
+process.exit(failed ? 1 : 0);
+
