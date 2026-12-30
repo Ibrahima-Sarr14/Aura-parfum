@@ -25,12 +25,13 @@ boutique.json (texte ou nombre), échappée pour le HTML.
 
 Python 3 seul, aucune bibliothèque externe.
 """
-import base64, io, json, os, re, shutil, sys
+import io, json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import catalogue  # noqa: E402  (tools/catalogue.py)
 import theme  # noqa: E402  (tools/theme.py)
 import modules  # noqa: E402  (tools/modules.py)
+import secrets_publics  # noqa: E402  (tools/secrets_publics.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "boutique", "boutique.json")
@@ -116,19 +117,36 @@ def est_nombre(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-def role_jwt(cle):
-    """Rôle inscrit dans une clé Supabase (jeton JWT), ou None."""
-    parts = cle.split(".")
-    if len(parts) != 3:
-        return None
-    try:
-        charge = parts[1] + "=" * (-len(parts[1]) % 4)
-        return json.loads(base64.urlsafe_b64decode(charge).decode("utf-8")).get("role")
-    except Exception:
-        return None
+# Secrets serveur connus : ne doivent JAMAIS figurer dans boutique.json (le
+# fichier est dans le dépôt public et une partie est recopiée dans config.js),
+# ni dans un fichier publié. Liste commune : tools/secrets_publics.py.
+role_jwt = secrets_publics.role_jwt
+SECRETS_CONNUS = secrets_publics.MOTIFS
+JWT = secrets_publics.JWT
+
+
+def secrets_dans(v, chemin, r):
+    """Signale tout secret serveur connu dans une valeur de boutique.json (récursif)."""
+    if isinstance(v, dict):
+        for k, x in v.items():
+            secrets_dans(x, (chemin + "." if chemin else "") + str(k), r)
+    elif isinstance(v, list):
+        for i, x in enumerate(v, 1):
+            secrets_dans(x, "%s[%d]" % (chemin, i), r)
+    elif isinstance(v, str):
+        for motif, nom in SECRETS_CONNUS:
+            if motif.search(v):
+                r.err(chemin, "%s : secret serveur, ne jamais l'écrire ici (il serait publié). "
+                              "Le retirer, puis le révoquer dans le service concerné." % nom)
+        for jeton in JWT.findall(v):
+            role = role_jwt(jeton)
+            if role and role != "anon":
+                r.err(chemin, "jeton de rôle « %s » : secret serveur, ne jamais l'écrire ici. "
+                              "Le retirer, puis le révoquer." % role)
 
 
 def verifier(c, r):
+    secrets_dans(c, "", r)
     if not (isinstance(c.get("id"), str) and re.match(r"^[a-z0-9][a-z0-9-]{1,30}$", c["id"])):
         r.err("id", "obligatoire : identifiant court en minuscules, chiffres et tirets (ex. « aura »)."
               " Il préfixe le panier et les favoris gardés dans le navigateur : ne plus le changer après la mise en ligne")
@@ -195,8 +213,12 @@ def verifier(c, r):
         r.err("supabaseUrl / supabaseAnonKey", "remplir les deux, ou laisser les deux vides")
     if su and not re.match(r"^https://\S+$", su):
         r.err("supabaseUrl", "adresse https:// attendue")
-    if sk and role_jwt(sk) == "service_role":
-        r.err("supabaseAnonKey", "c'est une clé service_role, secrète : ne jamais la publier. Utilisez la clé « anon ».")
+    # Seule une clé PUBLIQUE est admise : publishable (sb_publishable_…) ou
+    # ancienne clé « anon » (JWT de rôle anon). Les clés secrètes sont déjà
+    # signalées par secrets_dans().
+    if sk and not sk.startswith("sb_secret_") and role_jwt(sk) in (None, "anon") \
+            and not (sk.startswith("sb_publishable_") or role_jwt(sk) == "anon"):
+        r.err("supabaseAnonKey", "clé publique attendue : « sb_publishable_… » (ou l'ancienne clé « anon »)")
 
     pay = c.get("payments")
     if not (isinstance(pay, list) and pay):
@@ -346,6 +368,30 @@ def controler_mise_en_service(c, textes, produits, r):
         r.err("catalogue.csv", "produits d'exemple du modèle encore présents : " + ", ".join(exemples))
 
 
+def secrets_publies(sorties, copies):
+    """Secrets serveur dans les fichiers publics de la boutique : fichiers à
+    générer, fichiers déjà présents (un config.js modifié à la main, par
+    exemple) et fichiers communs du modèle (assets/css, js, fonts, vendor)."""
+    res = []
+    rel = lambda ch: os.path.relpath(ch, BASE).replace(os.sep, "/")
+    for ch, texte in sorties.items():
+        for nom, ext in secrets_publics.analyser(texte):
+            res.append("%s (à générer) : %s (%s)" % (rel(ch), nom, ext))
+    deja = list(sorties) + list(copies)
+    for d in COMMUNS:
+        for dp, _, fs in os.walk(os.path.join(ROOT, d)):
+            deja += [os.path.join(dp, f) for f in fs if not f.startswith(".")]
+    if BASE != ROOT:
+        for d in COMMUNS:
+            for dp, _, fs in os.walk(os.path.join(BASE, d)):
+                deja += [os.path.join(dp, f) for f in fs if not f.startswith(".")]
+    for ch in sorted(set(deja)):
+        if os.path.isfile(ch) and os.path.splitext(ch)[1].lower() in secrets_publics.EXTENSIONS:
+            for no, nom, ext in secrets_publics.analyser_fichier(ch):
+                res.append("%s:%d : %s (%s)" % (os.path.relpath(ch, ROOT).replace(os.sep, "/"), no, nom, ext))
+    return res
+
+
 def main(argv):
     seulement_verifier = "--verifier" in argv
     if "--boutique" in argv:
@@ -417,6 +463,13 @@ def main(argv):
     if copies_a_faire:
         noms = (noms + ", " if noms else "") + "%d fichier(s) commun(s) du modèle" % len(copies_a_faire)
         a_changer = a_changer + copies_a_faire
+    fuites = secrets_publies(sorties, copies)
+    if fuites:
+        for f in fuites:
+            print("  ERREUR         " + f)
+        print("\n%d secret(s) serveur dans des fichiers publics : rien n'a été généré. Le retirer, "
+              "puis le révoquer dans le service concerné (il a pu être publié)." % len(fuites))
+        return 1
     if seulement_verifier:
         print("\nRéglages valides. %d fichiers générés : %s."
               % (len(sorties) + len(copies), "tous à jour" if not a_changer

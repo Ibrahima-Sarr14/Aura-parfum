@@ -68,8 +68,16 @@
       '</a>' +
       '<button class="p-card__wish" type="button" data-wish="' + p.id + '" aria-pressed="' + on + '" aria-label="' +
         (on ? 'Retirer ' : 'Ajouter ') + T.esc(p.name) + (on ? ' de' : ' à') + ' ma liste de désirs">' + wishIcon(on) + '</button>' +
+    (!opts.row && !disc && !p.provisoire && p.sizes.length === 1 && T.buyable(p, p.sizes[0])
+        ? '<div class="p-card__quick"><button type="button" data-quick="' + p.id + '" data-ml="' + p.sizes[0].ml + '">Ajouter au panier</button></div>' : '') +
     '</article>';
   };
+
+  /* Ajout rapide depuis une carte (produits à un seul format) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-quick]');
+    if (b && T.cart) T.cart.add(b.dataset.quick, Number(b.dataset.ml), 1);
+  });
 
   /* Produits proches : uniquement le catalogue réel, classés par ce qu'ils
      partagent vraiment (famille, notes, genre, maison). À égalité, l'ordre

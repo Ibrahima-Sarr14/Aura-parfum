@@ -1,0 +1,4 @@
+# Bibliothèque copiée telle quelle : ses octets doivent rester identiques
+# (empreinte SRI vérifiée par le navigateur dans assets/js/api.js) :
+# ni conversion de fin de ligne, ni contrôle des espaces (git diff --check).
+assets/vendor/supabase-js-*.umd.js -text -whitespace

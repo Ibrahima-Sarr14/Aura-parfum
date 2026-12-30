@@ -28,11 +28,8 @@ exclude:
   - demos/
   # Boutiques créées par tools/nouvelle_boutique.py : chacune a son propre site
   - boutiques/
-  - schema.sql
-
-  # Ancienne configuration Vercel, inutilisée sur GitHub Pages
-  - vercel.json
-  - aura-vercel/
+  # Base de données (migrations, import, tests) : rien à publier sur le site
+  - supabase/
 
   # Images de banque d'images non utilisées par le site, droits non vérifiés
   - img/HERO-IMG/

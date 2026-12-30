@@ -128,7 +128,8 @@ Aucune image existante n'a été supprimée.
 
 ## 5. Divers
 
-- Déploiement Vercel : le dossier `aura-vercel/` (renommé depuis l'ancien nom de la marque) contient une copie de `assets/js/api.js` et `vercel.json` ; gardez-le synchronisé ou supprimez-le s'il ne sert plus.
+- Déploiement Vercel : l'ancien dossier `aura-vercel/` (copie périmée de `api.js` qui écrivait directement dans les tables, `vercel.json`, `.vercelignore`) a été retiré du dépôt et archivé localement dans `_archive/aura-vercel/`. Les fichiers `vercel.json` et `.vercelignore` de la racine ont aussi été archivés (`_archive/`) : aucun déploiement Vercel n'existe. Pour en refaire un, partir de ces copies en retirant jsDelivr de la CSP, en limitant `connect-src` au projet Supabase de production, en ajoutant HSTS et en alignant les exclusions sur `_config.yml`.
+- Ancien schéma : `schema.sql` (insertion directe des commandes par le navigateur) a été retiré du dépôt et archivé dans `_archive/schema.sql`. Ne jamais l'exécuter : le backend utilise `supabase/migrations/` (voir `docs/supabase-mise-en-service.md`).
 - Les anciens paniers / comptes de test enregistrés sous les clés de l'ancien nom ne sont pas repris (nouvelles clés `aura-*`).
 
 ---

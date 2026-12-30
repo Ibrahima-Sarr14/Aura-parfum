@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" data-boutique="aura">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Administration — Aura Parfum</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="assets/img/marque/favicon-aura-64.png" type="image/png" sizes="64x64">
+<link rel="icon" href="assets/img/marque/favicon-aura-32.png" type="image/png" sizes="32x32">
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css?v=20261214p15">
+<link rel="stylesheet" href="assets/css/theme.css?v=20261214p15">
+<link rel="stylesheet" href="assets/css/luxe.css?v=1">
+<link rel="stylesheet" href="assets/css/admin.css?v=20261214p191">
+<!-- Espace interne : aucun lien public n'y mène. Les droits sont décidés par
+     la base (RLS, is_admin() en double authentification aal2), jamais par cette page. -->
+<script defer src="assets/js/config.js?v=20261214p15"></script>
+<script defer src="assets/js/core.js?v=20261214p15"></script>
+<script defer src="assets/js/api.js?v=20261215p22"></script>
+<script defer src="assets/js/pages/administration.js?v=20261215p22"></script>
+</head>
+<body class="adm">
+<header class="adm-top">
+  <img class="adm-top__logo" src="assets/img/marque/logo-aura-horizontal.svg" alt="Aura Parfum" width="166" height="40">
+  <p class="adm-top__title">Administration</p>
+  <div class="adm-top__user" data-user hidden>
+    <span data-user-mail></span>
+    <button class="adm-link" type="button" data-logout>Se déconnecter</button>
+  </div>
+</header>
+<main class="adm-main" id="adm" aria-live="polite">
+  <p class="adm-note">Chargement de l'espace d'administration…</p>
+  <noscript><p class="adm-note">JavaScript est nécessaire pour l'espace d'administration.</p></noscript>
+</main>
+</body>
+</html>

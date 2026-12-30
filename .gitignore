@@ -17,3 +17,10 @@ __pycache__/
 
 # Classeurs de prix (prix réels, remarques) : jamais sur le dépôt public
 docs/*.xlsx
+
+# Supabase CLI : fichiers locaux et secrets
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+supabase/.env.*
+node_modules/
