@@ -42,7 +42,7 @@
     acces_refuse: 'Accès refusé par la base : votre session n\'a plus les droits d\'administration (double authentification ou compte désactivé).'
   };
   var REQ_COLS = 'id, order_number, status, created_at, subtotal_xof, delivery_fee_xof, total_xof, prices_were_demo, ' +
-    'payment_method, delivery_zone_id, stock_state, order_items(sku, product_name, brand_name, ml, quantity, unit_price_xof, line_total_xof, variant_id)';
+    'payment_method, delivery_zone_id, stock_state, is_availability_request, order_items(sku, product_name, brand_name, ml, quantity, unit_price_xof, line_total_xof, variant_id)';
   var DETAIL_COLS = REQ_COLS + ', delivery_snapshot, remarks, cancel_reason';
 
   /* Pagination côté serveur, par curseur (created_at, id) : aucune liste
@@ -295,7 +295,7 @@
           '<input class="adm-input adm-input--small" id="admQ" type="search" placeholder="AUR-2026-…" autocomplete="off" value="' + esc(view.q) + '">' +
           '<label class="adm-label adm-label--inline" for="admF">Statut</label>' +
           '<select class="adm-input adm-input--small" id="admF">' +
-            [['a_verifier', 'À vérifier'], ['acceptees', 'Acceptées'], ['annulees', 'Annulées'], ['toutes', 'Toutes les demandes']].map(function (o) {
+            [['a_verifier', 'À vérifier'], ['acceptees', 'Acceptées'], ['annulees', 'Annulées'], ['toutes', 'Toutes les demandes'], ['commandes', 'Commandes']].map(function (o) {
               return '<option value="' + o[0] + '"' + (view.filter === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
             }).join('') +
           '</select>' +
@@ -423,6 +423,7 @@
   function demandes(q) { return q.eq('is_availability_request', true); }
   function scoped(q) {
     if (view.filter === 'a_verifier') return q.eq('status', 'a_verifier');
+    if (view.filter === 'commandes') return q.eq('is_availability_request', false);   // commandes directes, lecture seule
     q = demandes(q);
     if (view.filter === 'acceptees') return q.not('status', 'in', '(a_verifier,annulee)');
     if (view.filter === 'annulees') return q.eq('status', 'annulee');
@@ -449,6 +450,12 @@
       (pages !== null ? ' sur ' + Math.max(pages, view.page + 1) : '') +
       (view.total !== null ? ' · ' + view.total + ' résultat' + (view.total > 1 ? 's' : '') : '');
   }
+  /* Une commande directe n'a pas été « acceptée » : libellé sans ce mot. */
+  function label(o, st) {
+    if (o.is_availability_request === false && st === 'en_attente') return 'En attente';
+    if (o.is_availability_request === false && st === 'a_chiffrer') return 'Frais à chiffrer';
+    return STATUS[st] || st;
+  }
   function zoneOf(r) { var z = view.zones[r.delivery_zone_id]; return z ? (z.is_pickup ? 'Retrait — ' : 'Livraison — ') + z.label : r.delivery_zone_id; }
   function amount(r) {
     return T.fmt(r.total_xof) + (r.delivery_fee_xof === null ? ' hors livraison' : '');
@@ -461,7 +468,7 @@
     if (!list.length && ref(view.q)) { box.innerHTML = '<div class="adm-empty"><p class="adm-empty__t">Aucune référence ne correspond à « ' + esc(ref(view.q)) + ' ».</p></div>'; return; }
     if (!list.length) {
       box.innerHTML = '<div class="adm-empty"><p class="adm-empty__t">' +
-        (view.filter === 'a_verifier' ? 'Aucune demande à vérifier.' : 'Aucune demande dans cette catégorie.') + '</p>' +
+        (view.filter === 'a_verifier' ? 'Aucune demande à vérifier.' : view.filter === 'commandes' ? 'Aucune commande.' : 'Aucune demande dans cette catégorie.') + '</p>' +
         '<p class="adm-fine">Les nouvelles demandes apparaissent après une actualisation.</p></div>';
       return;
     }
@@ -469,7 +476,7 @@
       var items = (r.order_items || []);
       return '<li class="adm-row">' +
         '<div class="adm-row__main">' +
-          '<p class="adm-row__ref">' + esc(r.order_number) + ' <span class="adm-badge adm-badge--' + esc(r.status) + '">' + esc(STATUS[r.status] || r.status) + '</span></p>' +
+          '<p class="adm-row__ref">' + esc(r.order_number) + ' <span class="adm-badge adm-badge--' + esc(r.status) + '">' + esc(label(r, r.status)) + '</span></p>' +
           '<p class="adm-row__meta">' + esc(date(r.created_at)) + ' · ' + esc(zoneOf(r)) + '</p>' +
           '<ul class="adm-row__items">' + items.map(function (i) {
             return '<li>' + esc(i.product_name) + ' <span class="adm-dim">' + esc(i.brand_name) + ' · ' + esc(i.ml) + ' ml</span> × ' + esc(i.quantity) + '</li>';
@@ -519,9 +526,9 @@
     var pending = o.status === 'a_verifier';
     var resBy = {}; r.reservations.forEach(function (x) { resBy[x.variant_id] = x; });
     d.innerHTML = '<div class="adm-panel" role="dialog" aria-modal="true" aria-labelledby="admDT" tabindex="-1">' +
-      '<div class="adm-panel__head"><div><p class="eyebrow">Demande de disponibilité</p>' +
+      '<div class="adm-panel__head"><div><p class="eyebrow">' + (o.is_availability_request ? 'Demande de disponibilité' : 'Commande') + '</p>' +
         '<h2 class="adm-h1 adm-h1--panel" id="admDT">' + esc(o.order_number) + '</h2>' +
-        '<p><span class="adm-badge adm-badge--' + esc(o.status) + '" data-status>' + esc(STATUS[o.status] || o.status) + '</span></p></div>' +
+        '<p><span class="adm-badge adm-badge--' + esc(o.status) + '" data-status>' + esc(label(o, o.status)) + '</span></p></div>' +
         '<button class="adm-close" type="button" data-close aria-label="Fermer le détail">×</button></div>' +
       (result || '') +
       (pending ? '<p class="adm-warn">Cette demande n\'est pas encore une commande confirmée. Aucun paiement n\'a été demandé et aucun stock n\'a été réservé.</p>' : '') +
@@ -546,9 +553,9 @@
         '<div><dt>Stock</dt><dd>' + esc(STOCK[o.stock_state] || o.stock_state) + '</dd></div>' +
       '</dl>' +
       '<h3 class="adm-h3">Historique</h3><ol class="adm-hist">' + r.history.map(function (h) {
-        return '<li><span class="adm-dim">' + esc(date(h.changed_at)) + '</span> ' + esc(STATUS[h.to_status] || h.to_status) + (h.note ? ' — ' + esc(h.note) : '') + '</li>';
+        return '<li><span class="adm-dim">' + esc(date(h.changed_at)) + '</span> ' + esc(label(o, h.to_status)) + (h.note ? ' — ' + esc(h.note) : '') + '</li>';
       }).join('') + '</ol>' +
-      (pending ? actions(o) : '<p class="adm-fine">Cette demande n\'est plus à vérifier : aucune action possible ici.</p>') +
+      (pending ? actions(o) : '<p class="adm-fine">' + (o.is_availability_request ? 'Cette demande n\'est plus à vérifier : aucune action possible ici.' : 'Commande en lecture seule : aucune action possible ici.') + '</p>') +
     '</div>';
     var panel = d.querySelector('.adm-panel');
     d.querySelector('[data-close]').addEventListener('click', closeDetail);
